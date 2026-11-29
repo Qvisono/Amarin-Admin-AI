@@ -501,11 +501,17 @@ public partial class SessionRailPanel : UserControl
         };
         KeepHint.Visibility = KeepHint.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
 
-        var capacity = Math.Max(used, context?.CapacityTokens ?? 0);
-        CompactBar.Visibility = capacity > 0 ? Visibility.Visible : Visibility.Collapsed;
+        // Вся шкала соответствует занятым токенам, поэтому сжатие видно даже в большом окне модели.
+        CompactBar.Visibility = used > 0 ? Visibility.Visible : Visibility.Collapsed;
         CompactKeptColumn.Width = new GridLength(used - compressed, GridUnitType.Star);
-        CompactFreedColumn.Width = new GridLength(compressed, GridUnitType.Star);
-        CompactFreeColumn.Width = new GridLength(Math.Max(0, capacity - used), GridUnitType.Star);
+        CompactHatchColumn.Width = new GridLength(compressed, GridUnitType.Star);
+        var leftRadius = compressed == used ? 4 : 0;
+        CompactHatch.CornerRadius = new CornerRadius(leftRadius, 4, 4, leftRadius);
+        if (!_showCompactResult && CompactTransition.Visibility == Visibility.Visible)
+        {
+            StopCompactAnimation();
+        }
+
         var freed = Math.Max(0, used - after);
         CompactFrees.Text = _showCompactResult ? Loc.Get("S.SessionRail.CompactApplied")
             : freed > 0 ? Loc.Format("S.SessionRail.CompactFrees", ((double)freed / used).ToString("P0", CultureInfo.CurrentCulture)) : "";
@@ -522,33 +528,31 @@ public partial class SessionRailPanel : UserControl
             return;
         }
 
+        var hatchWidth = CompactHatch.ActualWidth;
+        var hatchCorners = CompactHatch.CornerRadius;
         StopCompactAnimation();
         _showCompactResult = success;
         ShowCompactPreview();
-        if (!success || !UiMotion.Enabled || !SystemParameters.ClientAreaAnimation || _snapshot.Context is not { } after)
+        if (!success || hatchWidth <= 0 || !UiMotion.Enabled || !SystemParameters.ClientAreaAnimation ||
+            _snapshot.Context is not { UsedTokens: > 0 } after || before.UsedTokens <= after.UsedTokens)
         {
             return;
         }
 
-        var capacity = Math.Max(Math.Max(before.UsedTokens, before.CapacityTokens), after.UsedTokens);
-        if (capacity == 0 || before.UsedTokens <= after.UsedTokens)
-        {
-            return;
-        }
-
+        CompactTransition.Width = hatchWidth;
+        CompactTransition.CornerRadius = hatchCorners;
         CompactTransition.Visibility = Visibility.Visible;
-        var animation = new DoubleAnimation((double)before.UsedTokens / capacity,
-            (double)after.UsedTokens / capacity, TimeSpan.FromMilliseconds(310))
+        var animation = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(310))
         {
             EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
         };
         animation.Completed += (_, _) => StopCompactAnimation();
-        CompactScale.BeginAnimation(ScaleTransform.ScaleXProperty, animation);
+        CompactTransition.BeginAnimation(OpacityProperty, animation);
     }
 
     private void StopCompactAnimation()
     {
-        CompactScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        CompactTransition.BeginAnimation(OpacityProperty, null);
         CompactTransition.Visibility = Visibility.Collapsed;
     }
 

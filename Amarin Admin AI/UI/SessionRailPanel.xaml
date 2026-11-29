@@ -135,12 +135,10 @@
             <Grid x:Name="CompactBar" Height="19" Margin="0,7,0,0" ClipToBounds="True">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition x:Name="CompactKeptColumn" Width="0*"/>
-                    <ColumnDefinition x:Name="CompactFreedColumn" Width="0*"/>
-                    <ColumnDefinition x:Name="CompactFreeColumn" Width="1*"/>
+                    <ColumnDefinition x:Name="CompactHatchColumn" Width="0*"/>
                 </Grid.ColumnDefinitions>
-                <Border Grid.ColumnSpan="3" CornerRadius="4" Background="{DynamicResource Bg.Track}"/>
-                <Border Background="{DynamicResource Accent.Fill}" CornerRadius="4,0,0,4"/>
-                <Border x:Name="CompactHatch" Grid.Column="1" ClipToBounds="True">
+                <Border Grid.ColumnSpan="2" CornerRadius="4" Background="{DynamicResource Accent.Fill}"/>
+                <Border x:Name="CompactHatch" Grid.Column="1">
                     <Border.Background>
                         <DrawingBrush TileMode="Tile" Viewport="0,0,7,7" ViewportUnits="Absolute" Viewbox="0,0,7,7" ViewboxUnits="Absolute">
                             <DrawingBrush.Drawing>
@@ -154,10 +152,9 @@
                         </DrawingBrush>
                     </Border.Background>
                 </Border>
-                <Border x:Name="CompactTransition" Grid.ColumnSpan="3" Background="{DynamicResource Accent.Fill}"
-                        CornerRadius="4" Visibility="Collapsed" IsHitTestVisible="False">
-                    <Border.RenderTransform><ScaleTransform x:Name="CompactScale" ScaleX="0"/></Border.RenderTransform>
-                </Border>
+                <Border x:Name="CompactTransition" Grid.ColumnSpan="2" HorizontalAlignment="Right"
+                        Background="{Binding Background, ElementName=CompactHatch}"
+                        Visibility="Collapsed" IsHitTestVisible="False"/>
             </Grid>
             <TextBlock x:Name="CompactFrees" Style="{StaticResource RailMeta}" Margin="0,5,0,0"/>
 

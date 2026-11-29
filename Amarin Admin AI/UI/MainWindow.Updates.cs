@@ -524,7 +524,12 @@ namespace Amarin.UI
         /// </remarks>
         private void HideForBackgroundExit()
         {
-            SaveWindowGeometry();
+            // Скрытое окно уже сохранило размер при уходе в трей или ещё не показывалось.
+            if (!_hiddenToTray)
+            {
+                SaveWindowGeometry();
+            }
+
             FlushPendingPersists();
             FlushDraft();
             _services?.ChatStore.Flush();

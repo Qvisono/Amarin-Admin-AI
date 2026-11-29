@@ -232,25 +232,15 @@ internal static class Program
         // случился — иначе окно мигнёт на экране прежними размерами.
         WindowGeometry.Restore(window, settings);
 
-        // Автозапуск (--tray, G3): сразу в трей. Без значка — обычный запуск: иначе окно было бы
-        // недостижимо.
-        if (startup.Action is StartupAction.Tray or StartupAction.Wake && settings.Windows is { ShowTrayIcon: true })
-        {
-            window.PrepareStartInTray();
-        }
-        else if (startup.Action == StartupAction.Wake)
-        {
-            // Без значка в трее прятать некуда: окно приходит свёрнутым и фокус не отнимает.
-            window.PrepareQuietStart();
-        }
-
         // Забираем место, которое мог занять экран входа, и возвращаем обычное «закрыл окно —
         // вышел»: теперь главное окно — то, которое человек видит.
         app.MainWindow = window;
         app.ShutdownMode = ShutdownMode.OnMainWindowClose;
 
+        var startInTray = window.PrepareStartup(startup.Action);
         startupTimer.Dispose();
-        return app.Run(window);
+        // Run(window) вызвал бы Show() даже для запуска в трей.
+        return startInTray ? app.Run() : app.Run(window);
     }
 
     /// <param name="reportPath">

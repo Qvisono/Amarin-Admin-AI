@@ -40,6 +40,87 @@ public sealed class StartupFirstFrameTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData("--tray", WindowState.Normal)]
+    [InlineData("--wake", WindowState.Maximized)]
+    public Task Tray_start_keeps_the_native_window_hidden_and_preserves_its_state(string argument, WindowState savedState) =>
+        _wpf.Ui.Invoke(async () =>
+        {
+            const string draftText = "Незаконченный черновик";
+            using var services = UiServices.Build(_root, "", new HttpClientHandler());
+            services.Settings.AutoCheckUpdates = false;
+            services.Drafts.Save(DraftStore.NewChatKey, new ChatDraftContent(draftText, [], [], []));
+            var window = new MainWindow
+            {
+                Left = -32000,
+                Top = 0,
+                WindowStartupLocation = WindowStartupLocation.Manual
+            };
+            try
+            {
+                window.AttachServices(services);
+                var handle = new WindowInteropHelper(window).EnsureHandle();
+                Assert.NotEqual(IntPtr.Zero, handle);
+                window.WindowState = savedState;
+                var becameVisible = false;
+                window.IsVisibleChanged += (_, args) => becameVisible |= args.NewValue is true;
+
+                var action = StartupArgs.Parse([argument]).Action;
+                Assert.True(window.PrepareStartup(action, trayIconShown: true));
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+
+                Assert.True(window.IsHiddenToTray);
+                Assert.False(becameVisible);
+                Assert.False(IsWindowVisible(handle));
+                Assert.Equal(savedState, window.WindowState);
+                Assert.True(window.ShowInTaskbar);
+                Assert.True(window.ShowActivated);
+
+                var input = Assert.IsType<TextBox>(window.FindName("MessageTextBox"));
+                Assert.Equal(draftText, input.Text);
+
+                if (savedState == WindowState.Normal)
+                {
+                    // Повторная инициализация при Loaded подхватила бы уже другую копию черновика.
+                    services.Drafts.Note(DraftStore.NewChatKey, new ChatDraftContent("Другой черновик", [], [], []));
+                    window.ShowActivated = false;
+                    window.ShowInTaskbar = false;
+                    window.Show();
+                    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+
+                    Assert.True(window.IsLoaded);
+                    Assert.Equal(draftText, input.Text);
+                }
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
+    [Theory]
+    [InlineData("--tray", WindowState.Normal)]
+    [InlineData("--wake", WindowState.Minimized)]
+    public void Without_a_tray_icon_the_window_remains_accessible(string argument, WindowState expectedState) =>
+        _wpf.Ui.Invoke<object?>(() =>
+        {
+            var window = new MainWindow();
+            try
+            {
+                var action = StartupArgs.Parse([argument]).Action;
+                Assert.False(window.PrepareStartup(action, trayIconShown: false));
+                Assert.False(window.IsHiddenToTray);
+                Assert.Equal(expectedState, window.WindowState);
+                Assert.True(window.ShowInTaskbar);
+                Assert.Equal(expectedState != WindowState.Minimized, window.ShowActivated);
+                return null;
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
     /// <summary>
     /// До первого кадра окно стирает фон цветом фона темы, а после — не трогает: иначе заливка
     /// закрашивала бы уже нарисованное.
@@ -289,6 +370,10 @@ public sealed class StartupFirstFrameTests : IDisposable
 
     [DllImport("user32.dll")]
     private static extern IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsWindowVisible(IntPtr hwnd);
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

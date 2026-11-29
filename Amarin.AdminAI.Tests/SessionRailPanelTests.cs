@@ -210,10 +210,8 @@ public sealed class SessionRailPanelTests
             Assert.True(panel.CompactFirstToggle.IsChecked);
             Assert.Equal("grok-4-6", panel.CompactModelField.SelectedModelId);
 
-            // Третья часть шкалы показывает свободный объём полного окна модели.
-            Assert.Equal(200, panel.CompactFreeColumn.Width.Value);
             Assert.Equal(200, panel.CompactKeptColumn.Width.Value);
-            Assert.Equal(600, panel.CompactFreedColumn.Width.Value);
+            Assert.Equal(600, panel.CompactHatchColumn.Width.Value);
             Assert.Equal(
                 Loc.Format("S.SessionRail.CompactFrees", 0.75.ToString("P0", System.Globalization.CultureInfo.CurrentCulture)),
                 panel.CompactFrees.Text);
@@ -226,7 +224,7 @@ public sealed class SessionRailPanelTests
             Assert.Equal("11", panel.KeepValue.Text);
             Assert.False(panel.CompactRunButton.IsEnabled);
             Assert.Equal(Loc.Get("S.Compact.Nothing"), panel.KeepHint.Text);
-            Assert.Equal(0, panel.CompactFreedColumn.Width.Value);
+            Assert.Equal(0, panel.CompactHatchColumn.Width.Value);
             Assert.Equal(Visibility.Collapsed, panel.CompactFrees.Visibility);
             Click(panel.KeepLessButton);
             Click(panel.KeepLessButton);
@@ -244,6 +242,49 @@ public sealed class SessionRailPanelTests
             Assert.Equal(new SessionRailCompactOptions(9, false), asked[^1]);
             Assert.Equal(Visibility.Visible, panel.CompactView.Visibility);
             Assert.Equal(Visibility.Collapsed, panel.CardsPanel.Visibility);
+            return true;
+        });
+    }
+
+    [Fact]
+    public void The_compaction_bar_fills_its_width_and_the_hatch_follows_the_keep_count()
+    {
+        _wpf.Ui.Invoke(() =>
+        {
+            var session = new ChatSession();
+            var message = new string('x', 1_500);
+            for (var i = 0; i < 16; i++)
+            {
+                var role = i % 2 == 0 ? "user" : "assistant";
+                session.Messages.Add(new ChatDisplayMessage { Id = $"m{i}", Role = role, Text = message });
+                session.ApiMessages.Add(new ChatMessage { Role = role, Content = ChatContent.Text(message) });
+            }
+
+            var used = ContextGauge.Measure(session, "", (VeniceModelInfo?)null).Used;
+            var context = new SessionRailContext(used, 200_000, []);
+            Assert.InRange(context.Fraction, 0.01, 0.05);
+            var panel = new SessionRailPanel { Width = 250 };
+            panel.ShowSession(new SessionRailSnapshot(context, [], [], new(false, false), true,
+                Compaction: new SessionRailCompaction("grok-4-6", null, options =>
+                    ContextGauge.PreviewCompaction(session, new CompactionOptions(options.KeepMessages, options.CompactFirst), used) is { } preview
+                        ? new SessionRailCompactPreview(preview.UsedAfter, preview.CompactedMessages, preview.TotalMessages, preview.TokensToCompact)
+                        : null)));
+            Click(panel.CompactButton);
+            Arrange(panel);
+
+            var width = panel.CompactBar.ActualWidth;
+            Assert.True(width > 0);
+            // Из восьми равных обменов три уйдут в сводку при сохранении десяти сообщений.
+            Assert.InRange(panel.CompactHatch.ActualWidth, width * 3 / 8 - 1, width * 3 / 8 + 1);
+            Assert.Equal(width, panel.CompactKeptColumn.ActualWidth + panel.CompactHatch.ActualWidth, 1);
+
+            Click(panel.KeepMoreButton);
+            Click(panel.KeepMoreButton);
+            Arrange(panel);
+
+            Assert.Equal("12", panel.KeepValue.Text);
+            Assert.InRange(panel.CompactHatch.ActualWidth, width / 4 - 1, width / 4 + 1);
+            Assert.Equal(width, panel.CompactKeptColumn.ActualWidth + panel.CompactHatch.ActualWidth, 1);
             return true;
         });
     }
@@ -266,7 +307,7 @@ public sealed class SessionRailPanelTests
 
             Assert.True(panel.IsCompactOpen);
             Assert.False(panel.CompactRunButton.IsEnabled);
-            Assert.Equal(625, panel.CompactFreedColumn.Width.Value);
+            Assert.Equal(625, panel.CompactHatchColumn.Width.Value);
 
             var actual = success ? new SessionRailContext(230, 1000, []) : idle.Context;
             panel.ShowSession(idle with { Context = actual, IsCompacted = success, CanCompact = !success });
@@ -282,7 +323,7 @@ public sealed class SessionRailPanelTests
             }
 
             Assert.Equal(expectedSolid, panel.CompactKeptColumn.Width.Value);
-            Assert.Equal(success ? 0 : 625, panel.CompactFreedColumn.Width.Value);
+            Assert.Equal(success ? 0 : 625, panel.CompactHatchColumn.Width.Value);
             Assert.Equal(Visibility.Collapsed, panel.CompactTransition.Visibility);
 
             panel.ShowSession(idle with { SessionId = "other" });
@@ -399,7 +440,7 @@ public sealed class SessionRailPanelTests
                     ThemeManager.Apply(theme);
                     var panel = new SessionRailPanel { Width = 250 };
                     panel.ShowSession(new SessionRailSnapshot(
-                        new SessionRailContext(74_000, 200_000,
+                        new SessionRailContext(74_000, 2_000_000,
                         [
                             new(SessionRailContextCategory.Conversation, 41_000),
                             new(SessionRailContextCategory.Tools, 22_000),

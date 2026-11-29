@@ -7,6 +7,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shell;
+using System.Windows.Threading;
 using Amarin.Core;
 using Amarin.Tools;
 using Microsoft.Win32;
@@ -45,45 +46,31 @@ namespace Amarin.UI
         private static bool IsRealApp =>
             Assembly.GetEntryAssembly() == typeof(MainWindow).Assembly && OperatingSystem.IsWindows();
 
-        private bool _startInTray;
+        internal bool PrepareStartup(StartupAction action) => PrepareStartup(action, _tray is { IsShown: true });
 
         /// <summary>
-        /// Запуск с <c>--tray</c> (автозапуск, G3): окно показывается свёрнутым и без кнопки на
-        /// панели задач, а после первого кадра прячется в трей. Совсем без показа нельзя: на
-        /// первом кадре заводятся расписание, копии и прочая фоновая работа.
+        /// Возвращает true, если диспетчер можно запустить со скрытым главным окном.
         /// </summary>
-        internal void PrepareStartInTray()
+        internal bool PrepareStartup(StartupAction action, bool trayIconShown)
         {
-            _startInTray = true;
-            _stateBeforeTray = WindowState == WindowState.Minimized ? WindowState.Normal : WindowState;
-            ShowActivated = false;
-            ShowInTaskbar = false;
-            WindowState = WindowState.Minimized;
-        }
-
-        /// <summary>
-        /// Пробуждение Планировщиком (<c>--wake</c>) без значка в трее: окно приходит свёрнутым
-        /// на панель задач и фокус у программы, в которой человек работает, не отнимает.
-        /// </summary>
-        internal void PrepareQuietStart()
-        {
-            ShowActivated = false;
-            WindowState = WindowState.Minimized;
-        }
-
-        private void FinishStartInTray()
-        {
-            if (_tray is { IsShown: true })
+            if (trayIconShown && action is StartupAction.Tray or StartupAction.Wake)
             {
+                // Windows рисует на рабочем столе плашку свёрнутого окна без кнопки на панели
+                // задач. Оставляем окно скрытым и заводим расписание и копии без ожидания Loaded.
                 _hiddenToTray = true;
-                Hide();
-                ShowInTaskbar = true;
-                WindowState = _stateBeforeTray;
-                return;
+                Dispatcher.BeginInvoke(InitializeStartup, DispatcherPriority.Background);
+                return true;
             }
 
-            // Значок не поднялся — окно без него было бы недостижимо.
-            ShowFromTray();
+            // Без значка оставляем окно доступным. При пробуждении Планировщиком кнопка
+            // остаётся на панели задач, а фокус у текущей программы.
+            if (action == StartupAction.Wake)
+            {
+                ShowActivated = false;
+                WindowState = WindowState.Minimized;
+            }
+
+            return false;
         }
 
         /// <summary>Спрятано ли окно в трей: список переходов и второй запуск возвращают его.</summary>

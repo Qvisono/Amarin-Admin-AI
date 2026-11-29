@@ -148,7 +148,7 @@ internal sealed class TrayIcon : IDisposable
 
     private IntPtr Hook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (msg == (int)TaskbarCreated && TaskbarCreated != 0 && _added)
+        if (msg == (int)TaskbarCreated && TaskbarCreated != 0)
         {
             _added = Add();
             return IntPtr.Zero;

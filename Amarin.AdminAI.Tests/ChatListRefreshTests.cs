@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Animation;
@@ -123,7 +124,59 @@ public sealed class ChatListRefreshTests
             }
         });
 
-        Assert.Equal(Visibility.Collapsed, idle);
+        Assert.Equal(Visibility.Hidden, idle);
         Assert.Equal(Visibility.Visible, working);
+    }
+
+    [Theory]
+    [InlineData("Working")]
+    [InlineData("Done")]
+    public void Hovering_a_chat_does_not_invalidate_its_title_or_controls(string statusName)
+    {
+        _wpf.Ui.Invoke(() =>
+        {
+            var panel = (Panel)Window().FindName("ChatListPanel")!;
+            var row = BuildRow(panel, "test");
+            try
+            {
+                row.Content = "Длинное название чата, которое сокращается многоточием";
+                ChatRowState.SetIsWorking(row, statusName == "Working");
+                ChatRowState.SetNeedsAttention(row, statusName == "Done");
+                row.Measure(new Size(184, 34));
+                row.Arrange(new Rect(0, 0, 184, 34));
+
+                var title = (TextBlock)row.Template.FindName("Title", row)!;
+                var actions = (Button)row.Template.FindName("Actions", row)!;
+                var dot = (FrameworkElement)row.Template.FindName(statusName, row)!;
+                var titleWidth = title.ActualWidth;
+                Assert.Equal(Visibility.Visible, dot.Visibility);
+
+                // Передаём шаблону состояние наведения, не двигая системный указатель.
+                var hover = (DependencyPropertyKey)typeof(UIElement)
+                    .GetField("IsMouseOverPropertyKey", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+                row.SetValue(hover, true);
+                AssertLayoutUnchanged();
+                Assert.Equal(Visibility.Visible, actions.Visibility);
+                Assert.Equal(Visibility.Hidden, dot.Visibility);
+
+                row.ClearValue(hover);
+                AssertLayoutUnchanged();
+                Assert.Equal(Visibility.Hidden, actions.Visibility);
+                Assert.Equal(Visibility.Visible, dot.Visibility);
+                return true;
+
+                void AssertLayoutUnchanged()
+                {
+                    Assert.True(title.IsMeasureValid && title.IsArrangeValid, "Заголовок потребовал новой раскладки");
+                    Assert.True(actions.IsMeasureValid && actions.IsArrangeValid, "Кнопка потребовала новой раскладки");
+                    Assert.True(dot.IsMeasureValid && dot.IsArrangeValid, "Точка потребовала новой раскладки");
+                    Assert.Equal(titleWidth, title.ActualWidth);
+                }
+            }
+            finally
+            {
+                panel.Children.Remove(row);
+            }
+        });
     }
 }

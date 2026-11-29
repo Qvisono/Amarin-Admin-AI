@@ -12,6 +12,7 @@ namespace Amarin.UI
     public partial class MainWindow : Window, IChatTurnUi
     {
         private AppServices? _services;
+        private AppServices? _startupServices;
         private ChatSession _session = new();
         private bool _sidebarCollapsed;
 
@@ -300,8 +301,16 @@ namespace Amarin.UI
             }
         }
 
-        private void OnWindowLoaded(object sender, RoutedEventArgs e)
+        private void OnWindowLoaded(object sender, RoutedEventArgs e) => InitializeStartup();
+
+        private void InitializeStartup()
         {
+            // При запуске в трей к первому Loaded уже могут работать задачи и быть открыт чат.
+            if (_windowClosed || (_services is not null && ReferenceEquals(_startupServices, _services)))
+            {
+                return;
+            }
+
             SidebarLogoButton.ApplyTemplate();
             NewChatButton.ApplyTemplate();
             ModelButton.ApplyTemplate();
@@ -319,6 +328,7 @@ namespace Amarin.UI
                 return;
             }
 
+            _startupServices = _services;
             PushKeysToPickers();
             StartNewSession(persist: false);
 
@@ -341,11 +351,15 @@ namespace Amarin.UI
             // Прошлый сеанс мог не дописать перешифровку чатов (закрыли посреди) — доводим в фоне.
             Detached.Run(_services.ChatStore.EnsureFormat(), "chat_reformat");
 
-            // Прошлое обновление оставило рядом прежний exe и папку загрузки — убираем.
-            UpdateInstaller.CleanupLeftovers(UpdateInstaller.RealPath(Environment.ProcessPath));
+            if (IsRealApp)
+            {
+                // Прошлое обновление оставило рядом прежний exe и папку загрузки — убираем.
+                UpdateInstaller.CleanupLeftovers(UpdateInstaller.RealPath(Environment.ProcessPath));
 
-            // До 1.33.0 вложения разворачивались копиями во %TEMP% открытым текстом — убираем.
-            Detached.Run(Task.Run(DocumentDigest.DeleteLegacyCopies), "legacy_attachment_copies");
+                // До 1.33.0 вложения разворачивались копиями во %TEMP% открытым текстом — убираем.
+                Detached.Run(Task.Run(DocumentDigest.DeleteLegacyCopies), "legacy_attachment_copies");
+            }
+
             ScheduleWhatsNew();
             ScheduleAutoUpdateCheck();
             Detached.Run(LoadModelCatalogAsync(), "load_model_catalog");
@@ -366,12 +380,7 @@ namespace Amarin.UI
             PlaceIncomingPrompt(_services.StartupPrompt, _services.StartupSend);
 
             // Действие из списка переходов, Проводника или автозапуска (G6).
-            if (_startInTray)
-            {
-                _startInTray = false;
-                Dispatcher.BeginInvoke(FinishStartInTray, DispatcherPriority.Background);
-            }
-            else if (_services.StartupAction != StartupAction.None)
+            if (_services.StartupAction != StartupAction.None)
             {
                 RunStartupAction(_services.StartupAction, null, _services.StartupAskPath);
             }

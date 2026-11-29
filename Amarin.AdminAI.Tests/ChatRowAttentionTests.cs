@@ -153,9 +153,9 @@ public sealed class ChatRowAttentionTests
             return (before, during, dot.Visibility);
         });
 
-        Assert.Equal(Visibility.Collapsed, idle);
+        Assert.Equal(Visibility.Hidden, idle);
         Assert.Equal(Visibility.Visible, flagged);
-        Assert.Equal(Visibility.Collapsed, afterClearing);
+        Assert.Equal(Visibility.Hidden, afterClearing);
     }
 
     [Fact]

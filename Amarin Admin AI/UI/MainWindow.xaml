@@ -279,12 +279,14 @@
                                                 <Ellipse x:Name="Tag3Dot" Width="6" Height="6" Margin="0,0,3,0"
                                                          Fill="{Binding Path=(local:ChatRowState.Tag3), RelativeSource={RelativeSource TemplatedParent}}"/>
                                             </StackPanel>
+                                            <!-- Место для «⋯» постоянно: наведение не должно заново
+                                                 рассчитывать ширину заголовка и многоточие. -->
                                             <TextBlock x:Name="Title" Grid.Column="1" Text="{TemplateBinding Content}"
                                    FontSize="12.5" Foreground="{DynamicResource Text.Tertiary}"
                                    VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis"
                                    TextWrapping="NoWrap"
-                                   Margin="0,0,2,0"/>
+                                   Margin="0,0,26,0"/>
                                             <!-- Пульсирующая точка: чат отвечает, пока мы
                                                  смотрим другой. Под курсором уступает место
                                                  кнопке действий — они стоят в одной точке.
@@ -293,7 +295,7 @@
                                                  включая свёрнутые, и тикал вечно. -->
                                             <Ellipse x:Name="Working" Grid.Column="1" Width="7" Height="7"
                                  HorizontalAlignment="Right" VerticalAlignment="Center"
-                                 Margin="0,0,7,0" Visibility="Collapsed"
+                                 Margin="0,0,7,0" Visibility="Hidden"
                                  Fill="{DynamicResource Accent.Fill}"/>
                                             <!-- Стойкая точка «ответ готов»: в отличие от Working
                                                  не пульсирует и держится до открытия чата. Стоит
@@ -301,11 +303,11 @@
                                                  трое одновременно не показываются. -->
                                             <Ellipse x:Name="Done" Grid.Column="1" Width="7" Height="7"
                                  HorizontalAlignment="Right" VerticalAlignment="Center"
-                                 Margin="0,0,7,0" Visibility="Collapsed"
+                                 Margin="0,0,7,0" Visibility="Hidden"
                                  Fill="{DynamicResource Accent.Fill}"/>
                                             <Button x:Name="Actions" Grid.Column="1" Width="22" Height="22"
                                 HorizontalAlignment="Right" VerticalAlignment="Center"
-                                Visibility="Collapsed"
+                                Visibility="Hidden"
                                 ToolTip="{DynamicResource S.Chat.RowActions}" Cursor="Hand">
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
@@ -423,10 +425,9 @@
                                             </Trigger.ExitActions>
                                         </Trigger>
                                         <!--
-                                            Наведение — только пока колонка стоит. Под инерцией колеса
-                                            строки проезжают под неподвижной мышью, и каждая заново
-                                            раскладывала заголовок и кнопку «⋯»: прокрутка над строками
-                                            дёргалась (ChatRowState.Scrolling ставит окно).
+                                            Пока колонка едет под неподвижным курсором, не показываем «⋯»
+                                            на каждой проезжающей строке. Hidden сохраняет раскладку
+                                            кнопки и точек, когда подсветка меняется на ходу панорамы.
                                         -->
                                         <MultiTrigger>
                                             <MultiTrigger.Conditions>
@@ -435,18 +436,17 @@
                                             </MultiTrigger.Conditions>
                                             <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Bg.Raised}"/>
                                             <Setter TargetName="Actions" Property="Visibility" Value="Visible"/>
-                                            <Setter TargetName="Working" Property="Visibility" Value="Collapsed"/>
-                                            <Setter TargetName="Done" Property="Visibility" Value="Collapsed"/>
-                                            <Setter TargetName="Title" Property="Margin" Value="0,0,26,0"/>
                                         </MultiTrigger>
                                         <Trigger Property="local:ChatRowState.Scrolling" Value="True">
                                             <Setter Property="ToolTipService.IsEnabled" Value="False"/>
                                         </Trigger>
-                                        <!-- Keep the affordance up while its menu is open, or it
-                                             vanishes the moment the pointer leaves the row. -->
+                                        <!-- Пока меню удерживает фокус, кнопка остаётся на месте после ухода курсора. -->
                                         <Trigger SourceName="Actions" Property="IsKeyboardFocusWithin" Value="True">
                                             <Setter TargetName="Actions" Property="Visibility" Value="Visible"/>
-                                            <Setter TargetName="Title" Property="Margin" Value="0,0,26,0"/>
+                                        </Trigger>
+                                        <Trigger SourceName="Actions" Property="Visibility" Value="Visible">
+                                            <Setter TargetName="Working" Property="Visibility" Value="Hidden"/>
+                                            <Setter TargetName="Done" Property="Visibility" Value="Hidden"/>
                                         </Trigger>
                                         <!-- Выбранная строка под курсором остаётся выбранной на вид: после
                                              рамки курсор стоит на одной из выбранных, и подсветка наведения
