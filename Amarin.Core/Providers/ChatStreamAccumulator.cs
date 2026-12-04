@@ -1,9 +1,10 @@
 using System.Diagnostics;
 using System.Text;
+using System.Text.Json;
 
 namespace Amarin.Core;
 
-internal sealed class ChatStreamAccumulator
+internal sealed class ChatStreamAccumulator(Action<string>? onReasoning = null)
 {
     /// <summary>
     /// Venice дописывает к последнему кусочку размышления его зашифрованную копию. Всё от этой
@@ -13,6 +14,8 @@ internal sealed class ChatStreamAccumulator
 
     private readonly StringBuilder _text = new();
     private readonly StringBuilder _reasoning = new();
+    private string _heldReasoning = "";
+    private bool _reasoningPreviewClosed;
     private readonly Dictionary<int, ToolCallBuilder> _toolCalls = [];
     private readonly List<ToolCallBuilder> _finishedToolCalls = [];
     private int _toolCallOrder;
@@ -205,10 +208,16 @@ internal sealed class ChatStreamAccumulator
 
         // Одно и то же под двумя именами: reasoning_content у Venice, reasoning у OpenRouter.
         // Связать оба имени с одним свойством генератор кода не умеет, поэтому склейка здесь.
-        var reasoning = ChatContent.ReadText(delta.ReasoningContent ?? delta.Reasoning);
+        var reasoningContent = delta.ReasoningContent ?? delta.Reasoning;
+        var reasoning = ChatContent.ReadText(reasoningContent);
         if (!string.IsNullOrEmpty(reasoning))
         {
             _reasoning.Append(reasoning);
+        }
+
+        if (onReasoning is not null && !_reasoningPreviewClosed)
+        {
+            PreviewReasoning(delta, reasoningContent, reasoning, onReasoning);
         }
 
         // `_mayHaveMarkers` первым: без маркеров InlineReasoning заведомо пуст, а обращение
@@ -274,6 +283,78 @@ internal sealed class ChatStreamAccumulator
         }
 
         return addedText;
+    }
+
+    private void PreviewReasoning(ChatMessageDelta delta, JsonElement? content, string? text, Action<string> publish)
+    {
+        if (delta.ReasoningEncrypted?.ValueKind == JsonValueKind.True)
+        {
+            _reasoningPreviewClosed = true;
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(text) && content?.ValueKind is JsonValueKind.String or JsonValueKind.Array)
+        {
+            PublishReasoning(text, publish);
+            return;
+        }
+
+        if (delta.ReasoningDetails is not { ValueKind: JsonValueKind.Array } details)
+        {
+            return;
+        }
+
+        // OpenRouter может прислать тот же текст в двух полях. Подробности берём, если в
+        // текущем событии нет обычного текста, и только из открытых частей без подписи.
+        foreach (var detail in details.EnumerateArray())
+        {
+            if (_reasoningPreviewClosed || detail.ValueKind != JsonValueKind.Object ||
+                !detail.TryGetProperty("type", out var type) || type.ValueKind != JsonValueKind.String)
+            {
+                continue;
+            }
+
+            var field = type.GetString() switch
+            {
+                "reasoning.text" => "text",
+                "reasoning.summary" => "summary",
+                _ => null
+            };
+            if (field is not null && detail.TryGetProperty(field, out var part) &&
+                part.ValueKind == JsonValueKind.String && part.GetString() is { Length: > 0 } visible)
+            {
+                PublishReasoning(visible, publish);
+            }
+        }
+    }
+
+    private void PublishReasoning(string text, Action<string> publish)
+    {
+        var pending = _heldReasoning + text;
+        var markerAt = pending.IndexOf(EncryptedReasoningMarker, StringComparison.Ordinal);
+        if (markerAt >= 0)
+        {
+            _reasoningPreviewClosed = true;
+            _heldReasoning = "";
+            pending = pending[..markerAt];
+        }
+        else
+        {
+            // Метка может прийти по частям. Держим совпавший хвост до следующего события.
+            var held = Math.Min(pending.Length, EncryptedReasoningMarker.Length - 1);
+            while (held > 0 && !EncryptedReasoningMarker.AsSpan().StartsWith(pending.AsSpan(pending.Length - held), StringComparison.Ordinal))
+            {
+                held--;
+            }
+
+            _heldReasoning = pending[(pending.Length - held)..];
+            pending = pending[..(pending.Length - held)];
+        }
+
+        if (pending.Length > 0)
+        {
+            publish(pending);
+        }
     }
 
     private static string Sanitize(string reasoning)

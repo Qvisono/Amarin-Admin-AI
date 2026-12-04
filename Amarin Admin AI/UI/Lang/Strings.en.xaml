@@ -1089,6 +1089,7 @@
     <system:String x:Key="S.Models.InheritAgent" xml:space="preserve">Agent model inheritance</system:String>
     <system:String x:Key="S.Models.InheritAgentDesc" xml:space="preserve">Every agent uses the chat model; the router does not pick their model</system:String>
     <system:String x:Key="S.Models.Fast" xml:space="preserve">Fast tasks</system:String>
+    <system:String x:Key="S.Models.QuickAsk" xml:space="preserve">Quick questions</system:String>
     <system:String x:Key="S.Models.Group.Agent" xml:space="preserve">Agent</system:String>
     <system:String x:Key="S.Models.Group.Answer" xml:space="preserve">Chat answers</system:String>
     <system:String x:Key="S.Models.Group.Bypass" xml:space="preserve">Bypass</system:String>

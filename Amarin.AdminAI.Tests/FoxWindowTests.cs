@@ -37,6 +37,21 @@ public sealed class FoxWindowTests : IDisposable
     }
 
     [Fact]
+    public void A_new_profile_leaves_rosa_off_and_selects_the_small_size_in_settings()
+    {
+        var (show, small, fox) = With(window =>
+        {
+            window.StartFox(inTests: true, delay: TimeSpan.FromMilliseconds(1));
+            var block = (FoxSettingsBlock)window.FindSetting("FoxSettings");
+            return (block.ShowToggle.IsChecked, block.SizeSmall.IsChecked, window.Fox);
+        });
+
+        Assert.False(show);
+        Assert.True(small);
+        Assert.Null(fox);
+    }
+
+    [Fact]
     public void In_tests_rosa_comes_only_when_started_and_then_sits_on_the_composer()
     {
         var (before, layerBefore, after, gap) = With(window =>
@@ -561,6 +576,7 @@ public sealed class FoxWindowTests : IDisposable
 
     private static FoxSprite Arrive(MainWindow window)
     {
+        Services(window).Settings.Fox.Enabled = true;
         window.StartFox(inTests: true, delay: TimeSpan.FromMilliseconds(1));
         PumpUntil(() => Layer(window).Children.OfType<FoxSprite>().Any(sprite => sprite.IsVisible && sprite.ActualWidth > 0));
         window.UpdateLayout();

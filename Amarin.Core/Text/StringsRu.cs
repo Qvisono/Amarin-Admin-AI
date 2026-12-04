@@ -1096,6 +1096,7 @@ internal static class StringsRu
             ["S.Models.InheritAgent"] = "Наследование агентов",
             ["S.Models.InheritAgentDesc"] = "Все агенты работают на модели чата, маршрутизатор не выбирает их модель",
             ["S.Models.Fast"] = "Быстрые задачи",
+            ["S.Models.QuickAsk"] = "Быстрые вопросы",
             ["S.Models.Group.Agent"] = "Агент",
             ["S.Models.Group.Answer"] = "Ответ в чате",
             ["S.Models.Group.Bypass"] = "Обход",

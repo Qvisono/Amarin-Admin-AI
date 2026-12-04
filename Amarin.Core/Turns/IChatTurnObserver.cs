@@ -8,6 +8,9 @@ internal interface IChatTurnObserver
 
     void OnAssistantText(ChatDisplayMessage assistant);
 
+    /// <summary>Порции открытого размышления из потока, если их показывает потребитель.</summary>
+    Action<string>? ReasoningProgress => null;
+
     void OnToolsChanged(ChatDisplayMessage assistant);
 
     void OnAssistantCompleted(ChatDisplayMessage assistant);

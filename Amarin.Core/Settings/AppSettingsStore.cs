@@ -226,6 +226,7 @@ public sealed class AppSettingsStore
         }
 
         settings.FastReasoning = defaults.FastReasoning;
+        settings.QuickAskReasoning = defaults.QuickAskReasoning;
         settings.ChatReasoning = defaults.ChatReasoning;
         settings.LiteReasoning = defaults.LiteReasoning;
         settings.HeavyReasoning = defaults.HeavyReasoning;

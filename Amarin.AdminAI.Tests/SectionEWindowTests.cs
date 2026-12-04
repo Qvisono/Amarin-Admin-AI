@@ -2,6 +2,7 @@ using System.Net;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using Amarin.Core;
@@ -136,6 +137,58 @@ public sealed class SectionEWindowTests : IDisposable
     }
 
     // ───────────────────────── быстрый вопрос ─────────────────────────
+
+    [Fact]
+    public void Quick_question_displays_a_bounded_preview_then_streams_formatted_text_and_preserves_the_final_answer()
+    {
+        var state = WithWindow((window, services) =>
+        {
+            typeof(MainWindow).GetMethod("EnsureQuickAsk", Hidden)!.Invoke(window, null);
+            var quick = window.QuickAsk!;
+            var session = services.ChatStore.CreateNew();
+            session.IsTemporary = true;
+            typeof(MainWindow).GetField("_quickSession", Hidden)!.SetValue(window, session);
+            var turn = window.Turns.TryStart(session, TurnKind.QuickAsk, DateTime.Now).Turn!;
+            IChatTurnObserver observer = new ChatTurnRouter(turn, _ => { }, _ => { }, window);
+            var dots = (WorkDots)quick.FindName("PendingDots");
+            var viewport = (Canvas)quick.FindName("ReasoningViewport");
+            var reasoning = (StackPanel)quick.FindName("ReasoningRows");
+            var answer = (RichTextBox)quick.FindName("Answer");
+            var footer = (Border)quick.FindName("Footer");
+
+            quick.ShowWaiting();
+            Assert.Equal(Visibility.Visible, dots.Visibility);
+            var lines = Enumerable.Range(1, 8).Select(i => $"Проверка {i}").ToArray();
+            var preview = string.Join('\n', lines) + "\n";
+            observer.ReasoningProgress!(preview);
+            quick.RefreshStream();
+            var visibleRows = reasoning.Children.Cast<TextBlock>().ToArray();
+            Assert.Equal(lines[^5..], visibleRows.Select(row => row.Text));
+            Assert.Equal(visibleRows.Sum(row => row.Height), viewport.Height);
+            Assert.Equal(Visibility.Collapsed, dots.Visibility);
+            Assert.Equal(Visibility.Collapsed, answer.Visibility);
+
+            turn.PendingText = "**Ответ**";
+            quick.RefreshStream();
+            Assert.Equal(Visibility.Collapsed, viewport.Visibility);
+            var paragraph = Assert.IsType<Paragraph>(answer.Document.Blocks.FirstBlock);
+            Assert.Equal(FontWeights.SemiBold, Assert.IsType<Span>(paragraph.Inlines.FirstInline).FontWeight);
+            Assert.Equal("**Ответ**", quick.ShownText);
+            Assert.Equal(Visibility.Collapsed, footer.Visibility);
+
+            turn.PendingText += " продолжается.";
+            quick.RefreshStream();
+            Assert.Contains("Ответ продолжается.", new TextRange(answer.Document.ContentStart, answer.Document.ContentEnd).Text,
+                StringComparison.Ordinal);
+            quick.ShowFinal(turn.PendingText, "DeepSeek");
+            window.FinishTurn(turn);
+            return (quick.ShownText, footer.Visibility, answer.Document.FontSize);
+        });
+
+        Assert.Equal("**Ответ** продолжается.", state.ShownText);
+        Assert.Equal(Visibility.Visible, state.Visibility);
+        Assert.True(state.FontSize > 16);
+    }
 
     [Fact]
     public void A_quick_answer_shows_in_its_window_without_a_toast_or_a_mark_and_opens_as_a_saved_chat()

@@ -36,6 +36,11 @@ internal static partial class ModelFamily
         [
             (LlmProvider.OpenRouter, "openrouter:deepseek/deepseek-v4-flash-0731")
         ],
+        ["deepseek-v4-1-flash-1017"] =
+        [
+            (LlmProvider.DeepSeek, "deepseek:deepseek-flash"),
+            (LlmProvider.Polza, "polza:deepseek/deepseek-v4.1-flash-1017")
+        ],
         ["grok-4-7"] =
         [
             (LlmProvider.OpenRouter, "openrouter:x-ai/grok-4.7")
@@ -48,7 +53,8 @@ internal static partial class ModelFamily
     /// </summary>
     private static readonly Dictionary<string, string[]> Aliases = new(StringComparer.Ordinal)
     {
-        ["deepseek-v4-flash-0731"] = ["deepseek-v4-flash", "deepseek-flash"]
+        ["deepseek-v4-flash-0731"] = ["deepseek-v4-flash", "deepseek-flash"],
+        ["deepseek-v4-1-flash-1017"] = ["deepseek-v4-1-flash", "deepseek-flash"]
     };
 
     /// <summary>Семейство модели по её идентификатору у любого провайдера.</summary>

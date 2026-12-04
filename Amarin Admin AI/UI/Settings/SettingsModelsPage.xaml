@@ -67,6 +67,17 @@
                         </StackPanel>
                         <local:ModelPickerField x:Name="RouterModelPicker" Grid.Column="1" VerticalAlignment="Center"/>
                     </Grid>
+                    <Border Style="{StaticResource GroupDivider}"/>
+                    <Grid Style="{StaticResource GroupRowDense}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource SettingTitle}" Text="{DynamicResource S.Models.QuickAsk}"
+                                   TextWrapping="Wrap" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <local:ModelPickerField x:Name="QuickAskModelPicker" Grid.Column="1"
+                                                AutomationProperties.Name="{DynamicResource S.Models.QuickAsk}"/>
+                    </Grid>
                 </StackPanel>
             </Border>
 

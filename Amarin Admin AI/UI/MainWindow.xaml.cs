@@ -1177,6 +1177,7 @@ namespace Amarin.UI
         private static ReasoningSettings SlotReasoning(AppSettings settings, ModelSlot slot) => slot switch
         {
             ModelSlot.Fast => settings.FastReasoning ??= new(),
+            ModelSlot.QuickAsk => settings.QuickAskReasoning ??= new() { DisableThinking = false, ReasoningEffort = "low" },
             ModelSlot.Lite => settings.LiteReasoning ??= new(),
             ModelSlot.Heavy => settings.HeavyReasoning ??= new(),
             ModelSlot.Router => settings.RouterReasoning ??= new(),
@@ -1556,7 +1557,9 @@ namespace Amarin.UI
 
             foreach (var (slot, field, withTools) in SettingsSlots())
             {
-                var binding = ModelSlots.Binding(_services.Settings, slot);
+                var binding = slot == ModelSlot.QuickAsk
+                    ? QuickAskBinding(_services)
+                    : ModelSlots.Binding(_services.Settings, slot);
                 field.SetSelected(binding.ModelId, binding.KeyId, SlotReasoning(_services.Settings, slot).ToChoice(), withTools);
             }
 
@@ -1575,6 +1578,7 @@ namespace Amarin.UI
             (ModelSlot.Lite, models.LiteModelPicker, true),
             (ModelSlot.Heavy, models.HeavyModelPicker, true),
             (ModelSlot.Router, models.RouterModelPicker, false),
+            (ModelSlot.QuickAsk, models.QuickAskModelPicker, true),
             (ModelSlot.Title, models.TitleModelPicker, false),
             (ModelSlot.AgentFast, models.AgentFastModelPicker, true),
             (ModelSlot.AgentLite, models.AgentLiteModelPicker, true),
@@ -3386,9 +3390,8 @@ namespace Amarin.UI
                     return;
                 }
 
-                // Пока идёт жест лупы, достройку пропускаем: смещение меняется каждый кадр, и
-                // проход по всей ленте с пересчётом координат шёл бы по шестьдесят раз в секунду.
-                // ChatZoom позовёт её сам, когда жест кончится. Доезд капсулы «в начало / в
+                // Пока идёт жест лупы, видимую область определяет ChatZoom. Достройка получит
+                // окончательное положение ленты, когда жест кончится. Доезд капсулы «в начало / в
                 // конец» — тот же случай: по кадру строилось бы всё, что мелькнуло, а по
                 // прибытии достройку зовёт MainWindow.ScrollJump.
                 if (ChatZoomBusy || SmoothScroll.IsGliding(ChatScrollViewer) || SmoothScroll.IsPanScrolling(ChatScrollViewer))
@@ -3426,9 +3429,8 @@ namespace Amarin.UI
             // This is the only thing the chat scroller does that the sidebar's does not.
             // The flick settles on its own, and the next extent change resumes following.
             //
-            // Жест лупы — тот же случай, только хуже: во время наезда высота ленты меняется на
-            // каждом кадре, и у нижнего края автопрокрутка швыряла бы её в конец шестьдесят раз
-            // в секунду, вместо того чтобы дать разглядеть то, на что человек навёлся.
+            // Во время жеста лупа сама держит точку под курсором. Автопрокрутка сдвинула бы
+            // её в конец ленты, пока человек ещё меняет масштаб.
             if (SmoothScroll.IsAnimating(ChatScrollViewer) || ChatZoomBusy)
             {
                 return;

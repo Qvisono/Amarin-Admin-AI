@@ -50,6 +50,10 @@ internal sealed class ChatTurnRouter(
     IChatTurnUi ui)
     : IChatTurnObserver
 {
+    public Action<string>? ReasoningProgress => turn.Kind == TurnKind.QuickAsk && turn.Session.IsTemporary
+        ? turn.AppendReasoning
+        : null;
+
     public void OnUserAppended(ChatDisplayMessage user)
     {
         saveSoon(turn.Session);

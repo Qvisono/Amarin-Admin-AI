@@ -1089,6 +1089,7 @@
     <system:String x:Key="S.Models.InheritAgent" xml:space="preserve">Наследование агентов</system:String>
     <system:String x:Key="S.Models.InheritAgentDesc" xml:space="preserve">Все агенты работают на модели чата, маршрутизатор не выбирает их модель</system:String>
     <system:String x:Key="S.Models.Fast" xml:space="preserve">Быстрые задачи</system:String>
+    <system:String x:Key="S.Models.QuickAsk" xml:space="preserve">Быстрые вопросы</system:String>
     <system:String x:Key="S.Models.Group.Agent" xml:space="preserve">Агент</system:String>
     <system:String x:Key="S.Models.Group.Answer" xml:space="preserve">Ответ в чате</system:String>
     <system:String x:Key="S.Models.Group.Bypass" xml:space="preserve">Обход</system:String>

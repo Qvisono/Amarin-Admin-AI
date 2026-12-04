@@ -379,7 +379,8 @@ public sealed partial class VeniceClient
         ReasoningChoice? reasoning = null,
         ApiCredential? credential = null,
         bool fallback = true,
-        string? cacheKey = null) =>
+        string? cacheKey = null,
+        Action<string>? onReasoning = null) =>
         StreamChatCompletionAsync(new ChatCompletionRequest
         {
             Model = model,
@@ -390,13 +391,14 @@ public sealed partial class VeniceClient
             VeniceParameters = veniceParameters,
             ReasoningChoice = reasoning,
             CacheKey = cacheKey
-        }, primaryModel, prepareMessages: true, onText, credential, fallback, cancellationToken);
+        }, primaryModel, prepareMessages: true, onText, onReasoning, credential, fallback, cancellationToken);
 
     private async Task<StreamedChatCompletion> StreamChatCompletionAsync(
         ChatCompletionRequest request,
         string primaryModel,
         bool prepareMessages,
         Action<string>? onText,
+        Action<string>? onReasoning,
         ApiCredential? credential,
         bool fallback,
         CancellationToken cancellationToken)
@@ -415,7 +417,7 @@ public sealed partial class VeniceClient
             try
             {
                 var result = await SendChatCompletionStreamingAsync(
-                        request, model, prepareMessages, onText, key, cancellationToken)
+                        request, model, prepareMessages, onText, onReasoning, key, cancellationToken)
                     .ConfigureAwait(false);
 
                 if (!model.Equals(startingModel, StringComparison.OrdinalIgnoreCase))
@@ -533,6 +535,7 @@ public sealed partial class VeniceClient
         string model,
         bool prepareMessages,
         Action<string>? onText,
+        Action<string>? onReasoning,
         ApiCredential credential,
         CancellationToken cancellationToken)
     {
@@ -550,7 +553,7 @@ public sealed partial class VeniceClient
 
         if (UsesAnthropic(model, credential))
         {
-            return await StreamAnthropicAsync(request, model, prepareMessages, onText, credential, cancellationToken)
+            return await StreamAnthropicAsync(request, model, prepareMessages, onText, onReasoning, credential, cancellationToken)
                 .ConfigureAwait(false);
         }
 
@@ -590,7 +593,7 @@ public sealed partial class VeniceClient
             await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken)
                 .ConfigureAwait(false);
             using var reader = new StreamReader(stream);
-            var accumulator = new ChatStreamAccumulator();
+            var accumulator = new ChatStreamAccumulator(onReasoning);
 
             while (true)
             {

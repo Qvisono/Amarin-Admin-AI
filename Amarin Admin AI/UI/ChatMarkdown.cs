@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using Amarin.Core;
 using Amarin.Tools;
 using Markdig;
@@ -101,15 +102,18 @@ internal static class ChatMarkdown
     {
         private string? _flat;
 
-        private ParsedMarkdown(string source, IReadOnlyList<MdBlock> blocks)
+        private ParsedMarkdown(string source, int normalizedLength, IReadOnlyList<MdBlock> blocks)
         {
             Source = source;
+            NormalizedLength = normalizedLength;
             Blocks = blocks;
             HasBlockConstructs = blocks.Any(block => block is not ParagraphBlock);
         }
 
         /// <summary>Текст, каким его дала модель, — без приведения формул к долларам.</summary>
         public string Source { get; }
+
+        internal int NormalizedLength { get; }
 
         internal IReadOnlyList<MdBlock> Blocks { get; }
 
@@ -120,9 +124,13 @@ internal static class ChatMarkdown
         internal static ParsedMarkdown Of(string? text)
         {
             var source = text ?? "";
-            return string.IsNullOrWhiteSpace(source)
-                ? new ParsedMarkdown(source, [])
-                : new ParsedMarkdown(source, [.. Markdown.Parse(Normalize(source), Pipeline)]);
+            if (string.IsNullOrWhiteSpace(source))
+            {
+                return new ParsedMarkdown(source, source.Length, []);
+            }
+
+            var normalized = Normalize(source);
+            return new ParsedMarkdown(source, normalized.Length, [.. Markdown.Parse(normalized, Pipeline)]);
         }
 
         private string Flatten()
@@ -185,7 +193,8 @@ internal static class ChatMarkdown
         double lineHeight,
         bool fillAvailableWidth = true,
         IReadOnlyList<SavedFile>? files = null,
-        bool streaming = false)
+        bool streaming = false,
+        int? fadeFrom = null)
     {
         ArgumentNullException.ThrowIfNull(parsed);
 
@@ -202,7 +211,8 @@ internal static class ChatMarkdown
             document.FontFamily = box.FontFamily;
         }
 
-        var context = new RenderContext(host, document.FontFamily, fontSize, lineHeight, files ?? [], [], streaming);
+        StreamFade? fade = fadeFrom is { } offset ? new(offset) : null;
+        var context = new RenderContext(host, document.FontFamily, fontSize, lineHeight, files ?? [], [], streaming, fade);
         if (parsed.Blocks.Count == 0)
         {
             // Пусто или один пробельный текст: разметки нет, но пустой документ выглядел бы багом.
@@ -219,6 +229,7 @@ internal static class ChatMarkdown
             document.PageWidth = box.ActualWidth;
         }
 
+        fade?.Start();
         return context.Placed;
     }
 
@@ -241,7 +252,57 @@ internal static class ChatMarkdown
         double LineHeight,
         IReadOnlyList<SavedFile> Files,
         List<SavedFile> Placed,
-        bool Streaming);
+        bool Streaming,
+        StreamFade? Fade);
+
+    /// <summary>В быстром вопросе проявляется только новый текст; прочитанные строки остаются видны.</summary>
+    private sealed class StreamFade(int offset)
+    {
+        private readonly List<Run> _runs = [];
+
+        public void Add(InlineCollection target, LiteralInline literal)
+        {
+            var text = literal.Content.ToString();
+            var split = Math.Clamp(offset - literal.Span.Start, 0, text.Length);
+            if (split > 0 && split < text.Length && char.IsLowSurrogate(text[split]))
+            {
+                split++;
+            }
+
+            if (split > 0)
+            {
+                target.Add(new Run(text[..split]));
+            }
+
+            if (split < text.Length)
+            {
+                var run = new Run(text[split..]);
+                target.Add(run);
+                _runs.Add(run);
+            }
+        }
+
+        public void Start()
+        {
+            // После присоединения документа кисть уже унаследована от абзаца, ссылки или выделения.
+            foreach (var run in _runs)
+            {
+                if (run.Foreground is not { } foreground)
+                {
+                    continue;
+                }
+
+                var brush = foreground.CloneCurrentValue();
+                run.Foreground = brush;
+                brush.BeginAnimation(Brush.OpacityProperty, new DoubleAnimation(
+                    foreground.Opacity * 0.45, foreground.Opacity, TimeSpan.FromMilliseconds(95))
+                {
+                    DecelerationRatio = 0.7,
+                    FillBehavior = FillBehavior.Stop
+                });
+            }
+        }
+    }
 
     // ───────────────────────── Блоки ─────────────────────────
 
@@ -896,6 +957,10 @@ internal static class ChatMarkdown
     {
         switch (inline)
         {
+            case LiteralInline literal when context.Fade is { } fade:
+                fade.Add(target, literal);
+                break;
+
             case LiteralInline literal:
                 target.Add(new Run(literal.Content.ToString()));
                 break;

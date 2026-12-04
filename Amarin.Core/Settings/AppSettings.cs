@@ -313,6 +313,8 @@ public sealed class AppSettings : IJsonOnDeserializing
     /// </summary>
     public const string ShippedFastModelId = "openrouter:deepseek/deepseek-v4-flash-0731";
 
+    public const string ShippedQuickAskModelId = "openrouter:deepseek/deepseek-v4.1-flash-1017:nitro";
+
     /// <summary>
     /// Быстрая модель агента: MiniMax Flash у самого быстрого провайдера OpenRouter (nitro). У Venice —
     /// та же модель без nitro (<see cref="ModelSlotDefaults"/>).
@@ -378,6 +380,9 @@ public sealed class AppSettings : IJsonOnDeserializing
 
     /// <summary>Быстрой модели думать незачем (1.37.1): в этот слот уходят ответы, которым размышление не нужно.</summary>
     public ReasoningSettings FastReasoning { get; set; } = new() { DisableThinking = true };
+
+    public string QuickAskModelId { get; set; } = ShippedQuickAskModelId;
+    public ReasoningSettings QuickAskReasoning { get; set; } = new() { DisableThinking = false, ReasoningEffort = "low" };
 
     public string LiteModelId { get; set; } = ShippedLiteModelId;
 
@@ -791,6 +796,9 @@ public sealed class AppSettings : IJsonOnDeserializing
         SummaryModelId = ShippedLiteModelId,
         SummaryReasoning = FactorySummaryReasoning(),
         SpeechModel = VeniceModelCatalog.AutoId,
+
+        // Старые файлы без настроек Розы продолжают получать прежние значения при чтении.
+        Fox = new FoxSettings { Enabled = false, Size = FoxSettings.SmallSize },
 
         // Поиск через OpenRouter (1.37.1), как у человека. Не значением свойства: пустое в файле —
         // это выбор «Авто», и прочитанный старый файл должен его сохранить.

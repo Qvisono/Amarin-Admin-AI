@@ -11,8 +11,7 @@ public sealed class FoxSettings
     public const int SmallSize = 48;
 
     /// <summary>
-    /// Средний — заводской: кадр в полтора раза больше, сидящий Роза — около 70 точек. Ровно
-    /// посередине между маленьким и крупным.
+    /// Средний: кадр в полтора раза больше, сидящий Роза — около 70 точек.
     /// </summary>
     public const int MediumSize = 72;
 
@@ -22,6 +21,7 @@ public sealed class FoxSettings
     /// <summary>Все размеры по порядку: строки выбора на подстранице и сверка руками поправленного файла.</summary>
     public static readonly int[] Sizes = [SmallSize, MediumSize, LargeSize];
 
+    // При чтении старых файлов подставляются прежние значения. Новые профили создаёт AppSettings.CreateDefault.
     /// <summary>Показывать Розу в окне. Выключенный не загружается вовсе и денег не тратит.</summary>
     public bool Enabled { get; set; } = true;
 

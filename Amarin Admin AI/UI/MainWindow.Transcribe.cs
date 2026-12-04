@@ -83,9 +83,9 @@ namespace Amarin.UI
         private async Task<bool> TranscribeOneAsync(string path, CancellationTokenSource cancel, string sessionId)
         {
             var name = Path.GetFileName(path);
-            if (_pendingFiles.Count >= MaxAttachedFiles)
+            if (_pendingFiles.Count >= ComposerAttachments.MaxFiles)
             {
-                ShowTransientNotice(sessionId, Loc.Format("S.Attach.TooManyFiles", MaxAttachedFiles));
+                ShowTransientNotice(sessionId, Loc.Format("S.Attach.TooManyFiles", ComposerAttachments.MaxFiles));
                 return false;
             }
 

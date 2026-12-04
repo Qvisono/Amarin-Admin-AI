@@ -14,13 +14,9 @@ namespace Amarin.UI
     /// публичный тип. Тем же и <see cref="SmoothScroll"/> с <see cref="RoundedClip"/>.
     /// </para>
     /// <para>
-    /// Наверх хост сообщает <b>увеличенную</b> высоту, а ребёнка меряет и раскладывает
-    /// по-прежнему. Отсюда всё и следует: <c>ExtentHeight</c> у прокрутки растёт вместе с
-    /// масштабом, поэтому полоса честна, а инерция и резинка <see cref="SmoothScroll"/> покрывают
-    /// приближённую ленту без единой правки в своей логике. Ребёнок же всегда меряется одной и
-    /// той же шириной — неувеличенной, — и потому текст не переносится заново: ни
-    /// <c>FlowDocument</c> не пересобирается, ни высоты сообщений не устаревают. Увеличение
-    /// шрифта или <c>LayoutTransform</c> делали бы ровно обратное.
+    /// После жеста хост сообщает прокрутке увеличенную высоту. Пока лупа едет, матрица
+    /// меняет масштаб и смещение за один раз, не запуская раскладку ленты. Ребёнок всегда
+    /// меряется в прежней ширине, поэтому текст не переносится заново.
     /// </para>
     /// <para>
     /// Горизонталь хост не отдаёт прокрутке: у ленты <c>HorizontalScrollBarVisibility</c> остаётся
@@ -32,16 +28,12 @@ namespace Amarin.UI
         /// <summary>Дальше трёхкратного увеличивать нечего: читают текст, а не разглядывают пиксели.</summary>
         public const double MaxScale = 3.0;
 
-        private readonly ScaleTransform _zoom = new(1, 1);
-        private readonly TranslateTransform _pan = new();
-        private double _factor = 1.0;
+        private readonly MatrixTransform _view = new();
+        private double _layoutScale = 1.0;
 
         public ChatZoomHost()
         {
-            var group = new TransformGroup();
-            group.Children.Add(_zoom);
-            group.Children.Add(_pan);
-            RenderTransform = group;
+            RenderTransform = _view;
             RenderTransformOrigin = new Point(0, 0);
 
             // Обрезает ScrollContentPresenter у ленты. Своя обрезка срезала бы всё, что вылезло
@@ -59,24 +51,15 @@ namespace Amarin.UI
         /// </remarks>
         public double DocumentHeight { get; private set; }
 
-        /// <summary>Во сколько раз лента увеличена. Единица — обычный вид.</summary>
+        /// <summary>Масштаб, по которому прокрутка считает высоту и смещение ленты.</summary>
         public double Scale
         {
-            get => _factor;
+            get => _layoutScale;
             set
             {
-                var clamped = Math.Clamp(value, 1.0, MaxScale);
-                if (Math.Abs(clamped - _factor) < 0.00001)
-                {
-                    return;
-                }
-
-                _factor = clamped;
-                _zoom.ScaleX = clamped;
-                _zoom.ScaleY = clamped;
-
-                // Меняет высоту, которую видит прокрутка, — а значит, и весь ход вертикали.
-                InvalidateMeasure();
+                var scale = Math.Clamp(value, 1.0, MaxScale);
+                CommitZoomScale(scale);
+                ShowZoom(scale, PanX, 0);
             }
         }
 
@@ -84,14 +67,32 @@ namespace Amarin.UI
         /// <remarks>Только отрисовка: раскладку не трогает, поэтому и кадр не стоит ничего.</remarks>
         public double PanX
         {
-            get => _pan.X;
+            get => _view.Matrix.OffsetX;
             set
             {
-                if (_pan.X != value)
+                var matrix = _view.Matrix;
+                if (matrix.OffsetX == value)
                 {
-                    _pan.X = value;
+                    return;
                 }
+
+                matrix.OffsetX = value;
+                _view.Matrix = matrix;
             }
+        }
+
+        internal void ShowZoom(double scale, double panX, double translateY) =>
+            _view.Matrix = new Matrix(scale, 0, 0, scale, panX, translateY);
+
+        internal void CommitZoomScale(double scale)
+        {
+            if (_layoutScale == scale)
+            {
+                return;
+            }
+
+            _layoutScale = scale;
+            InvalidateMeasure();
         }
 
         protected override Size MeasureOverride(Size constraint)
@@ -107,7 +108,7 @@ namespace Amarin.UI
             var width = double.IsInfinity(constraint.Width) ? 0 : constraint.Width;
             Child.Measure(new Size(width, double.PositiveInfinity));
             DocumentHeight = Child.DesiredSize.Height;
-            return new Size(width, DocumentHeight * _factor);
+            return new Size(width, DocumentHeight * _layoutScale);
         }
 
         protected override Size ArrangeOverride(Size finalSize)
@@ -119,7 +120,7 @@ namespace Amarin.UI
 
             // Не просто DesiredSize: на коротком чате презентер растягивал ленту на всю видимую
             // высоту, и без этого она схлопнулась бы к своему содержимому.
-            var height = Math.Max(Child.DesiredSize.Height, finalSize.Height / _factor);
+            var height = Math.Max(Child.DesiredSize.Height, finalSize.Height / _layoutScale);
             Child.Arrange(new Rect(0, 0, finalSize.Width, height));
             return finalSize;
         }

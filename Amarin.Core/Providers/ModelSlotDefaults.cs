@@ -21,7 +21,7 @@ public static class ModelSlotDefaults
     private static readonly ModelSlot[] CheapSlots =
     [
         ModelSlot.Lite, ModelSlot.Router, ModelSlot.Title, ModelSlot.AgentFast,
-        ModelSlot.AgentLite, ModelSlot.SynGuard, ModelSlot.Summary, ModelSlot.Fox, ModelSlot.Fast
+        ModelSlot.AgentLite, ModelSlot.SynGuard, ModelSlot.Summary, ModelSlot.Fox, ModelSlot.Fast, ModelSlot.QuickAsk
     ];
 
     /// <summary>
@@ -101,7 +101,8 @@ public static class ModelSlotDefaults
             return own;
         }
 
-        if (ModelFamily.Find(ModelFamily.KeyOf(shipped), provider, available) is { } same &&
+        var familyModel = slot == ModelSlot.QuickAsk ? ModelRef.WithoutOpenRouterRouting(shipped) : shipped;
+        if (ModelFamily.Find(ModelFamily.KeyOf(familyModel), provider, available) is { } same &&
             (!hasRouteRestriction || policy.AllowsModel(same)) &&
             VeniceModelCatalog.IsSelectable(available, same))
         {

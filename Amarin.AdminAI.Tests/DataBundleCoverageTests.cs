@@ -67,6 +67,7 @@ public sealed class DataBundleCoverageTests
             // с тем, что на другой стороне и так лежит, и тест бы этого не заметил.
             var mutated = AppSettings.CreateDefault();
             Mutate(mutated);
+            ModelSlots.WriteKey(mutated, ModelSlot.QuickAsk, "quick-ask-key");
             new AppSettingsStore(source).Save(mutated);
 
             // Считаем от того, что легло на диск, а не от того, что мы насочиняли: часть полей
@@ -120,6 +121,7 @@ public sealed class DataBundleCoverageTests
             var work = store.DataRootFor("work0001");
             var mutated = AppSettings.CreateDefault();
             Mutate(mutated);
+            ModelSlots.WriteKey(mutated, ModelSlot.QuickAsk, "quick-ask-key");
             mutated.ApprovalMode = ApprovalMode.ReadOnly;
             new AppSettingsStore(work).Save(mutated);
             var original = new AppSettingsStore(work).Load();

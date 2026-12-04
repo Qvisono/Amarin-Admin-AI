@@ -31,7 +31,10 @@ public enum ModelSlot
     /// <summary>
     /// Быстрая модель чата (1.37.0): ступень «Авто» для ответа, которому не нужно думать.
     /// </summary>
-    Fast
+    Fast,
+
+    /// <summary>Модель временного чата для быстрого вопроса Win+Shift+Q.</summary>
+    QuickAsk
 }
 
 /// <summary>
@@ -58,7 +61,8 @@ public static class ModelSlots
         (ModelSlot.Summary, s => s.SummaryModelId, (s, v) => s.SummaryModelId = v),
         (ModelSlot.Fox, s => s.FoxModelId, (s, v) => s.FoxModelId = v),
         (ModelSlot.Bypass, s => s.BypassModelId, (s, v) => s.BypassModelId = v),
-        (ModelSlot.Fast, s => s.FastModelId, (s, v) => s.FastModelId = v)
+        (ModelSlot.Fast, s => s.FastModelId, (s, v) => s.FastModelId = v),
+        (ModelSlot.QuickAsk, s => s.QuickAskModelId, (s, v) => s.QuickAskModelId = v)
     ];
 
     /// <summary>

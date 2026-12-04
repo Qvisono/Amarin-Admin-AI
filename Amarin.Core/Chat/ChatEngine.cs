@@ -1447,7 +1447,8 @@ internal sealed partial class ChatEngine
                 // Запасная модель — только под «Авто»: там модель и так выбирает программа.
                 // Выбранную человеком не подменяем: перегрузка кончается понятной строкой.
                 fallback: VeniceModelCatalog.IsAuto(turn.RequestedModelId),
-                cacheKey: turn.CacheKey)
+                cacheKey: turn.CacheKey,
+                onReasoning: observer.ReasoningProgress)
             .ConfigureAwait(false);
 
         // Сработавшую модель ход запоминает сам — следующий раунд начнёт с неё, а не с той,

@@ -379,6 +379,27 @@ public sealed class OpenRouterClientTests
         Assert.Equal("ответ", streamed.Text);
     }
 
+    [Fact]
+    public async Task Deepseek_nitro_streams_displayable_reasoning_before_the_answer_without_duplicates()
+    {
+        const string model = "openrouter:deepseek/deepseek-v4.1-flash-1017:nitro";
+        var (client, _, _) = Build((_, _) => Sse(
+            "data: {\"choices\":[{\"delta\":{\"reasoning_details\":[{\"type\":\"reasoning.encrypted\",\"data\":\"opaque\"},{\"type\":\"reasoning.summary\",\"summary\":\"Проверяю порт.\"}]}}]}\n" +
+            "data: {\"choices\":[{\"delta\":{\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" Нужен PID.\",\"signature\":\"opaque\"}]}}]}\n" +
+            "data: {\"choices\":[{\"delta\":{\"reasoning\":\" Затем имя.\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" Затем имя.\"}]}}]}\n" +
+            "data: {\"choices\":[{\"delta\":{\"content\":\"ответ\"},\"finish_reason\":\"stop\"}]}\n" +
+            "data: [DONE]\n"));
+
+        var updates = new List<string>();
+        var streamed = await client.StreamChatCompletionAsync(
+            model, model, [User("привет")], null, null, new VeniceParameters(),
+            text => updates.Add("ответ: " + text), onReasoning: updates.Add);
+
+        Assert.Equal(["Проверяю порт.", " Нужен PID.", " Затем имя.", "ответ: ответ"], updates);
+        Assert.Equal("Затем имя.", streamed.ReasoningText);
+        Assert.Equal("ответ", streamed.Text);
+    }
+
     // ───────────────────────── каталог ─────────────────────────
 
     /// <summary>

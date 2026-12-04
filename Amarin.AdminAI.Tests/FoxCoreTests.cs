@@ -23,20 +23,15 @@ public sealed class FoxCoreTests : IDisposable
     }
 
     /// <summary>
-    /// Имена слотов лежат ключами в <c>settings.json</c>, а числа — нигде, но порядок тоже не
-    /// трогаем: новый слот в конце не сдвигает ни одного прежнего.
+    /// Новые слоты не сдвигают ни одного прежнего.
     /// </summary>
     [Fact]
-    public void The_fox_slot_is_appended_after_every_existing_one()
+    public void The_fox_slot_keeps_its_ordinal()
     {
-        var slots = Enum.GetValues<ModelSlot>();
-
-        // После Розы дописаны обход (1.36.0) и быстрая модель чата (1.37.0) — тоже в конец.
-        Assert.Equal(ModelSlot.Fox, slots[^3]);
-        Assert.Equal(ModelSlot.Bypass, slots[^2]);
-        Assert.Equal(ModelSlot.Fast, slots[^1]);
         Assert.Equal(9, (int)ModelSlot.Summary);
         Assert.Equal(10, (int)ModelSlot.Fox);
+        Assert.Equal(11, (int)ModelSlot.Bypass);
+        Assert.Equal(12, (int)ModelSlot.Fast);
         Assert.Contains(ModelSlots.All, entry => entry.Slot == ModelSlot.Fox);
     }
 
@@ -50,12 +45,22 @@ public sealed class FoxCoreTests : IDisposable
         Assert.Equal(new ModelBinding("openrouter:google/gemini-2.5-flash", "key-o"), ModelSlots.Binding(settings, ModelSlot.Fox));
     }
 
-    /// <summary>
-    /// Файл прежней версии ничего о Розе не знает: он получает заводского Розу — включённого,
-    /// среднего, с заводской моделью без размышления (1.37.0-beta.8), — и никаких переносов.
-    /// </summary>
     [Fact]
-    public void Settings_of_an_older_version_get_the_factory_fox()
+    public void A_new_profile_defaults_to_a_small_disabled_fox()
+    {
+        var store = new AppSettingsStore(_root);
+        var settings = store.Load();
+        Assert.False(settings.Fox.Enabled);
+        Assert.Equal(FoxSettings.SmallSize, settings.Fox.Size);
+
+        store.Save(settings);
+        var reopened = new AppSettingsStore(_root).Load();
+        Assert.False(reopened.Fox.Enabled);
+        Assert.Equal(FoxSettings.SmallSize, reopened.Fox.Size);
+    }
+
+    [Fact]
+    public void Older_settings_without_fox_keep_the_previous_defaults()
     {
         File.WriteAllText(Path.Combine(_root, "settings.json"), """{ "ChatModelId": "glm-5", "FactoryModelsRevision": 1 }""");
 
@@ -68,6 +73,22 @@ public sealed class FoxCoreTests : IDisposable
         Assert.True(settings.Fox.WebSearch);
         Assert.Equal(AppSettings.FactoryFoxModelId, settings.FoxModelId);
         Assert.True(settings.FoxReasoning.DisableThinking);
+    }
+
+    [Theory]
+    [InlineData("""{"Enabled":false,"Size":96}""", false, FoxSettings.LargeSize)]
+    [InlineData("""{"Enabled":true,"Size":72}""", true, FoxSettings.MediumSize)]
+    [InlineData("""{"Enabled":false}""", false, FoxSettings.MediumSize)]
+    [InlineData("""{"Size":96}""", true, FoxSettings.LargeSize)]
+    public void Older_settings_keep_saved_fox_choices_and_implicit_values(string fox, bool enabled, int size)
+    {
+        var store = new AppSettingsStore(_root);
+        File.WriteAllText(store.FilePath, $$"""{"Fox":{{fox}},"FactoryModelsRevision":{{AppSettings.CurrentFactoryModels}}}""");
+
+        var chosen = store.Load().Fox;
+
+        Assert.Equal(enabled, chosen.Enabled);
+        Assert.Equal(size, chosen.Size);
     }
 
     /// <summary>Пустые объекты в руками поправленном файле не роняют чтение: Роза заводской.</summary>

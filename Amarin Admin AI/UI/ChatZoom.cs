@@ -19,13 +19,9 @@ namespace Amarin.UI
     /// вынесена в <see cref="ChatZoomMath"/> и проверяется без окна.
     /// </para>
     /// <para>
-    /// Свои <c>_scale</c>, <c>_offsetY</c> и <c>_panX</c> — не копия того, что знает WPF, а
-    /// источник истины. <c>ScrollToVerticalOffset</c> откладывается, а <c>ExtentHeight</c> и
-    /// <c>VerticalOffset</c> публикуются только в конце прохода раскладки: перечитывая их внутри
-    /// кадра, в котором масштаб уже поменялся, мы читали бы позапрошлые числа, и точка под
-    /// курсором уползала бы. Ровно поэтому же держит свой <c>_virtual</c>
-    /// и <see cref="SmoothScroll"/>. Границу вниз считаем по
-    /// <see cref="ChatZoomHost.DocumentHeight"/>, а не по <c>ExtentHeight</c>, по той же причине.
+    /// Пока едет масштаб, положение под курсором задаёт матрица ленты. Она компенсирует
+    /// разницу между видимым смещением и смещением прокрутки. Высота и позиция прокрутки
+    /// меняются вместе в конце наезда, когда прокрутка снова принимает управление.
     /// </para>
     /// <para>
     /// Обработчики висят на окне, а не на самой ленте, и «это лента» решается попаданием курсора
@@ -65,6 +61,8 @@ namespace Amarin.UI
         private double _anchorDocX;
         private double _anchorDocY;
         private Point _anchorCursor;
+        private double _anchorScrollOffset;
+        private bool _zoomPreview;
 
         private bool _ticking;
         private double _lastFrame;
@@ -133,10 +131,8 @@ namespace Amarin.UI
         /// Жест идёт: масштаб едет, полотно тащат или доезжает бросок.
         /// </summary>
         /// <remarks>
-        /// На это смотрят автопрокрутка и ленивая достройка сообщений. Первая иначе при
-        /// приближении у нижнего края швыряла бы ленту в конец на каждом кадре — во время наезда
-        /// <c>ExtentHeight</c> меняется постоянно. Вторая столько же раз проходила бы по всем
-        /// сообщениям с пересчётом координат. Обеих зовём один раз, когда жест кончился.
+        /// Автопрокрутка и достройка сообщений уступают жесту. Иначе они могли бы сдвинуть
+        /// ленту, пока лупа держит точку под курсором.
         /// </remarks>
         public bool IsBusy => _ticking || _dragging;
 
@@ -158,6 +154,7 @@ namespace Amarin.UI
 
             _targetScale = 1.0;
             _scale = 1.0;
+            _zoomPreview = false;
             _offsetY = _viewer.VerticalOffset;
             _panX = 0;
             _velocityX = 0;
@@ -179,6 +176,7 @@ namespace Amarin.UI
             }
 
             // Якорь — середина видимой области: отъезд «к себе» читается спокойнее, чем к углу.
+            EndDrag(fling: false);
             AdoptLiveOffset();
             CaptureAnchor(new Point(_viewer.ViewportWidth / 2, _viewer.ViewportHeight / 2));
             _targetScale = 1.0;
@@ -203,13 +201,16 @@ namespace Amarin.UI
         private void OnWheel(object sender, MouseWheelEventArgs e)
         {
             var cursor = e.GetPosition(_viewer);
-            if (!ChatZoomMath.ClaimsWheel(
-                    Keyboard.Modifiers.HasFlag(ModifierKeys.Control),
-                    _blocked(),
-                    SameSource(e),
-                    cursor,
-                    _viewer.RenderSize))
+            var control = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
+            var blocked = _blocked();
+            var sameSource = SameSource(e);
+            if (!ChatZoomMath.ClaimsWheel(control, blocked, sameSource, cursor, _viewer.RenderSize))
             {
+                if (_ticking && !control && !blocked && sameSource && ChatZoomMath.Inside(cursor, _viewer.RenderSize))
+                {
+                    YieldZoom();
+                }
+
                 return;
             }
 
@@ -229,6 +230,11 @@ namespace Amarin.UI
         /// </remarks>
         internal void ZoomBy(int delta, Point cursor)
         {
+            if (_dragging)
+            {
+                return;
+            }
+
             var next = ChatZoomMath.StepScale(_targetScale, delta);
             if (Math.Abs(next - _targetScale) < ChatZoomMath.SettleScale)
             {
@@ -355,7 +361,12 @@ namespace Amarin.UI
                 0,
                 ChatZoomMath.MaxOffsetY(_host.DocumentHeight, _scale, _viewer.ViewportHeight));
 
-            Push(vertical: true);
+            _host.PanX = _panX;
+            if (Math.Abs(_viewer.VerticalOffset - _offsetY) > 0.01)
+            {
+                _viewer.ScrollToVerticalOffset(_offsetY);
+            }
+
             return true;
         }
 
@@ -371,6 +382,8 @@ namespace Amarin.UI
             // молчит во время жеста, и после _dragging = true он бы уже ничего не взял. С тем,
             // что осталось от прошлого раза, лента на первом же движении прыгала бы туда.
             SmoothScroll.Cancel(_viewer);
+            YieldZoom();
+            StopTicking();
             AdoptLiveOffset();
             _dragging = true;
 
@@ -457,32 +470,23 @@ namespace Amarin.UI
             var now = e is RenderingEventArgs frame ? frame.RenderingTime.TotalSeconds : Now;
             var dt = ChatZoomMath.StepTime(_lastFrame <= 0 || now <= _lastFrame ? 1.0 / 120.0 : now - _lastFrame);
             _lastFrame = now;
+            AdvanceFrame(dt);
+        }
 
-            var zooming = false;
-
-            if (Math.Abs(_targetScale - _scale) > ChatZoomMath.SettleScale)
+        internal void AdvanceFrame(double dt)
+        {
+            if (_scale != _targetScale)
             {
-                _scale = ChatZoomMath.FollowScale(_scale, _targetScale, dt);
-                zooming = true;
-            }
-            else if (_scale != _targetScale)
-            {
-                _scale = _targetScale;
-                zooming = true;
-            }
-
-            if (zooming)
-            {
-                _host.Scale = _scale;
+                _scale = Math.Abs(_targetScale - _scale) > ChatZoomMath.SettleScale
+                    ? ChatZoomMath.FollowScale(_scale, _targetScale, dt)
+                    : _targetScale;
 
                 // Считаем от запомненной точки, а не от прошлого кадра: у края смещение упирается
                 // в границу, и накопленный зажим уводил бы ленту из-под курсора.
-                _offsetY = ChatZoomMath.OffsetForDocumentY(
-                    _anchorDocY, _anchorCursor.Y, _scale, _host.DocumentHeight, _viewer.ViewportHeight);
+                _offsetY = OffsetAtCurrentScale();
                 _panX = ChatZoomMath.PanForDocumentX(
                     _anchorDocX, _anchorCursor.X, _scale, _viewer.ViewportWidth);
-
-                _badgeText.Text = FormatScale(_scale);
+                _zoomPreview = true;
             }
 
             var gliding = false;
@@ -497,44 +501,59 @@ namespace Amarin.UI
                 _velocityX = 0;
             }
 
-            // Вертикаль наша, только пока едет масштаб. Горизонтальный бросок до неё не касается:
-            // ею в это время правит инерция SmoothScroll.
-            Push(vertical: zooming);
+            if (_zoomPreview)
+            {
+                _host.ShowZoom(_scale, _panX, _viewer.VerticalOffset - _offsetY);
+                if (_scale == _targetScale)
+                {
+                    CommitZoomPreview();
+                }
+            }
+            else
+            {
+                _host.PanX = _panX;
+                // Горизонтальный бросок не меняет вертикаль, которой распоряжается SmoothScroll.
+                _offsetY = _viewer.VerticalOffset;
+            }
 
-            if (!zooming && !gliding)
+            if (_scale == _targetScale && !gliding)
             {
                 StopTicking();
                 _settled();
             }
         }
 
-        /// <summary>
-        /// Отдаёт посчитанное окну: масштаб, сдвиг вбок и — если вертикаль наша — смещение прокрутки.
-        /// </summary>
-        /// <remarks>
-        /// Про <paramref name="vertical"/>. У смещения прокрутки хозяин в каждый момент один.
-        /// Пока доезжает брошенная лента, им распоряжается <see cref="SmoothScroll"/>, а наш цикл
-        /// может быть ещё жив — им доезжает горизонталь. Если писать смещение и оттуда, два
-        /// хозяина начинают спорить через кадр: один ведёт ленту дальше, другой возвращает её
-        /// туда, где её отпустила рука. На экране это выглядит как два текста сразу — один едет,
-        /// другой стоит, — и стоящий пропадает, едва инерция кончится. Поэтому на чужих кадрах мы
-        /// не пишем, а читаем: иначе к своему следующему жесту пришли бы с числом из позапрошлого.
-        /// </remarks>
-        private void Push(bool vertical)
+        private void CommitZoomPreview()
         {
-            _host.Scale = _scale;
-            _host.PanX = _panX;
-
-            if (!vertical)
+            if (!_zoomPreview)
             {
-                _offsetY = _viewer.VerticalOffset;
                 return;
             }
 
-            if (Math.Abs(_viewer.VerticalOffset - _offsetY) > 0.01)
+            // Полоса прокрутки примет новые границы и смещение в одном проходе. Снимаем
+            // временный сдвиг после него, чтобы лента не прыгнула при передаче управления.
+            _host.CommitZoomScale(_scale);
+            _viewer.ScrollToVerticalOffset(_offsetY);
+            _viewer.UpdateLayout();
+            _offsetY = _viewer.VerticalOffset;
+            _host.ShowZoom(_scale, _panX, 0);
+            _zoomPreview = false;
+        }
+
+        private void YieldZoom()
+        {
+            if (_scale != _targetScale)
             {
-                _viewer.ScrollToVerticalOffset(_offsetY);
+                _targetScale = _scale;
+                _badgeText.Text = FormatScale(_scale);
             }
+
+            if (_zoomPreview)
+            {
+                _offsetY = OffsetAtCurrentScale();
+            }
+
+            CommitZoomPreview();
         }
 
         /// <summary>
@@ -547,7 +566,7 @@ namespace Amarin.UI
         /// </remarks>
         private void AdoptLiveOffset()
         {
-            if (!_ticking && !_dragging)
+            if (!_zoomPreview && !_dragging)
             {
                 _offsetY = _viewer.VerticalOffset;
             }
@@ -555,9 +574,24 @@ namespace Amarin.UI
 
         private void CaptureAnchor(Point cursor)
         {
+            if (_zoomPreview)
+            {
+                _offsetY = OffsetAtCurrentScale();
+            }
+
             _anchorCursor = cursor;
             _anchorDocY = ChatZoomMath.DocumentY(_offsetY, cursor.Y, _scale);
             _anchorDocX = ChatZoomMath.DocumentX(_panX, cursor.X, _scale);
+            _anchorScrollOffset = _viewer.VerticalOffset;
+        }
+
+        private double OffsetAtCurrentScale()
+        {
+            // Если ленту прокрутили с клавиатуры или программно, учтём перемещение, пока
+            // ScrollViewer ещё считает координаты в зафиксированном масштабе.
+            var scrollDelta = (_viewer.VerticalOffset - _anchorScrollOffset) / _host.Scale;
+            return ChatZoomMath.OffsetForDocumentY(
+                _anchorDocY + scrollDelta, _anchorCursor.Y, _scale, _host.DocumentHeight, _viewer.ViewportHeight);
         }
 
         private void ClampToBounds()

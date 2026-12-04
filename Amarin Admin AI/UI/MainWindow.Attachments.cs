@@ -25,22 +25,6 @@ namespace Amarin.UI
     [SupportedOSPlatform("windows")]
     public partial class MainWindow
     {
-        /// <summary>Venice берёт деньги за картинку, а длинный массив содержимого сбивает малые модели.</summary>
-        internal const int MaxAttachedImages = 10;
-
-        /// <summary>Документы объёмнее картинок, и пять — уже больше, чем человек прочитает сам.</summary>
-        internal const int MaxAttachedFiles = 5;
-
-        /// <summary>
-        /// Venice принимает до 25 МБ на файл, но вложение лежит в chats/id.json прямо base64,
-        /// а он раздувает размер на треть. Десять мегабайт покрывают любой нормальный документ,
-        /// не превращая переписку в стомегабайтный JSON, который перечитывается при каждом открытии.
-        /// </summary>
-        internal const long MaxFileBytes = 10 * 1024 * 1024;
-
-        /// <summary>Сколько всего документов влезает в одно сообщение.</summary>
-        internal const long MaxTotalFileBytes = 20 * 1024 * 1024;
-
         private const double ThumbnailSize = 56;
         private const double FileCardWidth = 172;
 
@@ -53,19 +37,7 @@ namespace Amarin.UI
         private void AttachFileButton_Click(object sender, RoutedEventArgs e)
         {
             ActionsPopup.IsOpen = false;
-            var dialog = new Microsoft.Win32.OpenFileDialog
-            {
-                Title = Loc.Get("S.Attach.ChooseFiles"),
-                Multiselect = true,
-                Filter =
-                    Loc.Get("S.Attach.FilterAll") + "|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp;*.tif;*.tiff;" +
-                    "*.pdf;*.epub;*.docx;*.pptx;*.xlsx;*.xls;*.csv;*.tsv;*.txt;*.log;*.md;*.json;" +
-                    "*.xml;*.yaml;*.yml;*.html;*.htm;*.css;*.py;*.js;*.ts;*.tsx;*.jsx;*.cs;*.c;*.h;" +
-                    "*.cpp;*.hpp;*.java;*.go;*.rs;*.rb;*.php;*.swift;*.kt;*.sql;*.sh;*.ps1;*.toml;*.ini" +
-                    "|" + Loc.Get("S.Attach.FilterImages") + "|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp;*.tif;*.tiff" +
-                    "|" + Loc.Get("S.Attach.FilterDocuments") + "|*.pdf;*.epub;*.docx;*.pptx;*.xlsx;*.xls;*.csv;*.txt;*.md;*.json" +
-                    "|" + Loc.Get("S.Attach.FilterAnyFile") + "|*.*"
-            };
+            var dialog = ComposerAttachments.FilePicker();
 
             if (dialog.ShowDialog(this) == true)
             {
@@ -148,33 +120,13 @@ namespace Amarin.UI
         private void AddAttachments(IEnumerable<string> paths)
         {
             _attachmentNotes.Clear();
-            var before = _pendingImages.Count + _pendingFiles.Count;
+            var beforeImages = _pendingImages.Count;
+            var beforeFiles = _pendingFiles.Count;
             var media = new List<string>();
-            foreach (var path in paths)
+            ComposerAttachments.AddFiles(paths, _pendingImages, _pendingFiles, Note, media.Add);
+            if (_pendingFiles.Count > beforeFiles)
             {
-                if (ImageHelpers.IsImageFile(path))
-                {
-                    AddImageFile(path);
-                    continue;
-                }
-
-                if (AttachmentTypes.IsSupportedDocument(path))
-                {
-                    AddDocumentFile(path);
-                    continue;
-                }
-
-                // Запись и видео (1.37.0) расшифровываются и прикрепляются текстом, когда готово.
-                if (MediaAudio.IsMedia(path))
-                {
-                    media.Add(path);
-                    continue;
-                }
-
-                Note(Loc.Format(
-                    "S.Attach.UnsupportedFormat",
-                    Path.GetFileName(path),
-                    AttachmentTypes.DescribeExtension(path)));
+                WarmPendingDocuments();
             }
 
             // Одной очередью: каждая запись своим вызовом отменяла бы предыдущую.
@@ -184,88 +136,9 @@ namespace Amarin.UI
             }
 
             RefreshAttachments();
-            if (_pendingImages.Count + _pendingFiles.Count > before)
+            if (_pendingImages.Count > beforeImages || _pendingFiles.Count > beforeFiles)
             {
                 _fox?.AttachmentAdded();
-            }
-        }
-
-        private void AddImageFile(string path)
-        {
-            if (_pendingImages.Count >= MaxAttachedImages)
-            {
-                Note(Loc.Format("S.Attach.TooManyImages", MaxAttachedImages));
-                return;
-            }
-
-            try
-            {
-                var attachment = ImageHelpers.FromFile(path);
-                if (attachment is null)
-                {
-                    Note(Loc.Format("S.Attach.NotAnImage", Path.GetFileName(path)));
-                    return;
-                }
-
-                _pendingImages.Add(attachment);
-            }
-            catch (Exception ex) when (ex is IOException or ArgumentException or ExternalException)
-            {
-                Note(Loc.Format("S.Attach.NotAnImage", Path.GetFileName(path)));
-            }
-        }
-
-        private void AddDocumentFile(string path)
-        {
-            var name = Path.GetFileName(path);
-            if (_pendingFiles.Count >= MaxAttachedFiles)
-            {
-                Note(Loc.Format("S.Attach.TooManyFiles", MaxAttachedFiles));
-                return;
-            }
-
-            try
-            {
-                var info = new FileInfo(path);
-                if (!info.Exists)
-                {
-                    Note(Loc.Format("S.Attach.FileMissing", name));
-                    return;
-                }
-
-                if (info.Length > MaxFileBytes)
-                {
-                    Note(Loc.Format(
-                        "S.Attach.FileTooBig",
-                        name,
-                        AttachmentTypes.FormatSize(info.Length),
-                        AttachmentTypes.FormatSize(MaxFileBytes)));
-                    return;
-                }
-
-                var total = _pendingFiles.Sum(file => file.SizeBytes) + info.Length;
-                if (total > MaxTotalFileBytes)
-                {
-                    Note(Loc.Format(
-                        "S.Attach.TotalTooBig",
-                        name,
-                        AttachmentTypes.FormatSize(total),
-                        AttachmentTypes.FormatSize(MaxTotalFileBytes)));
-                    return;
-                }
-
-                var bytes = File.ReadAllBytes(path);
-                _pendingFiles.Add(new FileAttachment(
-                    Convert.ToBase64String(bytes),
-                    AttachmentTypes.GuessMimeType(path),
-                    name,
-                    info.Length,
-                    info.FullName));
-                WarmPendingDocuments();
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
-            {
-                Note(Loc.Format("S.Attach.FileUnreadable", name));
             }
         }
 
@@ -285,17 +158,8 @@ namespace Amarin.UI
         private void AddImage(ImageAttachment? attachment)
         {
             _attachmentNotes.Clear();
-            if (attachment is null)
+            if (ComposerAttachments.AddImage(attachment, _pendingImages, Note))
             {
-                Note(Loc.Get("S.Attach.ClipboardUnreadable"));
-            }
-            else if (_pendingImages.Count >= MaxAttachedImages)
-            {
-                Note(Loc.Format("S.Attach.TooManyImages", MaxAttachedImages));
-            }
-            else
-            {
-                _pendingImages.Add(attachment);
                 _fox?.AttachmentAdded();
             }
 

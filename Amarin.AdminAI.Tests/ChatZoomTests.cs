@@ -79,6 +79,97 @@ public sealed class ChatZoomTests
     }
 
     [Fact]
+    public void A_long_transcript_moves_under_the_cursor_without_relaying_out_each_frame()
+    {
+        _wpf.Ui.Invoke(() =>
+        {
+            var (window, viewer, host, zoom) = BuildRig(1_200);
+            try
+            {
+                const double startOffset = 262_000;
+                var cursor = new Point(400, 300);
+                viewer.ScrollToVerticalOffset(startOffset);
+                window.UpdateLayout();
+                var extent = viewer.ExtentHeight;
+                var anchor = viewer.TranslatePoint(cursor, host);
+
+                zoom.ZoomBy(240, cursor);
+                for (var frame = 0; frame < 8; frame++)
+                {
+                    zoom.AdvanceFrame(1.0 / 60.0);
+
+                    Assert.True(host.IsMeasureValid);
+                    Assert.True(host.IsArrangeValid);
+                    Assert.Equal(extent, viewer.ExtentHeight);
+                    Assert.Equal(startOffset, viewer.VerticalOffset);
+                    var visible = host.TranslatePoint(anchor, viewer);
+                    Assert.InRange(visible.X, cursor.X - 1, cursor.X + 1);
+                    Assert.InRange(visible.Y, cursor.Y - 1, cursor.Y + 1);
+                }
+
+                Assert.InRange(zoom.Scale, 1.3, 1.43);
+                for (var frame = 0; frame < 40 && zoom.IsBusy; frame++)
+                {
+                    zoom.AdvanceFrame(1.0 / 60.0);
+                }
+
+                Assert.False(zoom.IsBusy);
+                Assert.Equal(1.44, host.Scale, 3);
+                Assert.Equal(extent * host.Scale, viewer.ExtentHeight, 1);
+                Assert.InRange(host.TranslatePoint(anchor, viewer).Y, cursor.Y - 1, cursor.Y + 1);
+            }
+            finally
+            {
+                zoom.Reset();
+                window.Close();
+            }
+
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void Reversing_the_wheel_anchors_to_the_new_cursor_position()
+    {
+        _wpf.Ui.Invoke(() =>
+        {
+            var (window, viewer, host, zoom) = BuildRig();
+            try
+            {
+                viewer.ScrollToVerticalOffset(1_500);
+                window.UpdateLayout();
+
+                zoom.ZoomBy(240, new Point(400, 300));
+                for (var frame = 0; frame < 8; frame++)
+                {
+                    zoom.AdvanceFrame(1.0 / 60.0);
+                }
+
+                var cursor = new Point(420, 360);
+                var anchor = viewer.TranslatePoint(cursor, host);
+                zoom.ZoomBy(-120, cursor);
+                for (var frame = 0; frame < 40 && zoom.IsBusy; frame++)
+                {
+                    zoom.AdvanceFrame(1.0 / 60.0);
+                    var visible = host.TranslatePoint(anchor, viewer);
+                    Assert.InRange(visible.X, cursor.X - 1, cursor.X + 1);
+                    Assert.InRange(visible.Y, cursor.Y - 1, cursor.Y + 1);
+                }
+
+                Assert.False(zoom.IsBusy);
+                Assert.Equal(1.20, host.Scale, 3);
+            }
+            finally
+            {
+                zoom.Reset();
+                window.Close();
+            }
+
+            return 0;
+        });
+    }
+
+    [Fact]
     public void The_host_arranges_the_transcript_unscaled()
     {
         var (documentHeight, hostHeight) = WithChat((window, _, host, panel) =>
@@ -651,10 +742,10 @@ public sealed class ChatZoomTests
     }
 
     /// <summary>Лента с лупой, собранная из голых частей. Только внутри потока интерфейса.</summary>
-    private static (Window, ScrollViewer, ChatZoomHost, ChatZoom) BuildRig()
+    private static (Window, ScrollViewer, ChatZoomHost, ChatZoom) BuildRig(int messages = 20)
     {
         var panel = new StackPanel { Margin = new Thickness(27, 18, 58, 10) };
-        Fill(panel, 20);
+        Fill(panel, messages);
 
         var host = new ChatZoomHost { Child = panel };
         var viewer = new ScrollViewer

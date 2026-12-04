@@ -279,6 +279,11 @@ public sealed class UiShotTests : IDisposable
                 await ShootSectionE(window, folder, language == "ru");
             }
 
+            if (Wanted(only, "quick-ask") || Wanted(only, "section-e"))
+            {
+                await ShootQuickAsk(window, folder, language == "ru");
+            }
+
             if (Wanted(only, "whatsnew"))
             {
                 await ShootWhatsNew(window, folder);
@@ -462,6 +467,7 @@ public sealed class UiShotTests : IDisposable
 
             if (Wanted(only, "fox"))
             {
+                services.Settings.Fox.Enabled = true;
                 await ShootFox(window, folder);
             }
 
@@ -755,8 +761,7 @@ public sealed class UiShotTests : IDisposable
     }
 
     /// <summary>
-    /// Раздел E и H 1.37.0: палитра команд (пустая и с запросом), журнал, подсказки поля ввода и окно
-    /// быстрого вопроса с готовым ответом. «Что нового» снимает <see cref="ShootWhatsNew"/>.
+    /// Раздел E и H 1.37.0: палитра команд (пустая и с запросом), журнал, подсказки поля ввода.
     /// </summary>
     private async Task ShootSectionE(MainWindow window, string folder, bool russian)
     {
@@ -790,20 +795,51 @@ public sealed class UiShotTests : IDisposable
                 Save(content, Path.Combine(folder, file), (Brush)window.FindResource("Bg.Window"));
             }
         }
+    }
 
-        // Быстрый вопрос: своё окно — показывается за краем экрана, как и главное в этих снимках.
+    private async Task ShootQuickAsk(MainWindow window, string folder, bool russian)
+    {
+        // Своё окно показывается за краем экрана, как и главное в этих снимках.
         Call(window, "EnsureQuickAsk");
         var quick = window.QuickAsk!;
         quick.Left = -32000;
         quick.Top = 0;
         quick.ShowActivated = false;
-        ((TextBox)quick.FindName("Input")).Text = russian ? "Как узнать, какой процесс держит порт 8080?" : "How do I find which process holds port 8080?";
         quick.Show();
+        await Settle(30);
+        Save((FrameworkElement)quick.Content, Path.Combine(folder, "quick-ask-opening.png"), null);
+        await Settle(200);
+        Save((FrameworkElement)quick.Content, Path.Combine(folder, "quick-ask-input.png"), null);
+
+        ((TextBox)quick.FindName("Input")).Text = russian ? "Как узнать, какой процесс держит порт 8080?" : "How do I find which process holds port 8080?";
+        var sampleFile = Path.Combine(_root, "notes.txt");
+        File.WriteAllText(sampleFile, "Sample notes");
+        quick.TryAttachData(new DataObject(DataFormats.FileDrop, new[] { sampleFile }), Loc.Get("S.Attach.Dropped"));
+        var sampleImage = new DataObject();
+        sampleImage.SetImage(BitmapSource.Create(2, 2, 96, 96, PixelFormats.Bgr32, null,
+            new byte[] { 70, 120, 230, 0, 170, 105, 50, 0, 160, 185, 225, 0, 90, 150, 100, 0 }, 8));
+        quick.TryAttachData(sampleImage, Loc.Get("S.Attach.Pasted"));
+        await Settle(100);
+        Save((FrameworkElement)quick.Content, Path.Combine(folder, "quick-ask-attachments.png"), null);
+        quick.ClearQuickAttachments();
+
+        quick.PendingText = () => "";
+        var reasoning = new ReasoningPreview(russian
+            ? "Нужна команда PowerShell для локального порта.\nУточню, как найти PID.\nСопоставлю его с именем процесса.\nПокажу один короткий пример.\nДобавлю, где смотреть результат.\n"
+            : "I need a PowerShell command for the local port.\nFirst, locate the process ID.\nMap the ID to the process name.\nUse one short example.\nShow where the result appears.\n", 0);
+        quick.PendingReasoning = () => reasoning;
+        quick.ShowWaiting();
+        quick.RefreshStream();
+        await Settle(825);
+        Save((FrameworkElement)quick.Content, Path.Combine(folder, "quick-ask-reasoning.png"), null);
+
         quick.ShowFinal(
             russian
                 ? "Откройте PowerShell и выполните:\n\n```powershell\nGet-NetTCPConnection -LocalPort 8080 | Select OwningProcess\n```"
                 : "Open PowerShell and run:\n\n```powershell\nGet-NetTCPConnection -LocalPort 8080 | Select OwningProcess\n```",
             "Claude Sonnet 5 · $0,004");
+        await Settle(35);
+        Save((FrameworkElement)quick.Content, Path.Combine(folder, "quick-ask-reveal.png"), null);
         await Settle(400);
         Save((FrameworkElement)quick.Content, Path.Combine(folder, "e-quick-ask.png"), null);
         quick.Reset();

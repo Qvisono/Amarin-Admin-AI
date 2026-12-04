@@ -58,6 +58,38 @@ public sealed class GrokStreamTests
         Assert.DoesNotContain("bHifXy", accumulator.ReasoningText, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("reasoning", "__ENCRYPTED_", "REASONING__secret")]
+    [InlineData("reasoning_content", "__ENCRYPTED_REASONING__secret", "encoded-tail")]
+    public void Reasoning_preview_publishes_readable_deltas_before_the_answer_without_leaking_the_encrypted_tail(
+        string field, string first, string second)
+    {
+        var preview = new List<string>();
+        var accumulator = new ChatStreamAccumulator(preview.Add);
+
+        Assert.False(accumulator.Apply(Chunk($$$"""{"choices":[{"delta":{"{{{field}}}":"Checking"}}]}""")));
+        Assert.Equal(["Checking"], preview);
+        Assert.False(accumulator.Apply(Chunk($$$"""{"choices":[{"delta":{"{{{field}}}":" the port.{{{first}}}"}}]}""")));
+        Assert.False(accumulator.Apply(Chunk($$$"""{"choices":[{"delta":{"{{{field}}}":"{{{second}}}"}}]}""")));
+        Assert.True(accumulator.Apply(Chunk("""{"choices":[{"delta":{"content":"An answer"}}]}""")));
+
+        Assert.Equal(["Checking", " the port."], preview);
+        Assert.Equal("An answer", accumulator.Text);
+    }
+
+    [Fact]
+    public void Reasoning_preview_excludes_flagged_payloads_even_without_a_marker()
+    {
+        var preview = new List<string>();
+        var accumulator = new ChatStreamAccumulator(preview.Add);
+
+        accumulator.Apply(Chunk("""{"choices":[{"delta":{"reasoning":"visible"}}]}"""));
+        accumulator.Apply(Chunk("""{"choices":[{"delta":{"reasoning":"secret","reasoning_encrypted":true}}]}"""));
+        accumulator.Apply(Chunk("""{"choices":[{"delta":{"reasoning":"more secret"}}]}"""));
+
+        Assert.Equal(["visible"], preview);
+    }
+
     [Fact]
     public void All_reasoning_and_no_content_leaves_the_answer_empty_but_keeps_the_reasoning()
     {

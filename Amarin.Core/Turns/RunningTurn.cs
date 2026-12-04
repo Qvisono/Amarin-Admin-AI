@@ -30,6 +30,9 @@ internal enum TurnKind
     CodeBlock
 }
 
+/// <summary>Ограниченный хвост потока и его позиция в размышлении хода.</summary>
+internal sealed record ReasoningPreview(string Text, int Start);
+
 /// <summary>
 /// Один идущий ход чата: чья сессия, чем его отменить и что уже нарисовано.
 /// </summary>
@@ -41,6 +44,9 @@ internal enum TurnKind
 /// </remarks>
 internal sealed class RunningTurn
 {
+    private const int ReasoningPreviewLength = 1600;
+    private ReasoningPreview? _reasoningPreview;
+
     /// <summary>
     /// Что человек написал, пока ход ещё шёл. Движок забирает это на границе раунда, поэтому здесь
     /// очередь, а не одно место: три быстрые строки подряд должны дойти до модели в том же порядке.
@@ -76,6 +82,35 @@ internal sealed class RunningTurn
     /// у двух ходов буферы перемешались бы.
     /// </summary>
     public string PendingText { get; set; } = "";
+
+    /// <summary>Недавнее размышление только для быстрого вопроса, без записи в историю.</summary>
+    public ReasoningPreview? PendingReasoning => Volatile.Read(ref _reasoningPreview);
+
+    public void AppendReasoning(string text)
+    {
+        var previous = _reasoningPreview;
+        var preview = previous?.Text + text;
+        var offset = previous?.Start ?? 0;
+        if (preview.Length > ReasoningPreviewLength)
+        {
+            var start = preview.Length - ReasoningPreviewLength;
+            var newline = preview.IndexOf('\n', start, Math.Min(100, ReasoningPreviewLength));
+            if (newline >= 0)
+            {
+                start = newline + 1;
+            }
+
+            if (char.IsLowSurrogate(preview[start]))
+            {
+                start++;
+            }
+
+            offset += start;
+            preview = preview[start..];
+        }
+
+        Volatile.Write(ref _reasoningPreview, new ReasoningPreview(preview, offset));
+    }
 
     public string RenderedText { get; set; } = "";
 

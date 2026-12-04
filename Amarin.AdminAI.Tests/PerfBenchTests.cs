@@ -252,6 +252,7 @@ public sealed class PerfBenchTests : IDisposable
         results.AddRange(await ToggleSidebar(window));
         results.AddRange(await MaximizeAndRestore(window));
         results.AddRange(await OpenOverlays(window));
+        services.Settings.Fox.Enabled = true;
         results.AddRange(await RosaOverBigChat(window));
 
         window.Close();

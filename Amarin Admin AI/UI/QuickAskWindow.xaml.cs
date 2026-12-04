@@ -1,10 +1,15 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Amarin.Core;
+using Amarin.Tools;
 
 namespace Amarin.UI;
 
@@ -20,17 +25,25 @@ namespace Amarin.UI;
 /// </remarks>
 public partial class QuickAskWindow : Window
 {
-    /// <summary>Шаг, с которым окно подбирает дописанный текст ответа.</summary>
-    private static readonly TimeSpan PollStep = TimeSpan.FromMilliseconds(120);
+    private const double AnswerFontSize = 17.5;
+    private const double AnswerLineHeight = 27;
+    private const int FadingAnswerCharacters = 160;
+    private static readonly TimeSpan PollStep = TimeSpan.FromMilliseconds(62);
 
-    private readonly DispatcherTimer _poll = new() { Interval = PollStep };
+    private readonly DispatcherTimer _poll = new(DispatcherPriority.Background) { Interval = PollStep };
+    private readonly double _widthAtDefaultScale;
+    private double _scale = 1;
     private string _shown = "";
+    private int _shownMarkdownLength;
     private bool _final;
+    private bool _approval;
 
     public QuickAskWindow()
     {
         InitializeComponent();
-        _poll.Tick += (_, _) => Poll();
+        InitializeAnswerScrolling();
+        _widthAtDefaultScale = Width;
+        _poll.Tick += (_, _) => RefreshStream();
 
         // Alt+F4 и закрытие из панели задач только прячут: окно живёт до конца программы.
         Closing += (_, e) =>
@@ -46,7 +59,7 @@ public partial class QuickAskWindow : Window
     private bool _disposing;
 
     /// <summary>Человек задал вопрос (Enter).</summary>
-    internal event Action<string>? Asked;
+    internal event Action<string, IReadOnlyList<ImageAttachment>, IReadOnlyList<FileAttachment>>? Asked;
 
     /// <summary>«Открыть в чате».</summary>
     internal event Action? OpenInChatRequested;
@@ -57,6 +70,9 @@ public partial class QuickAskWindow : Window
     /// <summary>Текст идущего ответа; null — ответа нет.</summary>
     internal Func<string?>? PendingText { get; set; }
 
+    /// <summary>Открытое размышление, которое провайдер уже прислал для этого хода.</summary>
+    internal Func<ReasoningPreview?>? PendingReasoning { get; set; }
+
     /// <summary>Ждёт ли ход разрешения человека в главном окне.</summary>
     internal Func<bool>? WaitingForApproval { get; set; }
 
@@ -64,14 +80,15 @@ public partial class QuickAskWindow : Window
     /// <param name="workArea">Рабочая область монитора в пикселях устройства; null — основной.</param>
     internal void Present(int uiScalePercent, Rect? workArea)
     {
-        var factor = Math.Clamp(uiScalePercent, 50, 300) / 100.0;
-        Root.LayoutTransform = Math.Abs(factor - 1.0) > 0.001 ? new ScaleTransform(factor, factor) : Transform.Identity;
+        _scale = Math.Clamp(uiScalePercent, 50, 300) / 100.0;
+        Root.LayoutTransform = _scale == 1 ? Transform.Identity : new ScaleTransform(_scale, _scale);
 
         _ = new WindowInteropHelper(this).EnsureHandle();
         var area = ToastScreen.InDips(this, workArea);
-        var width = Width * factor;
-        Left = area.Left + ((area.Width - width) / 2);
+        Width = Math.Min(_widthAtDefaultScale * _scale, area.Width);
+        Left = area.Left + ((area.Width - Width) / 2);
         Top = area.Top + (area.Height * 0.22);
+        Answer.MaxHeight = Math.Clamp((area.Bottom - Top) / _scale - 175, 60, 360);
 
         Show();
         _ = Activate();
@@ -82,13 +99,20 @@ public partial class QuickAskWindow : Window
     /// <summary>Вопрос ушёл — ждём первых слов.</summary>
     internal void ShowWaiting()
     {
+        ResetAnswerScrolling();
+        ResetResultMotion();
+        ClearReasoning();
         _final = false;
+        _approval = false;
         _shown = "";
-        Answer.Document = new System.Windows.Documents.FlowDocument();
+        _shownMarkdownLength = 0;
+        Answer.Document = new FlowDocument();
         Answer.Visibility = Visibility.Collapsed;
         Footer.Visibility = Visibility.Collapsed;
-        SetStatus(Loc.Get("S.QuickAsk.Thinking"), danger: false);
+        StatusText.Visibility = Visibility.Collapsed;
         AnswerArea.Visibility = Visibility.Visible;
+        SetPendingDots(true);
+        _poll.Interval = PollStep;
         _poll.Start();
     }
 
@@ -96,8 +120,19 @@ public partial class QuickAskWindow : Window
     internal void ShowStatus(string text, bool danger)
     {
         _poll.Stop();
+        ClearReasoning();
+        if (_final)
+        {
+            ResetAnswerScrolling();
+            _final = false;
+            _shown = "";
+            Answer.Visibility = Visibility.Collapsed;
+            Footer.Visibility = Visibility.Collapsed;
+        }
+
         AnswerArea.Visibility = Visibility.Visible;
         SetStatus(text, danger);
+        UiMotion.Enter(StatusText, dy: 3, milliseconds: 105);
     }
 
     /// <summary>Ответ закрыт: весь текст набело, подвал с моделью и ценой.</summary>
@@ -106,25 +141,40 @@ public partial class QuickAskWindow : Window
         _poll.Stop();
         _final = true;
         _shown = text;
+        DismissReasoning(replacedByAnswer: text.Length > 0);
         if (text.Length > 0)
         {
-            ChatMarkdown.Write(Answer, this, text, 13, 20, fillAvailableWidth: false);
+            var first = Answer.Visibility != Visibility.Visible;
+            var position = CaptureAnswerScroll();
+            ChatMarkdown.Write(Answer, this, text, AnswerFontSize, AnswerLineHeight, fillAvailableWidth: false);
             Answer.Visibility = Visibility.Visible;
+            RestoreAnswerScroll(position, first, streaming: false);
             StatusText.Visibility = Visibility.Collapsed;
+            AnswerArea.Visibility = Visibility.Visible;
+            if (first)
+            {
+                RevealAnswer();
+            }
         }
 
         MetaText.Text = meta;
         AnswerArea.Visibility = Visibility.Visible;
         Footer.Visibility = Visibility.Visible;
+        CopyButton.IsEnabled = text.Length > 0;
+        RevealFooter();
     }
 
     /// <summary>Прячет окно и забывает показанный ответ.</summary>
     internal void Reset()
     {
         _poll.Stop();
+        ResetAnswerScrolling();
+        ClearReasoning();
         _final = false;
         _shown = "";
         Input.Clear();
+        ClearQuickAttachments();
+        Answer.Document = new FlowDocument();
         AnswerArea.Visibility = Visibility.Collapsed;
         Footer.Visibility = Visibility.Collapsed;
         Hide();
@@ -134,6 +184,8 @@ public partial class QuickAskWindow : Window
     internal void Shutdown()
     {
         _poll.Stop();
+        ClearReasoning();
+        ResetAnswerScrolling();
         _disposing = true;
         Close();
     }
@@ -141,54 +193,113 @@ public partial class QuickAskWindow : Window
     /// <summary>Текст ответа, как его показывает окно, — для «Копировать» и тестов.</summary>
     internal string ShownText => _shown;
 
-    private void Poll()
+    internal void RefreshStream()
     {
-        if (_final)
+        var text = PendingText?.Invoke();
+        if (_final || text is null)
         {
             _poll.Stop();
+            DismissReasoning();
+            if (_approval)
+            {
+                _approval = false;
+                StatusText.Visibility = Visibility.Collapsed;
+            }
+
             return;
         }
 
-        if (WaitingForApproval?.Invoke() == true)
+        var approval = WaitingForApproval?.Invoke() == true;
+        if (approval != _approval)
         {
-            SetStatus(Loc.Get("S.QuickAsk.NeedsApproval"), danger: false);
-        }
-        else if (_shown.Length > 0)
-        {
-            StatusText.Visibility = Visibility.Collapsed;
+            _approval = approval;
+            if (approval)
+            {
+                SetStatus(Loc.Get("S.QuickAsk.NeedsApproval"), danger: false);
+            }
+            else
+            {
+                StatusText.Visibility = Visibility.Collapsed;
+            }
         }
 
-        var text = PendingText?.Invoke() ?? "";
-        if (text.Length == 0 || string.Equals(text, _shown, StringComparison.Ordinal))
+        var replacingReasoning = _shown.Length > 0 || !string.IsNullOrWhiteSpace(text);
+        if (approval || replacingReasoning)
         {
-            return;
+            DismissReasoning(replacedByAnswer: replacingReasoning);
+        }
+        else
+        {
+            RefreshReasoning(PendingReasoning?.Invoke());
         }
 
+        if (!string.IsNullOrWhiteSpace(text) && !string.Equals(text, _shown, StringComparison.Ordinal))
+        {
+            RenderStreamAnswer(text);
+        }
+    }
+
+    private void RenderStreamAnswer(string text)
+    {
+        var clock = Stopwatch.StartNew();
+        var first = Answer.Visibility != Visibility.Visible;
+        var parsed = ChatMarkdown.Parse(text);
+        // При смене текста инструментом общий префикс неизвестен; подсвечиваем только хвост.
+        var oldLength = text.StartsWith(_shown, StringComparison.Ordinal) ? _shownMarkdownLength : 0;
+        int? fadeFrom = UiMotion.Enabled && !first && Answer.IsVisible
+            ? Math.Max(oldLength, parsed.NormalizedLength - FadingAnswerCharacters)
+            : null;
+        var position = CaptureAnswerScroll();
+        ChatMarkdown.Write(Answer, this, parsed, AnswerFontSize, AnswerLineHeight,
+            fillAvailableWidth: false, streaming: true, fadeFrom: fadeFrom);
         _shown = text;
-        ChatMarkdown.Write(Answer, this, text, 13, 20, fillAvailableWidth: false, streaming: true);
+        _shownMarkdownLength = parsed.NormalizedLength;
         Answer.Visibility = Visibility.Visible;
-        Answer.ScrollToEnd();
+        if (first)
+        {
+            RevealAnswer();
+        }
+
+        RestoreAnswerScroll(position, first, streaming: true);
+
+        // Длинный Markdown может дорого строиться. Оставляем диспетчеру время на ввод и кадры.
+        var next = TimeSpan.FromMilliseconds(Math.Clamp(clock.Elapsed.TotalMilliseconds * 3, PollStep.TotalMilliseconds, 300));
+        if (next != _poll.Interval)
+        {
+            _poll.Interval = next;
+        }
     }
 
     private void SetStatus(string text, bool danger)
     {
         StatusText.Text = text;
-        StatusText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, danger ? "Status.Danger" : "Text.Faint");
+        StatusText.SetResourceReference(TextBlock.ForegroundProperty, danger ? "Status.Danger" : "Text.Muted");
         StatusText.Visibility = Visibility.Visible;
     }
 
     private void Input_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.V && Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && TryPasteQuickAttachment())
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key != Key.Enter || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
         {
             return;
         }
 
         e.Handled = true;
+        Submit();
+    }
+
+    private void Submit()
+    {
         var text = Input.Text.Trim();
-        if (text.Length > 0)
+        if (text.Length > 0 || _quickImages.Count > 0 || _quickFiles.Count > 0)
         {
-            Asked?.Invoke(text);
+            Asked?.Invoke(text, _quickImages.ToArray(), _quickFiles.ToArray());
         }
     }
 

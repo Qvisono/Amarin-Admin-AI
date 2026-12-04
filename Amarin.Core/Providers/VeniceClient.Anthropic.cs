@@ -62,6 +62,7 @@ public sealed partial class VeniceClient
         string model,
         bool prepareMessages,
         Action<string>? onText,
+        Action<string>? onReasoning,
         ApiCredential credential,
         CancellationToken cancellationToken)
     {
@@ -70,7 +71,7 @@ public sealed partial class VeniceClient
             .ConfigureAwait(false);
         await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
         using var reader = new StreamReader(stream);
-        var accumulator = new ChatStreamAccumulator();
+        var accumulator = new ChatStreamAccumulator(onReasoning);
         var translator = new AnthropicStream();
 
         while (true)

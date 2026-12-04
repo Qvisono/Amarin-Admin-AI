@@ -20,9 +20,10 @@ public sealed class ModelPickerIntegrationTests(WpfFixture wpf)
     private const BindingFlags InstanceFields = BindingFlags.NonPublic | BindingFlags.Instance;
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task Picking_and_setting_effort_keep_the_menu_open_and_save_to_the_current_profile(bool inSettings)
+    [InlineData(null)]
+    [InlineData(ModelSlot.Fast)]
+    [InlineData(ModelSlot.QuickAsk)]
+    public async Task Picking_and_setting_effort_keep_the_menu_open_and_save_to_the_current_profile(ModelSlot? slot)
     {
         var root = Path.Combine(Path.GetTempPath(), "amarin-picker-" + Guid.NewGuid().ToString("N"));
         try
@@ -45,7 +46,7 @@ public sealed class ModelPickerIntegrationTests(WpfFixture wpf)
                 var previousVisibility = settingsOverlay.Visibility;
                 try
                 {
-                    VerifyPicker(window, services, session, inSettings);
+                    VerifyPicker(window, services, session, slot);
                 }
                 finally
                 {
@@ -59,9 +60,9 @@ public sealed class ModelPickerIntegrationTests(WpfFixture wpf)
                     chat.SetCatalog(LlmProvider.Venice, []);
                     chat.SetSelected("", null);
                     chat.SetReasoning(null);
-                    if (inSettings)
+                    if (slot is { } selected)
                     {
-                        var field = (ModelPickerField)window.FindSetting("FastModelPicker")!;
+                        var field = (ModelPickerField)window.FindSetting($"{selected}ModelPicker")!;
                         field.SetFavorites(new HashSet<string>());
                         field.SetKeys([]);
                         field.SetCatalog(LlmProvider.Venice, []);
@@ -83,9 +84,9 @@ public sealed class ModelPickerIntegrationTests(WpfFixture wpf)
         }
     }
 
-    private static void VerifyPicker(MainWindow window, AppServices services, ChatSession session, bool inSettings)
+    private static void VerifyPicker(MainWindow window, AppServices services, ChatSession session, ModelSlot? slot)
     {
-        var field = inSettings ? OpenSettingsModels(window) : null;
+        var field = slot is { } selected ? OpenSettingsModels(window, selected) : null;
         var panel = field?.Panel ?? (ModelPickerPanel)window.FindName("ChatModelPicker")!;
         var trigger = field is null
             ? (ToggleButton)window.FindName("ModelButton")!
@@ -122,13 +123,18 @@ public sealed class ModelPickerIntegrationTests(WpfFixture wpf)
         Assert.Equal(rowName, AutomationProperties.GetName(pick));
         pick.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
         Assert.True(popup.IsOpen);
-        Assert.Equal(ModelId, inSettings ? services.Settings.FastModelId : session.SelectedModelId);
+        Assert.Equal(ModelId, slot is { } picked ? ModelSlots.Binding(services.Settings, picked).ModelId : session.SelectedModelId);
 
         var slider = (Slider)panel.FindName("EffortSlider")!;
         panel.RebuildNow();
         Assert.True(slider.IsVisible);
         slider.Value = slider.Maximum;
-        var reasoning = inSettings ? services.Settings.FastReasoning : services.Settings.ChatReasoning;
+        var reasoning = slot switch
+        {
+            ModelSlot.Fast => services.Settings.FastReasoning,
+            ModelSlot.QuickAsk => services.Settings.QuickAskReasoning,
+            _ => services.Settings.ChatReasoning
+        };
         Assert.Equal("high", reasoning.ReasoningEffort);
         Assert.False(reasoning.DisableThinking);
         Assert.True(popup.IsOpen);
@@ -148,11 +154,11 @@ public sealed class ModelPickerIntegrationTests(WpfFixture wpf)
         Assert.True(popup.IsOpen);
     }
 
-    private static ModelPickerField OpenSettingsModels(MainWindow window)
+    private static ModelPickerField OpenSettingsModels(MainWindow window, ModelSlot slot)
     {
         ((FrameworkElement)window.FindSetting("SettingsOverlay")!).Visibility = Visibility.Visible;
         ((RadioButton)window.FindSetting("NavModels")!).IsChecked = true;
-        return (ModelPickerField)window.FindSetting("FastModelPicker")!;
+        return (ModelPickerField)window.FindSetting($"{slot}ModelPicker")!;
     }
 
     private static VeniceModelInfo TestModel() => new()

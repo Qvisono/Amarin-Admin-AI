@@ -560,6 +560,14 @@ public sealed class ChatMessageDelta
     [JsonPropertyName("reasoning")]
     public JsonElement? Reasoning { get; init; }
 
+    [JsonPropertyName("reasoning_encrypted")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public JsonElement? ReasoningEncrypted { get; init; }
+
+    [JsonPropertyName("reasoning_details")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public JsonElement? ReasoningDetails { get; init; }
+
     [JsonPropertyName("tool_calls")]
     public List<ToolCallDelta>? ToolCalls { get; init; }
 }

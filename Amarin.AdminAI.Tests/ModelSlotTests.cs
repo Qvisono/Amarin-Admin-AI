@@ -79,6 +79,19 @@ public sealed class ModelSlotDefaultsTests
         Assert.Equal(LlmProvider.OpenRouter, ModelRef.Of(picked));
     }
 
+    [Theory]
+    [InlineData("openRouter", "openrouter:deepseek/deepseek-v4.1-flash-1017", "openrouter:deepseek/deepseek-v4.1-flash-1017:nitro")]
+    [InlineData("venice", "deepseek-v4-1-flash-1017", "deepseek-v4-1-flash-1017")]
+    [InlineData("deepSeek", "deepseek:deepseek-flash", "deepseek:deepseek-flash")]
+    [InlineData("polza", "polza:deepseek/deepseek-v4.1-flash-1017", "polza:deepseek/deepseek-v4.1-flash-1017")]
+    public void The_quick_question_prefers_its_own_flash_model_for_the_provider(string providerId, string model, string expected)
+    {
+        var provider = LlmProvider.Parse(providerId);
+        var other = ModelRef.Qualify(provider, "vendor/other-flash");
+        Assert.Equal(expected, ModelSlotDefaults.Resolve(provider, ModelSlot.QuickAsk, catalog: null));
+        Assert.Equal(expected, ModelSlotDefaults.Resolve(provider, ModelSlot.QuickAsk, [Model(other), Model(model)]));
+    }
+
     /// <summary>У Venice ничего не изменилось: умолчания те же, что и были в настройках.</summary>
     [Fact]
     public void Venice_gets_the_same_models_as_the_openrouter_defaults_or_its_own()

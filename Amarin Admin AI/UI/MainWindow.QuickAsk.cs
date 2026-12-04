@@ -1,5 +1,6 @@
 using System.Windows;
 using Amarin.Core;
+using Amarin.Tools;
 
 namespace Amarin.UI
 {
@@ -9,7 +10,7 @@ namespace Amarin.UI
     /// </summary>
     /// <remarks>
     /// Вопрос идёт обычным ходом чата (<see cref="TurnKind.QuickAsk"/>) во временной сессии: та
-    /// же модель или «Авто», те же инструменты и шлюз, что у чата, — но ни файла, ни строки в
+    /// же инструменты и шлюз, что у чата, но своя модель и ни файла, ни строки в
     /// списке, пока человек не нажмёт «Открыть в чате». Тогда сессия становится обычным чатом,
     /// записывается и открывается тем же объектом: движок, если ещё отвечает, пишет в него же.
     /// </remarks>
@@ -61,11 +62,13 @@ namespace Amarin.UI
             var window = new QuickAskWindow
             {
                 PendingText = () => _quickSession is { } session ? FindTurn(session.Id)?.PendingText : null,
+                PendingReasoning = () => _quickSession is { } session ? FindTurn(session.Id)?.PendingReasoning : null,
+                ImageModelWarning = QuickAskImageWarning,
                 WaitingForApproval = () => _quickSession is { } session && _services is { } services &&
                                            services.Confirmations.TryPeek(out var request) &&
                                            string.Equals(request.SessionId, session.Id, StringComparison.Ordinal)
             };
-            window.Asked += text => Detached.Run(AskQuickAsync(text), "quick_ask");
+            window.Asked += (text, images, files) => Detached.Run(AskQuickAsync(text, images, files), "quick_ask");
             window.OpenInChatRequested += OpenQuickInChat;
             window.HideByUser += HideQuickAsk;
             Closed += (_, _) => window.Shutdown();
@@ -77,32 +80,71 @@ namespace Amarin.UI
         /// Задаёт вопрос. Прежний, не открытый в чате, уходит насовсем — как в строке поиска,
         /// новый вопрос заменяет старый.
         /// </summary>
-        internal async Task AskQuickAsync(string text)
+        internal async Task AskQuickAsync(string text, IReadOnlyList<ImageAttachment>? images = null,
+            IReadOnlyList<FileAttachment>? files = null)
         {
-            if (_services is not { } services || string.IsNullOrWhiteSpace(text))
+            if (_services is not { } services ||
+                (string.IsNullOrWhiteSpace(text) && images is not { Count: > 0 } && files is not { Count: > 0 }))
             {
                 return;
             }
 
             DiscardQuickSession();
             var window = EnsureQuickAsk();
-            if (!HasUsableKey())
+            var binding = QuickAskBinding(services);
+            if (services.Keys.CredentialFor(binding).IsEmpty)
             {
                 window.ShowStatus(Loc.Get("S.QuickAsk.NoKey"), danger: true);
                 return;
             }
 
-            var session = services.ChatStore.CreateNew(CurrentModelId());
+            var session = services.ChatStore.CreateNew(binding.ModelId);
+            session.SelectedKeyId = binding.KeyId;
             session.IsTemporary = true;
-            ApplyChatReasoningDefaults(session);
+            var reasoning = SlotReasoning(services.Settings, ModelSlot.QuickAsk);
+            session.DisableThinking = reasoning.DisableThinking;
+            session.ReasoningEffort = reasoning.ReasoningEffort;
+            session.ModelSpeed = reasoning.Speed;
             _quickSession = session;
-            window.ShowWaiting();
 
             await TryRunTurnAsync(
                 session,
                 TurnKind.QuickAsk,
-                (chat, observer, token) => services.Chat.RunTurnAsync(chat, text, null, null, null, observer, token),
+                (chat, observer, token) =>
+                {
+                    window.ClearQuickAttachments();
+                    window.ShowWaiting();
+                    return services.Chat.RunTurnAsync(chat, text, images, files, observer, token);
+                },
                 () => window.ShowStatus(Loc.Get("S.QuickAsk.Busy"), danger: true));
+        }
+
+        private string? QuickAskImageWarning()
+        {
+            if (_services is not { } services)
+            {
+                return null;
+            }
+
+            var modelId = QuickAskBinding(services).ModelId;
+            return services.Models.Find(modelId) is { } info && !VeniceModelCatalog.HasVision(info)
+                ? Loc.Format("S.Attach.NoVision", VeniceModelCatalog.GetDisplayName(modelId))
+                : null;
+        }
+
+        private static ModelBinding QuickAskBinding(AppServices services)
+        {
+            var binding = ModelSlots.Binding(services.Settings, ModelSlot.QuickAsk);
+            var provider = services.Keys.CurrentProvider;
+            if (!ModelSlotDefaults.IsShipped(ModelSlot.QuickAsk, binding.ModelId) || binding.KeyId is not null ||
+                services.Keys.HasKeyFor(LlmProvider.OpenRouter) || !services.Keys.HasKeyFor(provider))
+            {
+                return binding;
+            }
+
+            // Горячая клавиша может сработать раньше, чем каталог перенесёт заводской слот.
+            var model = ModelSlotDefaults.Resolve(provider, ModelSlot.QuickAsk, services.Models.CachedFor(provider));
+            return model.Length == 0 ? binding : new ModelBinding(model, null);
         }
 
         /// <summary>Ответ быстрого вопроса закрыт — окно показывает его набело.</summary>
