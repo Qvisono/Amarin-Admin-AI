@@ -35,8 +35,6 @@ public sealed class ConfirmationAndJournalUiTests
         new("filesystem", "Запись в файл: C:/a.bat", "Инструмент: filesystem\npath: C:/a.bat",
             DangerousRiskLevel.Medium, explanation, code, language);
 
-    // ───────────────────────── the dialog ─────────────────────────
-
     [Fact]
     public void The_whole_script_is_on_screen_not_a_truncated_line_of_it()
     {
@@ -291,8 +289,6 @@ public sealed class ConfirmationAndJournalUiTests
         Assert.True(outsideFooter, "«Подробнее» оказалась в ряду кнопок");
     }
 
-    // ───────────────────────── the journal ─────────────────────────
-
     [Fact]
     public void Clicking_a_row_opens_it_and_back_returns_to_the_list()
     {
@@ -366,8 +362,6 @@ public sealed class ConfirmationAndJournalUiTests
         Assert.Equal(Visibility.Collapsed, visibility);
     }
 
-    // ───────────────────────── helpers ─────────────────────────
-
     private static object Row() => JournalView.ToRow(
         new JournalEntry(
             "chat-1", "Разговор", new DateTime(2026, 3, 1, 12, 0, 0), TimeSpan.FromMilliseconds(340),
@@ -391,7 +385,6 @@ public sealed class ConfirmationAndJournalUiTests
         overlay.RaiseEvent(args);
     }
 
-    /// <summary>Flattens whatever the code block built into plain text.</summary>
     private static string Text(DependencyObject root)
     {
         if (root is RichTextBox rich)

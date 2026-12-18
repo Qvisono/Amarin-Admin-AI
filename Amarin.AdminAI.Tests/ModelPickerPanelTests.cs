@@ -10,14 +10,9 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Меню выбора модели, провайдера и ключа.
-/// </summary>
-/// <remarks>
-/// До версии 1.23.0 плашка показывала модели одного провайдера — того, чей ключ активен, —
-/// и о ключах не знала вовсе. Смешать провайдеров по слотам было негде: заголовки чатов
-/// уходили туда же, куда и разговор.
-/// </remarks>
+// До версии 1.23.0 плашка показывала модели одного провайдера — того, чей ключ активен, —
+// и о ключах не знала вовсе. Смешать провайдеров по слотам было негде: заголовки чатов
+// уходили туда же, куда и разговор.
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class ModelPickerPanelTests
@@ -282,12 +277,10 @@ public sealed class ModelPickerPanelTests
             },
             panel =>
             {
-                // Человек ушёл в столбец соседа...
                 Part(panel, "ProviderItems").Children.OfType<RadioButton>()
                     .First(item => item.Content is TextBlock { Text: "OpenRouter" }).IsChecked = true;
                 panel.RebuildNow();
 
-                // ...и в этот миг доехал каталог, а хозяин пересказал плашке выбранную модель.
                 panel.SetCatalog(
                     LlmProvider.OpenRouter,
                     [new VeniceModelInfo { Id = "openrouter:openai/gpt-5" }]);
@@ -687,13 +680,8 @@ public sealed class ModelPickerPanelTests
         }
     }
 
-    /// <summary>
-    /// Визуальные строки создаются для области просмотра и десяти следующих моделей.
-    /// </summary>
-    /// <remarks>
-    /// У OpenRouter моделей сотни. Прежняя редакция строила их все кнопками — и на каждый
-    /// символ, набранный в поиске, заново. Это и было подвисание.
-    /// </remarks>
+    // У OpenRouter моделей сотни. Прежняя редакция строила их все кнопками — и на каждый
+    // символ, набранный в поиске, заново. Это и было подвисание.
     [Fact]
     public void A_long_list_builds_only_what_is_on_screen()
     {

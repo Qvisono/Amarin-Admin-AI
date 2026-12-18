@@ -178,7 +178,6 @@ public partial class ModelPickerPanel : UserControl
     /// <summary>Чей столбец моделей сейчас перед глазами.</summary>
     public LlmProvider ShownProvider => _shown;
 
-    /// <summary>Модель выбрана. Для ручной модели плашка остаётся открытой.</summary>
     public event EventHandler<ModelBinding>? ModelPicked;
 
     public event EventHandler<ReasoningChoice>? ReasoningChanged;
@@ -290,7 +289,6 @@ public partial class ModelPickerPanel : UserControl
         Invalidate();
     }
 
-    /// <summary>Ключи программы — из них собирается меню ключей.</summary>
     public void SetKeys(IReadOnlyList<ApiKeyEntry> keys)
     {
         if (ReferenceEquals(_keys, keys))
@@ -402,13 +400,8 @@ public partial class ModelPickerPanel : UserControl
         Invalidate();
     }
 
-    /// <summary>
-    /// Снимает всё отложенное: плашку убрали с экрана, и доделывать ей нечего.
-    /// </summary>
-    /// <remarks>
-    /// И пересборка, и отсчёт паузы поиска живут в очереди диспетчера — общей на всё окно.
-    /// Оставленные там, они срабатывали бы уже после того, как плашки не стало.
-    /// </remarks>
+    // И пересборка, и отсчёт паузы поиска живут в очереди диспетчера — общей на всё окно.
+    // Оставленные там, они срабатывали бы уже после того, как плашки не стало.
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         ThemeManager.EffectiveThemeChanged -= OnThemeChanged;
@@ -987,9 +980,6 @@ public partial class ModelPickerPanel : UserControl
         }
     }
 
-    /// <summary>
-    /// Помечает столбцы к пересборке и собирает их одним кадром.
-    /// </summary>
     /// <remarks>
     /// Через диспетчер, а не сразу: хозяин за одно открытие плашки успевает позвать
     /// <see cref="SetKeys"/>, <see cref="SetCatalog"/> и <see cref="SetSelected"/> по разу на

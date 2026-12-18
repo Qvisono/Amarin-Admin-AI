@@ -1,11 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!--
-    Замеры горячих путей Core: поток ответа, запись чата, опись и поиск, настройки. В CI не идут
-    (шум общего раннера съел бы разницу) — их гоняют руками «до» и «после» рядом, на одной
-    машине. Запуск и ключи — в Program.cs. Окна не нужно, ОС любая: шифрование в замерах
-    выключено.
-  -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>

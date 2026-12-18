@@ -27,18 +27,14 @@ namespace Amarin.UI
         /// <summary>Выбор до рамки — его возвращает Esc, с Ctrl рамка шла или без.</summary>
         private ChatSelectionBasis? _beforeSweep;
 
-        /// <summary>Как посчитать чаты за заголовками того, что сейчас показывает список.</summary>
         private Func<ChatListMembers>? _chatListMembersSource;
 
         private ChatListMembers? _chatListMembers;
 
-        /// <summary>Чаты за заголовками того, что сейчас показывает список.</summary>
-        /// <remarks>
-        /// Считаются по первому вопросу после пересборки, а не при каждой: без выбора их не
-        /// спрашивает никто, а пересборок списка за сеанс сотни, и первая из них — на запуске.
-        /// Источник держит снимки той пересборки (строки, раскладку, фильтр), поэтому поздний
-        /// счёт видит ровно то, что показано.
-        /// </remarks>
+        // Считаются по первому вопросу после пересборки, а не при каждой: без выбора их не
+        // спрашивает никто, а пересборок списка за сеанс сотни, и первая из них — на запуске.
+        // Источник держит снимки той пересборки (строки, раскладку, фильтр), поэтому поздний
+        // счёт видит ровно то, что показано.
         private ChatListMembers ChatListMembersNow =>
             _chatListMembers ??= _chatListMembersSource?.Invoke() ?? ChatListMembers.Empty;
 
@@ -48,7 +44,6 @@ namespace Amarin.UI
             _chatListMembers = null;
         }
 
-        /// <summary>Список просили пересобрать посреди рамки — это случится, когда она кончится.</summary>
         private bool _chatListRefreshPending;
 
         private void InitializeChatSelection()
@@ -114,7 +109,6 @@ namespace Amarin.UI
             return marquee;
         }
 
-        /// <summary>Рамка кончилась: отложенная посреди жеста перерисовка списка идёт сейчас.</summary>
         private void FinishSweep(bool focus)
         {
             _sweepBasis = null;
@@ -168,7 +162,6 @@ namespace Amarin.UI
             return (chats, folders);
         }
 
-        /// <summary>Папки, выбранные целиком: «Удалить» уносит их вместе с чатами.</summary>
         private IReadOnlyList<string> SelectedFolders() => _selection.WholeFolders(ChatListMembersNow);
 
         /// <summary>
@@ -196,14 +189,12 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Ctrl+щелчок по заголовку папки: выбрать её целиком или снять.</summary>
         private void ToggleFolderSelection(string folderId)
         {
             _selection.ToggleFolder(folderId, ChatListMembersNow.Of(folderId));
             RefreshChatRowStates();
         }
 
-        /// <summary>Ctrl+щелчок по заголовку архива: выбрать все его чаты или снять.</summary>
         private void ToggleArchiveSelection()
         {
             var archived = ChatListMembersNow.Archived;
@@ -219,14 +210,9 @@ namespace Amarin.UI
             RefreshChatRowStates();
         }
 
-        // ───────────────────────── клавиши ─────────────────────────
-
-        /// <summary>Ctrl+A: все чаты списка — с папками и архивом, свёрнутые тоже.</summary>
-        /// <remarks>
-        /// В поле с текстом и в блоке кода сочетание остаётся их «выделить всё»: действие
-        /// отказывается, и клавиша уходит полю. В пустом поле ввода выделять нечего — там Ctrl+A
-        /// про чаты.
-        /// </remarks>
+        // В поле с текстом и в блоке кода сочетание остаётся их «выделить всё»: действие
+        // отказывается, и клавиша уходит полю. В пустом поле ввода выделять нечего — там Ctrl+A
+        // про чаты.
         private bool TrySelectAllChats()
         {
             if (!ChatListKeysAvailable() || _sidebarCollapsed || FocusedTextSelectsAll())
@@ -335,7 +321,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Кнопка или поле боковой панели вне самого списка: «Новый чат», поиск, настройки.</summary>
         private bool IsSidebarControlOutsideList(DependencyObject origin)
         {
             var control = false;
@@ -374,7 +359,6 @@ namespace Amarin.UI
             _ => false
         };
 
-        /// <summary>Shift+Delete принадлежит полю с фокусом: в нём выделен текст — это «вырезать».</summary>
         internal static bool TextOwnsCut(object? focused) => focused switch
         {
             TextBox { IsReadOnly: false } box => box.SelectionLength > 0,
@@ -382,8 +366,6 @@ namespace Amarin.UI
             PasswordBox => true,
             _ => false
         };
-
-        // ───────────────────────── меню по правому щелчку ─────────────────────────
 
         /// <summary>
         /// Правый щелчок (или клавиша меню) по строке: на выбранной — меню всего выбора, на

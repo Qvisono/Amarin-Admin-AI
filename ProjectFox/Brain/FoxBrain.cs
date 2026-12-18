@@ -1,8 +1,5 @@
 namespace Amarin.Fox;
 
-/// <summary>
-/// Мозг Розы: сигнал → перемены в памяти и действия для сцены.
-/// </summary>
 /// <remarks>
 /// <para>
 /// Чистый автомат по образцу <c>UpdateMachine</c>: ни окна, ни диска, ни сети. Время и случай —
@@ -16,7 +13,6 @@ namespace Amarin.Fox;
 /// </remarks>
 internal static class FoxBrain
 {
-    /// <summary>Дневные потолки обращений к своей модели: реакций, реплик разговора, поисков.</summary>
     public const int MaxReactions = 100;
     public const int MaxTalks = 50;
     public const int MaxSearches = 5;
@@ -28,7 +24,6 @@ internal static class FoxBrain
     /// <summary>Как часто требует внимания, когда забыт.</summary>
     public static readonly TimeSpan DemandEvery = TimeSpan.FromMinutes(8);
 
-    /// <summary>Столько вкусняшек за трапезу — и он сыт.</summary>
     public const int TreatsPerMeal = 3;
 
     /// <summary>Сытости хватает от <see cref="FullAtLeast"/> до <see cref="FullAtMost"/> — каждый раз по-разному.</summary>
@@ -929,7 +924,6 @@ internal static class FoxBrain
     /// <summary>Начало ответа: инстинкту хватает его, а ответ бывает на десятки тысяч знаков.</summary>
     private static string Head(string text) => text.Length <= 2000 ? text : text[..2000];
 
-    /// <summary>Занятие забирает силы (или, отдых, возвращает).</summary>
     private static void Tire(FoxState state, string activity) =>
         state.Energy = Math.Clamp(state.Energy - FoxWill.Cost(activity), 0, 100);
 
@@ -1101,7 +1095,6 @@ internal static class FoxBrain
         }
     }
 
-    /// <summary>Что сказать, берясь за занятие воли. Игры говорят сами — когда позовут играть.</summary>
     private static string? ActivityPhrase(string activity) => activity switch
     {
         FoxWill.Strut => "Strut",

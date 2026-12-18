@@ -128,10 +128,8 @@ internal sealed class FoxChat : Border
         Loaded += (_, _) => _scroll.ScrollToEnd();
     }
 
-    /// <summary>Крестик — тестам.</summary>
     internal FrameworkElement CloseButton { get; }
 
-    /// <summary>Ждёт ли сказанное ответа — тестам.</summary>
     internal bool Waiting => _pending is not null;
 
     /// <summary>Пузыри ленты по порядку — тестам.</summary>
@@ -174,7 +172,6 @@ internal sealed class FoxChat : Border
         return true;
     }
 
-    /// <summary>Отправить набранное — Enter, и тестам.</summary>
     internal void Send(string? text = null)
     {
         if (text is not null)

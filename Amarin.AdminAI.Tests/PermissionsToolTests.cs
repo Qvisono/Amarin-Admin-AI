@@ -245,7 +245,6 @@ public sealed class PermissionsToolTests : IDisposable
         // без снимка, и ответ уверял, что прежнее сохранено.
         if (Elevated())
         {
-            // Право резервного копирования читает такие права, и снимок честно делается.
             return;
         }
 

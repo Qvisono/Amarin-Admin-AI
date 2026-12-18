@@ -121,10 +121,8 @@ namespace Amarin.UI
             _viewer.SizeChanged += (_, _) => ClampToBounds();
         }
 
-        /// <summary>Во сколько раз лента сейчас увеличена.</summary>
         public double Scale => _scale;
 
-        /// <summary>Лента приближена: с этого мгновения левая кнопка таскает полотно.</summary>
         public bool IsZoomed => _scale > 1.0 + ChatZoomMath.SettleScale;
 
         /// <summary>
@@ -146,7 +144,6 @@ namespace Amarin.UI
         /// </remarks>
         public bool SuppressesWindowDrag() => _armed || _dragging;
 
-        /// <summary>Возвращает обычный вид немедленно — для смены чата и ухода в настройки.</summary>
         public void Reset()
         {
             EndDrag(fling: false);
@@ -167,7 +164,6 @@ namespace Amarin.UI
             FadeBadge(0, 0);
         }
 
-        /// <summary>Возвращает обычный вид с той же плавностью, что и приближение.</summary>
         public void ResetSmoothly()
         {
             if (!IsZoomed)
@@ -184,7 +180,6 @@ namespace Amarin.UI
             EnsureTicking();
         }
 
-        /// <summary>Esc возвращает обычный вид, если лента приближена.</summary>
         public bool TryHandleEscape()
         {
             if (!IsZoomed)
@@ -195,8 +190,6 @@ namespace Amarin.UI
             ResetSmoothly();
             return true;
         }
-
-        // ───────────────────────── колесо ─────────────────────────
 
         private void OnWheel(object sender, MouseWheelEventArgs e)
         {
@@ -253,8 +246,6 @@ namespace Amarin.UI
             ShowBadge();
             EnsureTicking();
         }
-
-        // ───────────────────────── перетаскивание ─────────────────────────
 
         private void OnMouseDown(object sender, MouseButtonEventArgs e)
         {
@@ -322,7 +313,6 @@ namespace Amarin.UI
             _velocityY = 0;
         }
 
-        /// <summary>Полотно тащат прямо сейчас.</summary>
         internal bool IsPanning => _dragging;
 
         /// <summary>Отпустили: перетаскивание кончилось, дальше — бросок, если он был.</summary>
@@ -463,8 +453,6 @@ namespace Amarin.UI
             }
         }
 
-        // ───────────────────────── кадр ─────────────────────────
-
         private void OnRendering(object? sender, EventArgs e)
         {
             var now = e is RenderingEventArgs frame ? frame.RenderingTime.TotalSeconds : Now;
@@ -556,14 +544,9 @@ namespace Amarin.UI
             CommitZoomPreview();
         }
 
-        /// <summary>
-        /// Берёт за своё то смещение, на котором лента стоит сейчас.
-        /// </summary>
-        /// <remarks>
-        /// Между жестами лентой распоряжаются другие — колесо, автопрокрутка, достройка сообщений.
-        /// Начав новый жест со старым числом, мы дёрнули бы ленту туда, где её оставили в прошлый
-        /// раз.
-        /// </remarks>
+        // Между жестами лентой распоряжаются другие — колесо, автопрокрутка, достройка сообщений.
+        // Начав новый жест со старым числом, мы дёрнули бы ленту туда, где её оставили в прошлый
+        // раз.
         private void AdoptLiveOffset()
         {
             if (!_zoomPreview && !_dragging)
@@ -602,9 +585,6 @@ namespace Amarin.UI
             _host.PanX = _panX;
         }
 
-        /// <summary>
-        /// Событие пришло из этого же окна.
-        /// </summary>
         /// <remarks>
         /// Выпадашка модели геометрически лежит над лентой, но живёт отдельным окном, и колесо в
         /// ней — не наше дело. Тем же сравнением её ловит <c>SmoothScroll.AimedDeeper</c>.
@@ -665,8 +645,6 @@ namespace Amarin.UI
             _lastFrame = 0;
             CompositionTarget.Rendering -= _onRendering;
         }
-
-        // ───────────────────────── плашка масштаба ─────────────────────────
 
         private void ShowBadge()
         {

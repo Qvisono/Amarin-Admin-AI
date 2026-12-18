@@ -10,14 +10,9 @@ internal static class VeniceModelFallback
         "kimi-k2-7-code"
     ];
 
-    /// <summary>
-    /// Запасные модели OpenRouter.
-    /// </summary>
-    /// <remarks>
-    /// Свои, а не общие с Venice: платить можно одним ключом, и замена моделью чужого
-    /// провайдера ушла бы на сервер, к которому этого ключа не пускают, — то есть перегрузку
-    /// сменил бы отказ в доступе.
-    /// </remarks>
+    // Свои, а не общие с Venice: платить можно одним ключом, и замена моделью чужого
+    // провайдера ушла бы на сервер, к которому этого ключа не пускают, — то есть перегрузку
+    // сменил бы отказ в доступе.
     private static readonly string[] OpenRouterFallbackModels =
     [
         "openrouter:anthropic/claude-sonnet-5.5",

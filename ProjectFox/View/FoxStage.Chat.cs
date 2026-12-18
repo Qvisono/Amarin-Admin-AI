@@ -3,23 +3,17 @@ using System.Windows.Controls;
 
 namespace Amarin.Fox;
 
-/// <summary>Переписка: маленькая панель у Розы над головой, привязанная к нему (<see cref="FoxChat"/>).</summary>
-/// <remarks>
-/// Панель — часть слоя Розы, а не окно поверх программы: ни затемнения, ни блокировки чата. Пока
-/// она открыта, Роза никуда сам не уходит (иначе панель ездила бы под рукой человека), а реплики
-/// над головой встают над ней. Ответ на сказанное в переписке показывается только в ней.
-/// </remarks>
+// Панель — часть слоя Розы, а не окно поверх программы: ни затемнения, ни блокировки чата. Пока
+// она открыта, Роза никуда сам не уходит (иначе панель ездила бы под рукой человека), а реплики
+// над головой встают над ней. Ответ на сказанное в переписке показывается только в ней.
 internal sealed partial class FoxStage
 {
     private FoxChat? _chat;
 
-    /// <summary>Переписка открыта.</summary>
     private bool Chatting => _chat is not null;
 
-    /// <summary>Открыта ли переписка — тестам и окну.</summary>
     internal FoxChat? Chat => _chat;
 
-    /// <summary>«Переписка» из меню: панель над головой, курсор — сразу в её поле.</summary>
     public void OpenChat()
     {
         if (_chat is not null)
@@ -99,7 +93,6 @@ internal sealed partial class FoxStage
         Canvas.SetTop(_chat, Math.Round(above >= 34 ? above : below));
     }
 
-    /// <summary>Верх переписки, если она открыта над головой: пузырь реплики встаёт над ней.</summary>
     private double? ChatTop() =>
         _chat is not null && Canvas.GetTop(_chat) is var top && !double.IsNaN(top) && top < _move.Y ? top : null;
 }

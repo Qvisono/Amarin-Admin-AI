@@ -7,7 +7,7 @@ namespace Amarin.Core;
 public sealed partial class ChatStore
 {
     /// <summary>
-    /// Приводит файлы чатов и описи к текущему значению <see cref="Encrypt"/> — в фоне, по
+    /// Приводит файлы чатов, описи и раскладки к текущему значению <see cref="Encrypt"/> — в фоне, по
     /// одному файлу.
     /// </summary>
     /// <remarks>
@@ -62,7 +62,7 @@ public sealed partial class ChatStore
                 lock (FileLock(file))
                 {
                     // Файл удалили, пока до него шла очередь: воскрешать его нельзя.
-                    if (!File.Exists(file) || HasFormat(file, encrypt))
+                    if (cancellationToken.IsCancellationRequested || !File.Exists(file) || HasFormat(file, encrypt))
                     {
                         continue;
                     }
@@ -126,7 +126,7 @@ public sealed partial class ChatStore
     }
 
     /// <summary>Формат файла уже тот: смотрим только на первые байты, не читая чат целиком.</summary>
-    private static bool HasFormat(string file, bool encrypted)
+    internal static bool HasFormat(string file, bool encrypted)
     {
         Span<byte> head = stackalloc byte[AtRestCipher.FileMagic.Length];
         using var stream = File.OpenRead(file);

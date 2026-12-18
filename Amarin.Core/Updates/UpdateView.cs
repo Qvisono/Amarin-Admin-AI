@@ -2,7 +2,6 @@ using System.Globalization;
 
 namespace Amarin.Core;
 
-/// <summary>Что делает главная кнопка плашки обновлений.</summary>
 public enum UpdateAction
 {
     /// <summary>Кнопки нет.</summary>
@@ -11,14 +10,12 @@ public enum UpdateAction
     /// <summary>«Обновить»: вопрос, затем загрузка (или присоединение к фоновой) и установка.</summary>
     Update,
 
-    /// <summary>«Установить сейчас»: скачанное — на место программы и перезапуск.</summary>
     Install,
 
     /// <summary>«Отмена»: оборвать загрузку, которую ждёт человек.</summary>
     Cancel
 }
 
-/// <summary>Что показывает значок обновления в шапке окна.</summary>
 public enum UpdateBadge
 {
     /// <summary>
@@ -27,13 +24,10 @@ public enum UpdateBadge
     /// </summary>
     Hidden,
 
-    /// <summary>Есть новая версия.</summary>
     Available,
 
-    /// <summary>Качается — значок с долей скачанного.</summary>
     Downloading,
 
-    /// <summary>Скачана и ждёт установки.</summary>
     Ready,
 
     /// <summary>Ставится — до перезапуска.</summary>
@@ -67,7 +61,6 @@ public sealed record UpdateView(
     /// </summary>
     public bool CanCancelDownload { get; init; }
 
-    /// <summary>Значок обновления в шапке окна.</summary>
     public UpdateBadge Badge { get; init; }
 
     /// <summary>Подпись главной кнопки.</summary>

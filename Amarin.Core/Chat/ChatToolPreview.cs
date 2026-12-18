@@ -44,7 +44,6 @@ internal static class ChatToolPreview
             : output[..maxChars] + "\n… [обрезано для журнала]";
     }
 
-    /// <summary>Сколько знаков вывода инструмента уходит модели.</summary>
     internal const int ApiLimit = 12_000;
 
     /// <summary>

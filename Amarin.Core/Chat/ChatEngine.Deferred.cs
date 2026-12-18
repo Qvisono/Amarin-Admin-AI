@@ -4,7 +4,6 @@ using System.Text.Json;
 
 namespace Amarin.Core;
 
-/// <summary>Отложенные задачи в чате: поручение агенту и запись прогона команды.</summary>
 internal sealed partial class ChatEngine
 {
     /// <summary>
@@ -41,7 +40,6 @@ internal sealed partial class ChatEngine
     }
 }
 
-/// <summary>Прогоны отложенных задач в переписке: сообщение с меткой задачи и ответ с итогом.</summary>
 internal static class DeferredChat
 {
     /// <summary>Что модель узнаёт о задаче: что поставили, когда, насколько опоздало и что сделать.</summary>
@@ -60,7 +58,6 @@ internal static class DeferredChat
             .ToString();
     }
 
-    /// <summary>Ставит в переписку сообщение задачи и её запись в историю модели.</summary>
     public static ChatDisplayMessage Placed(
         ChatSession session,
         DeferredTask task,

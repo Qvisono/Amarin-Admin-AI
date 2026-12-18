@@ -7,13 +7,8 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Выбор провайдера в интерфейсе: диалог ключа и строки списка.
-/// </summary>
-/// <remarks>
-/// Разметку никто не собирает, пока её не покажут: опечатка в имени стиля или ресурса живёт
-/// до первого открытия диалога, то есть до человека. Отсюда проверки на живом окне.
-/// </remarks>
+// Разметку никто не собирает, пока её не покажут: опечатка в имени стиля или ресурса живёт
+// до первого открытия диалога, то есть до человека. Отсюда проверки на живом окне.
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class ProviderKeyDialogTests
@@ -76,7 +71,6 @@ public sealed class ProviderKeyDialogTests
         Assert.Equal(LlmProvider.Venice, provider);
     }
 
-    /// <summary>«Добавить ключ» у провайдера в плашке открывает окно сразу на нём.</summary>
     [Fact]
     public void The_dialog_opens_on_the_provider_it_was_asked_for() =>
         Assert.Equal(LlmProvider.Anthropic, WithDialog(dialog => dialog.Provider, LlmProvider.Anthropic));
@@ -205,14 +199,9 @@ public sealed class ProviderKeyDialogTests
     }
 }
 
-/// <summary>
-/// Поле выбора модели на странице «Customize».
-/// </summary>
-/// <remarks>
-/// Поля заполняются при открытии настроек, а выбор меняется и мимо них — лечением каталога.
-/// Пока их никто не перечитывал, в них оставалось имя модели, которой в новом списке нет
-/// вовсе: человек читал это как сброшенную настройку, хотя его выбор цел.
-/// </remarks>
+// Поля заполняются при открытии настроек, а выбор меняется и мимо них — лечением каталога.
+// Пока их никто не перечитывал, в них оставалось имя модели, которой в новом списке нет
+// вовсе: человек читал это как сброшенную настройку, хотя его выбор цел.
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class SettingsModelFieldTests
@@ -296,13 +285,8 @@ public sealed class SettingsModelFieldTests
         ((ToggleButton)field.FindName("OpenButton")!).ToolTip as string;
 }
 
-/// <summary>
-/// Строки списка ключей, когда провайдеров два.
-/// </summary>
-/// <remarks>
-/// Строки собираются кодом, а не шаблоном разметки, поэтому сломать их можно молча — ошибка
-/// видна только глазами на открытой странице.
-/// </remarks>
+// Строки собираются кодом, а не шаблоном разметки, поэтому сломать их можно молча — ошибка
+// видна только глазами на открытой странице.
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class ProviderKeyRowTests

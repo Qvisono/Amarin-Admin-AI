@@ -7,9 +7,6 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Плавная прокрутка на страницах настроек и то, кому достаётся колесо.
-/// </summary>
 /// <remarks>
 /// Страница настроек — первый в программе плавный скролл, внутри которого есть что прокручивать
 /// отдельно: список разрешённых источников, поля промптов, раскрытые выпадашки. Хук слушает
@@ -285,7 +282,6 @@ public sealed class SmoothScrollTests
         }
     }
 
-    /// <summary>Страница настроек в миниатюре: плавный скролл с высоким содержимым.</summary>
     private static ScrollViewer NewSmoothPage(out Window host)
     {
         var page = new ScrollViewer

@@ -22,7 +22,6 @@ public sealed class AutoLockTests
         // Без пароля снимать блокировку нечем — такой замок запер бы человека снаружи.
         Assert.False(AutoLock.IsDue(15, hasPassword: false, Now.AddHours(-5), Now));
 
-        // Выключено.
         Assert.False(AutoLock.IsDue(0, hasPassword: true, Now.AddHours(-5), Now));
     }
 

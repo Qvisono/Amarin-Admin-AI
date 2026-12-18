@@ -157,8 +157,6 @@ public sealed class UpdateDownloadResumeTests : IDisposable
         Assert.Empty(Directory.GetFiles(_root, "*.part", SearchOption.AllDirectories));
     }
 
-    // ── вспомогательное ──────────────────────────────────────────────────────────
-
     /// <summary>
     /// Секунды идут по одной, как у настоящих часов: сторож раз в секунду сверяет, сколько
     /// пришло, а сдвиг одним шагом показал бы ему все тики сразу в последнем мгновении.
@@ -188,7 +186,6 @@ public sealed class UpdateDownloadResumeTests : IDisposable
         return Task.Run(() => UpdateInstaller.DownloadAsync(plan, http, null, cancellationToken, allowUnverified: false, policy), cancellationToken);
     }
 
-    /// <summary>Ответ сервера на одну попытку.</summary>
     private sealed record Reply(Func<byte[], long, CancellationToken, Task<HttpResponseMessage>> Respond)
     {
         /// <summary>Весь файл целиком, даже если просили с середины.</summary>

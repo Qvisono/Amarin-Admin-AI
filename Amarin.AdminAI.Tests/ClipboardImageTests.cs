@@ -5,9 +5,6 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Выбор представления картинки из буфера обмена и перетаскивания.
-/// </summary>
 /// <remarks>
 /// Telegram, Discord, SwarmUI и всё на Chromium кладут в буфер сразу несколько представлений
 /// одной картинки. <c>Clipboard.GetImage()</c> брал худшее — CF_DIB, где старший байт пикселя
@@ -54,7 +51,6 @@ public sealed class ClipboardImageTests
         public void SetData(string format, object data, bool autoConvert) => Put(format, data);
     }
 
-    /// <summary>Настоящий PNG: 2x1, красный и зелёный, полностью непрозрачный.</summary>
     private static byte[] HealthyPng()
     {
         using var bitmap = new Bitmap(2, 1, PixelFormat.Format32bppArgb);

@@ -78,7 +78,20 @@ public sealed class ProfileStore
     }
 
     internal static bool IsReadable(string text) =>
-        JsonSerializer.Deserialize<ProfileRegistry>(text, AppJson.Options) is not null;
+        IsValidRegistry(JsonSerializer.Deserialize<ProfileRegistry>(text, AppJson.Options));
+
+    // JSON допускает null и для списка, и для его элементов. Отказ здесь даёт
+    // GuardedJsonFile возможность поднять копию до первого обращения к профилям.
+    internal static bool IsValidRegistry(ProfileRegistry? registry)
+    {
+        if (registry?.Profiles is not { } profiles)
+        {
+            return false;
+        }
+
+        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        return profiles.All(profile => !string.IsNullOrWhiteSpace(profile?.Id) && ids.Add(profile.Id));
+    }
 
     /// <summary>
     /// Профиль, под которым работают сейчас. Никогда не бросает и никогда не отдаёт <c>null</c>.

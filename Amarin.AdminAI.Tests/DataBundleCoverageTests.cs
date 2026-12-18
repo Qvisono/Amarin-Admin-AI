@@ -28,6 +28,7 @@ public sealed class DataBundleCoverageTests
     [
         nameof(AppSettings.DownloadAllowedDomains),
         nameof(AppSettings.ApprovalMode),
+        nameof(AppSettings.SynGuardEnabled),
         nameof(AppSettings.DisabledTools),
         nameof(AppSettings.EncryptChats),
         nameof(AppSettings.AutoLockMinutes),
@@ -418,7 +419,6 @@ public sealed class DataBundleCoverageTests
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Временная папка, уборка по возможности.
         }
     }
 

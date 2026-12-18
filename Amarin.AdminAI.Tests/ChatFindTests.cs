@@ -7,7 +7,6 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>Поиск по открытому чату (D1): что находится и как лента показывает найденное.</summary>
 public sealed class ChatFindTests
 {
     private static ChatDisplayMessage Message(string id, string text, string role = "user") =>
@@ -56,7 +55,6 @@ public sealed class ChatFindTests
     }
 }
 
-/// <summary>Панель поиска на живом окне.</summary>
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class ChatFindUiTests

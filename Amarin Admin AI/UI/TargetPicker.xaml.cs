@@ -24,7 +24,6 @@ public partial class TargetPicker : UserControl
     /// <summary>Выбрана цель: id машины или null — этот ПК.</summary>
     internal event Action<string?>? Picked;
 
-    /// <summary>«Настроить машины…».</summary>
     internal event Action? ManageRequested;
 
     /// <summary>Выбранная цель; null — этот ПК.</summary>

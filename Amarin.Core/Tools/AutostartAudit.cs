@@ -8,7 +8,6 @@ using Microsoft.Win32;
 
 namespace Amarin.Tools;
 
-/// <summary>Откуда запускается пункт автозапуска.</summary>
 internal enum AutostartSource
 {
     Run,
@@ -73,7 +72,6 @@ internal sealed class AutostartAudit(Func<string, SignatureInfo> signature, Func
         return Format(items.Count, risks, notes);
     }
 
-    /// <summary>Риски среди пунктов: по одному на пункт.</summary>
     public List<AutostartRisk> Evaluate(IEnumerable<AutostartItem> items, CancellationToken cancellationToken)
     {
         var risks = new List<AutostartRisk>();
@@ -118,7 +116,6 @@ internal sealed class AutostartAudit(Func<string, SignatureInfo> signature, Func
         return risks;
     }
 
-    /// <summary>Отчёт для модели.</summary>
     internal static string Format(int checkedCount, IReadOnlyList<AutostartRisk> risks, IReadOnlyList<string> notes)
     {
         var text = new StringBuilder();
@@ -144,8 +141,6 @@ internal sealed class AutostartAudit(Func<string, SignatureInfo> signature, Func
 
         return text.ToString().TrimEnd();
     }
-
-    // ───────────────────────── источники ─────────────────────────
 
     private static List<AutostartItem> RunAndFolders()
     {
@@ -385,8 +380,6 @@ internal sealed class AutostartAudit(Func<string, SignatureInfo> signature, Func
         return location is 1 or 2 or 3 or 6 && !fromStore ? "not from the store" : null;
     }
 
-    // ───────────────────────── проверки ─────────────────────────
-
     private SignatureInfo Signature(string file)
     {
         if (!_signatures.TryGetValue(file, out var info))
@@ -454,8 +447,6 @@ internal sealed class AutostartAudit(Func<string, SignatureInfo> signature, Func
             return false;
         }
     }
-
-    // ───────────────────────── мелочи ─────────────────────────
 
     private static void Collect(List<AutostartItem> items, List<string> notes, string what, Func<List<AutostartItem>> source)
     {

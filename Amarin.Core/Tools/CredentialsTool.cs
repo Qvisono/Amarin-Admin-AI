@@ -71,7 +71,6 @@ public sealed class CredentialsTool : ITool
 
     internal static readonly string[] Stores = ["My", "Root", "CA", "TrustedPublisher", "TrustedPeople", "AuthRoot", "All"];
 
-    /// <summary>Имя хранилища сертификатов из перечня — в его собственном написании.</summary>
     internal static bool TryStore(string? value, out string store)
     {
         store = Stores.FirstOrDefault(name => name.Equals(value?.Trim(), StringComparison.OrdinalIgnoreCase)) ?? "";

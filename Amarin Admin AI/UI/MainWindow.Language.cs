@@ -69,7 +69,6 @@ namespace Amarin.UI
 
         private bool _translationEditorWired;
 
-        /// <summary>Перевести заново одну строку — тем же переводчиком, что и весь язык.</summary>
         private async Task<string?> RetranslateOneAsync(string key, string original)
         {
             if (_services is null || string.IsNullOrWhiteSpace(_services.Options.ApiKey))
@@ -220,9 +219,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>
-        /// Перечитывает всё, что окно выставило из кода. Разметка обновляется сама.
-        /// </summary>
         private void RelocalizeUi()
         {
             if (!IsLoaded || _services is null)
@@ -243,7 +239,6 @@ namespace Amarin.UI
             // по своему состоянию, поэтому перерисовать её можно в любой момент — и посреди загрузки.
             LoadUpdatesUi();
 
-            // Значения справа у строк «›» («Трей», «Заводские», «Градиент») тоже пишет код.
             RefreshBehaviorLinks();
             RefreshAppearanceLinks();
             RefreshPromptLinks();

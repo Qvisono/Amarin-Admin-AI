@@ -37,7 +37,6 @@ public partial class VoiceSettingsBlock : UserControl
         };
     }
 
-    /// <summary>Что-то поменялось — строка-ссылка на странице и микрофон пересчитываются.</summary>
     internal event Action? Changed;
 
     internal void Load(AppServices services)
@@ -92,7 +91,6 @@ public partial class VoiceSettingsBlock : UserControl
     private bool HasKeyFor(string model) =>
         _services is { } services && !string.IsNullOrWhiteSpace(services.Keys.CredentialFor(model, null).Secret);
 
-    /// <summary>Модели провайдеров с ключом, уже загруженные в каталог.</summary>
     private IEnumerable<AudioModel> Models(AudioKind kind) =>
         _services is not { } services
             ? []
@@ -292,7 +290,6 @@ public partial class VoiceSettingsBlock : UserControl
         };
     }
 
-    /// <summary>Каталоги провайдеров с ключом; пришли — списки собираются заново, выбор остаётся.</summary>
     private async Task LoadCatalogsAsync()
     {
         if (_services is not { } services || _catalogsAsked)

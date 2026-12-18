@@ -28,7 +28,6 @@ public sealed class CustomEndpoint
     /// <summary>Понимает ли сервер <c>/messages</c> Anthropic.</summary>
     public bool AnthropicMessages { get; set; }
 
-    /// <summary>Провайдер, которым сервер числится в программе.</summary>
     public LlmProvider Provider => LlmProvider.Custom(Id);
 
     public ProviderEndpoint ToEndpoint() => new(Name, BaseUrl, OpenAiChat, AnthropicMessages);
@@ -60,7 +59,6 @@ public sealed record ProviderEndpoint(string Name, string BaseUrl, bool OpenAiCh
         (!OpenAiChat || bareModel.StartsWith("claude", StringComparison.OrdinalIgnoreCase));
 }
 
-/// <summary>Проверка и приведение адреса своего сервера.</summary>
 internal static class EndpointAddress
 {
     /// <summary>

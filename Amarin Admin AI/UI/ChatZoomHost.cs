@@ -51,7 +51,6 @@ namespace Amarin.UI
         /// </remarks>
         public double DocumentHeight { get; private set; }
 
-        /// <summary>Масштаб, по которому прокрутка считает высоту и смещение ленты.</summary>
         public double Scale
         {
             get => _layoutScale;

@@ -38,8 +38,6 @@ internal static partial class NetworkCommands
     public static IReadOnlyList<string> FirewallState(string netshProfile, bool enabled) =>
         ["advfirewall", "set", netshProfile, "state", enabled ? "on" : "off"];
 
-    // --- DNS ---------------------------------------------------------------------------------
-
     /// <summary>Адреса DNS от модели: каждый — IP-адрес, без повторов, не больше шести.</summary>
     public static bool TryDnsServers(IEnumerable<string?> values, out List<string> servers, out string? error)
     {
@@ -105,8 +103,6 @@ internal static partial class NetworkCommands
         ConvertTo-Json -Compress -InputObject @{ Static = @($found) }
         """;
 
-    // --- Адаптеры ------------------------------------------------------------------------------
-
     public static string AdapterScript(string alias, bool enable) => $$"""
         $ErrorActionPreference = 'Stop'
         {{(enable ? "Enable-NetAdapter" : "Disable-NetAdapter")}} -Name '{{PowerShellHelper.QuoteLiteral(alias)}}' -Confirm:$false
@@ -117,13 +113,9 @@ internal static partial class NetworkCommands
     public static string AdapterStateScript(string alias) =>
         $"(Get-NetAdapter -Name '{PowerShellHelper.QuoteLiteral(alias)}' -ErrorAction Stop).AdminStatus";
 
-    // --- Сброс стека -------------------------------------------------------------------------
-
     public static IReadOnlyList<string> WinsockReset => ["winsock", "reset"];
 
     public static IReadOnlyList<string> IpReset => ["int", "ip", "reset"];
-
-    // --- Wi-Fi ---------------------------------------------------------------------------------
 
     public static string WifiListArguments => "wlan show profiles";
 
@@ -144,8 +136,6 @@ internal static partial class NetworkCommands
     /// <summary>Путь, который можно вставить в кавычки netsh.</summary>
     public static bool IsNetshPath(string path) => !path.Contains('"') && !path.Any(char.IsControl);
 
-    // --- Трассировка ---------------------------------------------------------------------------
-
     public static IReadOnlyList<string> TracertArguments(string host, int maxHops) =>
         ["-d", "-h", Math.Clamp(maxHops, 1, MaxHops).ToString(System.Globalization.CultureInfo.InvariantCulture), "-w", "1000", host];
 
@@ -153,8 +143,6 @@ internal static partial class NetworkCommands
     /// Потолок трассировки: на каждый узел tracert шлёт три пробы по секунде ожидания, плюс запас.
     /// </summary>
     public static int TracertTimeoutSeconds(int maxHops) => Math.Clamp(maxHops, 1, MaxHops) * 4 + 15;
-
-    // --- hosts ---------------------------------------------------------------------------------
 
     public static string HostsPath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "drivers", "etc", "hosts");

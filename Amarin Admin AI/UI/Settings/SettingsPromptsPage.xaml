@@ -14,14 +14,11 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <!-- ═══════════ ПРОМПТЫ ═══════════ -->
-    <!-- Основной промпт и библиотека заготовок; технические — подстраницей: их меняют раз в жизни. -->
     <ScrollViewer x:Name="PromptsPageScroll" VerticalScrollBarVisibility="Auto" local:UiMotion.FadeOnShow="True">
         <Grid local:SettingsDrill.IsHost="True">
         <StackPanel Margin="20,14,20,16">
             <TextBlock Style="{StaticResource PageTitle}" Text="{DynamicResource S.Settings.Prompts.Title}"/>
 
-            <!-- Основной промпт ИИ. Подпись — внутри карточки, как у строк групп. -->
             <Border Style="{StaticResource PromptEditor}">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -64,7 +61,7 @@
                     <TextBlock x:Name="PromptLibraryEmpty" Style="{StaticResource SettingDesc}"
                                Text="{DynamicResource S.Customize.PromptEmpty}"
                                TextWrapping="Wrap" Margin="0,0,0,10"/>
-                    <!-- Плитки строятся кодом из prompts.json -->
+
                     <WrapPanel x:Name="PromptLibraryHost" Margin="0,0,0,4"/>
                 </StackPanel>
             </Border>
@@ -83,7 +80,7 @@
 
         <StackPanel x:Name="PromptsTechSub" Margin="20,14,20,16" Visibility="Collapsed">
             <Button Style="{StaticResource SubPageBack}" Content="{DynamicResource S.Prompts.Tech}"/>
-            <!-- Технический промпт ИИ -->
+
             <Border Style="{StaticResource PromptEditor}">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -103,7 +100,6 @@
                 </Grid>
             </Border>
 
-            <!-- Технический промпт агента -->
             <Border Style="{StaticResource PromptEditor}">
                 <Grid>
                     <Grid.RowDefinitions>

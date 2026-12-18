@@ -36,7 +36,6 @@ namespace Amarin.UI
             DataPage.BackupPanel.Changed += RefreshDataLinks;
         }
 
-        /// <summary>Открытый чат и чаты, где идёт ход.</summary>
         private IReadOnlySet<string> BusyChatIds()
         {
             var busy = new HashSet<string>(Turns.RunningChatIds, StringComparer.Ordinal) { _session.Id };

@@ -21,8 +21,6 @@ public sealed class SectionBWindowTests
 
     private static MainWindow Window() => Application.Current.Windows.OfType<MainWindow>().Single();
 
-    // ───────────────────────── скорость ─────────────────────────
-
     [Fact]
     public void The_picker_offers_the_speeds_of_the_model_and_nothing_for_others()
     {
@@ -72,8 +70,6 @@ public sealed class SectionBWindowTests
             host.Children.Remove(picker);
         }
     });
-
-    // ───────────────────────── ветка ─────────────────────────
 
     [Fact]
     public void An_answer_offers_a_branch_into_a_new_chat()
@@ -126,8 +122,6 @@ public sealed class SectionBWindowTests
         Assert.True(found.Item2, "значка ветки нет в светлом словаре");
     }
 
-    // ───────────────────────── временный чат ─────────────────────────
-
     /// <summary>
     /// Инкогнито в строке заголовка (1.37.0-beta.7): у пустого чата делает его временным и обратно.
     /// Середина обычного чата пуста, у временного там рисунок; включённая кнопка остаётся на месте.
@@ -154,7 +148,6 @@ public sealed class SectionBWindowTests
         return true;
     });
 
-    /// <summary>Включённый режим зачёркивает значок: черта и разрыв вокруг неё.</summary>
     [Fact]
     public void The_incognito_icon_is_crossed_out_while_the_chat_is_temporary() => With((window, _) =>
     {

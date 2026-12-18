@@ -28,7 +28,6 @@ public sealed record HotkeyAction(string Id, string DefaultGesture, string Title
 /// </remarks>
 public static class HotkeyMap
 {
-    /// <summary>Новый чат.</summary>
     public const string NewChat = "NewChat";
 
     /// <summary>Ответить на выделенный фрагмент ответа — прикрепить его к сообщению цитатой.</summary>
@@ -38,16 +37,13 @@ public static class HotkeyMap
     /// </remarks>
     public const string ReplyToSelection = "ReplyToSelection";
 
-    /// <summary>Поиск по открытому чату (D1).</summary>
     public const string FindInChat = "FindInChat";
 
-    /// <summary>Поиск по всем чатам: фокус в поле поиска боковой панели (D8).</summary>
     public const string SearchChats = "SearchChats";
 
     /// <summary>Повторить последний ответ открытого чата (D8).</summary>
     public const string Regenerate = "Regenerate";
 
-    /// <summary>Следующий чат в порядке списка (D8).</summary>
     public const string NextChat = "NextChat";
 
     /// <summary>Предыдущий чат в порядке списка (D8).</summary>
@@ -64,22 +60,16 @@ public static class HotkeyMap
     /// <remarks>В поле с выделенным текстом Shift+Delete — это «вырезать», и действие отказывается.</remarks>
     public const string DeleteChats = "DeleteChats";
 
-    /// <summary>Скопировать последний ответ открытого чата (D8).</summary>
     public const string CopyLastAnswer = "CopyLastAnswer";
 
-    /// <summary>Свернуть или развернуть боковую панель (D8).</summary>
     public const string ToggleSidebar = "ToggleSidebar";
 
-    /// <summary>Открыть настройки (D8).</summary>
     public const string OpenSettings = "OpenSettings";
 
-    /// <summary>Панель «Состояние ПК» (D8).</summary>
     public const string Health = "Health";
 
-    /// <summary>Голосовой ввод: начать или закончить запись (D14).</summary>
     public const string Microphone = "Microphone";
 
-    /// <summary>Шпаргалка по сочетаниям (D8).</summary>
     public const string Cheatsheet = "Cheatsheet";
 
     /// <summary>Палитра команд (1.37.0): действия, настройки, рецепты, команды и чаты одним поиском.</summary>
@@ -191,7 +181,6 @@ public static class HotkeyMap
         return taken ? null : gesture;
     }
 
-    /// <summary>В настройках лежит читаемое назначение этого действия.</summary>
     private static bool IsAssigned(IReadOnlyDictionary<string, string>? assignments, string id) =>
         assignments is not null &&
         assignments.TryGetValue(id, out var stored) &&

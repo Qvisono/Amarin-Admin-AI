@@ -36,7 +36,6 @@ internal static class ComputerHistory
     /// <summary>Прежнее чтение страницы браузером агента (1.37.0): его id тоже уже не действуют.</summary>
     public const string PageStub = "[An earlier read of the web page was removed: its element ids are no longer valid.]";
 
-    /// <summary>Прежнее чтение страницы, которую потом прочитали снова: свежее — ниже.</summary>
     public const string PageRereadStub = "[An earlier read of this page; a later read of it is below.]";
 
     /// <summary>
@@ -49,7 +48,6 @@ internal static class ComputerHistory
     /// </remarks>
     public const int KeepPageDigests = 10;
 
-    /// <summary>Сколько знаков текста и сколько ссылок у прежней страницы.</summary>
     public const int DigestText = 3000;
 
     public const int DigestLinks = 40;
@@ -157,7 +155,6 @@ internal static class ComputerHistory
         return header + PageStub;
     }
 
-    /// <summary>Первые две строки выдачи: «[page] заголовок» и адрес.</summary>
     private static string PageHeader(string body)
     {
         var first = body.IndexOf('\n', StringComparison.Ordinal);

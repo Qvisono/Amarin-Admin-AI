@@ -81,7 +81,6 @@ public sealed class SpendServiceProviderTests : IDisposable
         Assert.Contains(report.Models, row => row.Title.Contains("Claude", StringComparison.Ordinal));
     }
 
-    /// <summary>А ключ Venice за журналом ходит, как и ходил: там он есть.</summary>
     [Fact]
     public async Task A_venice_key_still_goes_for_the_journal()
     {

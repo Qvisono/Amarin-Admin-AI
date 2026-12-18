@@ -4,7 +4,6 @@
          Цветного акцента здесь нет намеренно: пергамент с цветной кнопкой перестаёт быть
          пергаментом. -->
 
-    <!-- Поверхности -->
     <SolidColorBrush x:Key="Bg.Window"    Color="#FFECE6D6"/>
     <SolidColorBrush x:Key="Bg.Sidebar"   Color="#FFE4DDCD"/>
     <SolidColorBrush x:Key="Bg.Panel"     Color="#FFF3EEE1"/>
@@ -20,12 +19,10 @@
     <SolidColorBrush x:Key="Bg.Track"     Color="#FFBDB196"/>
     <SolidColorBrush x:Key="Bg.Elevated"  Color="#FFAAA184"/>
 
-    <!-- Рамки -->
     <SolidColorBrush x:Key="Border.Subtle"   Color="#FFE2DBC9"/>
     <SolidColorBrush x:Key="Border.Default"  Color="#FFD1C7AE"/>
     <SolidColorBrush x:Key="Border.Strong"   Color="#FFACA183"/>
 
-    <!-- Текст и иконки -->
     <SolidColorBrush x:Key="Text.Primary"             Color="#FF272219"/>
     <SolidColorBrush x:Key="Text.Bright"              Color="#FF2F2A20"/>
     <SolidColorBrush x:Key="Text.Body"                Color="#FF373127"/>
@@ -37,12 +34,10 @@
     <SolidColorBrush x:Key="Text.OnAccent"            Color="#FFFFFFFF"/>
     <SolidColorBrush x:Key="Text.PrimaryTranslucent"  Color="#E6000000"/>
 
-    <!-- Акцент (заливка основных кнопок) -->
     <SolidColorBrush x:Key="Accent.Fill"         Color="#FF3C382F"/>
     <SolidColorBrush x:Key="Accent.FillHover"    Color="#FF2E2B24"/>
     <SolidColorBrush x:Key="Accent.FillPressed"  Color="#FF4C473B"/>
 
-    <!-- Статусы -->
     <SolidColorBrush x:Key="Status.Success"         Color="#FF1F7A46"/>
     <SolidColorBrush x:Key="Status.SuccessSoft"     Color="#FF43775A"/>
     <SolidColorBrush x:Key="Status.Danger"          Color="#FFC42B1C"/>
@@ -51,15 +46,11 @@
     <SolidColorBrush x:Key="Status.WarningBorder"   Color="#FFDFD09E"/>
     <SolidColorBrush x:Key="Status.WarningSurface"  Color="#FFF4EEDD"/>
 
-    <!-- Оверлеи и прочее -->
     <SolidColorBrush x:Key="Overlay.Scrim"  Color="#590E0C06"/>
     <SolidColorBrush x:Key="Overlay.Glass"  Color="#48000000"/>
 
-    <!-- Подложка логотипов: одинакова в обеих темах, логотипы вендоров белые -->
     <SolidColorBrush x:Key="Brand.LogoChip"  Color="#FF1B1B1B"/>
 
-
-    <!-- Подсветка кода и ссылки в markdown -->
     <SolidColorBrush x:Key="Code.Inline"    Color="#FF8A5F14"/>
     <SolidColorBrush x:Key="Code.Keyword"   Color="#FF1F4C8F"/>
     <SolidColorBrush x:Key="Code.Control"   Color="#FF6A3A96"/>

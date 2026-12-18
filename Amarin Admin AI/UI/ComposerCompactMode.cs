@@ -124,7 +124,6 @@ internal sealed class ComposerCompactMode
         _window.PreviewDragOver += OnDragOverWindow;
     }
 
-    /// <summary>Свёрнуто ли поле сейчас. Для тестов.</summary>
     public bool IsCollapsed => _collapsed;
 
     /// <summary>
@@ -219,7 +218,6 @@ internal sealed class ComposerCompactMode
         _pointerNear,
         _settings.CompactHoverEnabled);
 
-    /// <summary>Перечитывает все условия: взводит отложенное сворачивание или сразу разворачивает.</summary>
     public void Evaluate()
     {
         if (!WantsCollapse())
@@ -289,8 +287,6 @@ internal sealed class ComposerCompactMode
         _pointerNear = near;
         Evaluate();
     }
-
-    // ───────────────────────── переходы ─────────────────────────
 
     private void Collapse(bool animate)
     {

@@ -128,7 +128,6 @@ internal enum RegistryChangeKind
     /// <summary>Убрать значение, которого в снимке не было.</summary>
     DeleteValue,
 
-    /// <summary>Вернуть удалённый раздел (значения идут отдельными шагами SetValue).</summary>
     CreateKey,
 
     /// <summary>Убрать раздел, которого в снимке не было, вместе с поддеревом.</summary>
@@ -143,7 +142,6 @@ internal sealed record RegistryChange(
     RegistryValueState? Value = null,
     RegistryValueState? Current = null);
 
-/// <summary>Сравнение снятого раздела с нынешним.</summary>
 internal static class RegistryDiff
 {
     /// <summary>

@@ -17,10 +17,8 @@ public sealed record SkuIdentity(string? ModelId, string? KindKey, string Sku);
 /// </remarks>
 internal static class VeniceSku
 {
-    /// <summary>Поиск в интернете.</summary>
     public const string WebSearch = "web-search-request";
 
-    /// <summary>Чтение страницы целиком.</summary>
     public const string Scrape = "augment-scrape-request";
 
     /// <summary>Скрытая сводка переписки.</summary>
@@ -29,37 +27,29 @@ internal static class VeniceSku
     /// <summary>Поиск по содержимому чатов через модель.</summary>
     public const string ChatSearch = "chat-search-request";
 
-    /// <summary>Придуманный заголовок чата.</summary>
     public const string ChatTitle = "chat-title-request";
 
-    /// <summary>Выбор модели под задачу — и в чате, и у агента.</summary>
     public const string Router = "router-request";
 
     /// <summary>Проверка SynGuard.</summary>
     public const string Guard = "synguard-request";
 
-    /// <summary>Перевод строк интерфейса на новый язык.</summary>
     public const string Translate = "ui-translate-request";
 
     /// <summary>Разъяснение опасного действия или записи журнала.</summary>
     public const string Explain = "explain-request";
 
-    /// <summary>Разбор сообщения, дописанного человеком во время работы агентов.</summary>
     public const string FollowUp = "follow-up-request";
 
-    /// <summary>Бриф к инфографике. Сама картинка уходит в статью картинок своим sku.</summary>
     public const string Infographic = "infographic-request";
 
-    /// <summary>Сжатие контекста: пересказ старой части переписки (D10).</summary>
     public const string ContextCompact = "context-compact-request";
 
-    /// <summary>Распознавание речи в облаке (D14).</summary>
     public const string Transcription = "transcription-request";
 
     /// <summary>Чтение ответа вслух моделью озвучки провайдера (1.37.0).</summary>
     public const string Speech = "speech-request";
 
-    /// <summary>Разбор фактов в отчёте о работе (D7).</summary>
     public const string WorkReport = "work-report-request";
 
     /// <summary>Лисёнок Роза (1.35.0): реплики, разговор и дневник одной строкой.</summary>

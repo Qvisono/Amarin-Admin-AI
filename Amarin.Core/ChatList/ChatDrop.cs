@@ -1,12 +1,10 @@
 namespace Amarin.Core;
 
-/// <summary>Раздел боковой панели, куда бросили перетаскиваемые чаты.</summary>
 internal enum ChatDropKind
 {
     Pinned,
     Folder,
 
-    /// <summary>Общий список: группы по датам или «Все».</summary>
     Loose,
     Archive
 }
@@ -22,7 +20,6 @@ internal readonly record struct ChatDropTarget(ChatDropKind Kind, string? Folder
     public static ChatDropTarget Folder(string id) => new(ChatDropKind.Folder, id);
 }
 
-/// <summary>Перетаскиваемый чат: где он лежит сейчас.</summary>
 internal readonly record struct ChatDropSource(string Id, bool Pinned, ChatPlacement Placement);
 
 /// <summary>Что поменять, чтобы чаты оказались в цели. Пустые списки — ничего.</summary>
@@ -38,9 +35,6 @@ internal sealed record ChatDropPlan(
         Pin.Count == 0 && Unpin.Count == 0 && Move.Count == 0 && Archive.Count == 0 && Unarchive.Count == 0;
 }
 
-/// <summary>
-/// Правила перетаскивания чатов между разделами боковой панели.
-/// </summary>
 /// <remarks>
 /// Раскладка (<see cref="ChatListLayout.Build"/>) показывает закреплённый чат наверху, даже если
 /// он в папке, а архивный — только в архиве. Поэтому бросок обязан снять то, что перебило бы

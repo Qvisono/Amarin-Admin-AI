@@ -54,7 +54,6 @@ public sealed class ApiKeyProvider
     /// <summary>Ключ, которым платят, если слот не выбрал свой. Пустая строка — ключа нет вовсе.</summary>
     public string Current => _current.Secret;
 
-    /// <summary>Чьему серверу этот ключ предъявляют.</summary>
     public LlmProvider CurrentProvider => _current.Provider;
 
     /// <summary>
@@ -68,7 +67,6 @@ public sealed class ApiKeyProvider
     /// </remarks>
     public ApiCredential VeniceCredential => _current.Venice;
 
-    /// <summary>Выбранный ключ вместе с провайдером, снятые одним чтением.</summary>
     public ApiCredential Credential
     {
         get
@@ -78,7 +76,6 @@ public sealed class ApiKeyProvider
         }
     }
 
-    /// <summary>Все ключи программы одним снимком.</summary>
     public IReadOnlyList<KeyHandle> Keys => _current.All;
 
     /// <summary>
@@ -107,7 +104,6 @@ public sealed class ApiKeyProvider
         }
     }
 
-    /// <summary>Описание провайдера, в том числе своего сервера, к которому есть ключ.</summary>
     public ProviderSpec SpecFor(LlmProvider provider) =>
         Providers.FirstOrDefault(spec => spec.Provider == provider) ?? ProviderSpec.For(provider);
 
@@ -148,7 +144,6 @@ public sealed class ApiKeyProvider
         return DefaultFor(provider, holder);
     }
 
-    /// <summary>Ключ этой привязки.</summary>
     public ApiCredential CredentialFor(ModelBinding binding) =>
         CredentialFor(binding.ModelId, binding.KeyId);
 
@@ -162,7 +157,6 @@ public sealed class ApiKeyProvider
     /// </remarks>
     public ApiCredential DefaultFor(LlmProvider provider) => DefaultFor(provider, _current);
 
-    /// <summary>Есть ли чем платить этому провайдеру.</summary>
     public bool HasKeyFor(LlmProvider provider) => !DefaultFor(provider).IsEmpty;
 
     private static ApiCredential DefaultFor(LlmProvider provider, Holder holder)
@@ -223,7 +217,6 @@ public sealed class ApiKeyProvider
         Changed?.Invoke(new ApiCredential(next.Provider, next.Secret, next.Endpoint));
     }
 
-    /// <summary>Всё разом под одной ссылкой: поменять её целиком — одно присваивание.</summary>
     private sealed record Holder(
         LlmProvider Provider,
         string Secret,

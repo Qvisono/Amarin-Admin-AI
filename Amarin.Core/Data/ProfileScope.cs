@@ -79,7 +79,6 @@ internal sealed class ProfileScope
         KeyStore = new ApiKeyStore(dataRoot, EnvironmentKey, OpenRouterEnvironmentKey);
     }
 
-    /// <summary>Папка профиля, с которой работают хранилища.</summary>
     public string DataRoot { get; private set; }
 
     public AppSettingsStore SettingsStore { get; private set; }
@@ -88,7 +87,6 @@ internal sealed class ProfileScope
 
     public ChatStore ChatStore { get; private set; }
 
-    /// <summary>Заготовки основного промпта. Тоже на профиль — как и сам основной промпт.</summary>
     public PromptLibrary Prompts { get; private set; }
 
     /// <summary>Ключи профиля. Подменяется при смене: у профиля свои ключи.</summary>
@@ -110,14 +108,12 @@ internal sealed class ProfileScope
 
     public string OpenRouterEnvironmentKey { get; }
 
-    /// <summary>Рецепты профиля (C7).</summary>
     public RecipeLibrary Recipes
     {
         get => _recipes ??= new RecipeLibrary(DataRoot);
         init => _recipes = value;
     }
 
-    /// <summary>Задачи по расписанию (C3).</summary>
     public ScheduleBook Schedule
     {
         get => _schedule ??= new ScheduleBook(DataRoot);
@@ -141,7 +137,6 @@ internal sealed class ProfileScope
         init => _health = value;
     }
 
-    /// <summary>Удалённые машины профиля (C10).</summary>
     public MachineBook Machines
     {
         get => _machines ??= new MachineBook(DataRoot);
@@ -176,7 +171,7 @@ internal sealed class ProfileScope
         {
             if (_organizer is null)
             {
-                _organizer = new ChatOrganizer(DataRoot);
+                _organizer = new ChatOrganizer(DataRoot, () => Settings.EncryptChats);
                 WireOrganizer(ChatStore);
             }
 
@@ -184,7 +179,6 @@ internal sealed class ProfileScope
         }
     }
 
-    /// <summary>Черновики чатов (D12). Удалённый чат уносит и свой черновик — тем же событием.</summary>
     public DraftStore Drafts
     {
         get
@@ -239,9 +233,13 @@ internal sealed class ProfileScope
 
         // Прежнее хранилище пишет в фоне, а через мгновение на него уже никто не сошлётся:
         // всё, что оно не успело положить на диск, пропало бы вместе с ним.
-        ChatStore.Flush();
+        if (!ChatStore.TryFlush())
+        {
+            throw new IOException(Loc.Get("S.Profile.FlushFailed"));
+        }
 
         Directory.CreateDirectory(Path.Combine(dataRoot, "chats"));
+        Ledger.UseRoot(dataRoot);
         DataRoot = dataRoot;
         SettingsStore = new AppSettingsStore(dataRoot);
 
@@ -278,7 +276,6 @@ internal sealed class ProfileScope
         // человек, сменивший профиль, продолжал бы платить чужим ключом.
         KeyStore = new ApiKeyStore(dataRoot, EnvironmentKey, OpenRouterEnvironmentKey);
         KeyStore.Load();
-        Ledger.UseRoot(dataRoot);
         Audit?.UseRoot(dataRoot);
         ApplyActiveKey();
 

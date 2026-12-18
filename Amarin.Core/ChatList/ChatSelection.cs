@@ -1,8 +1,5 @@
 namespace Amarin.Core;
 
-/// <summary>
-/// Выбранные строки списка чатов, захваченные папки и якорь для Shift+щелчка.
-/// </summary>
 /// <remarks>
 /// До 1.30.0 — поля окна (<c>_selectedChats</c>, <c>_selectionAnchor</c>), и проверить их можно было
 /// только оконным тестом. Порядок строк для диапазона окно отдаёт сюда тем, что на экране: выбрать
@@ -20,10 +17,8 @@ internal sealed class ChatSelection
     private readonly HashSet<string> _selected = new(StringComparer.Ordinal);
     private readonly HashSet<string> _folders = new(StringComparer.Ordinal);
 
-    /// <summary>Откуда считать диапазон: последняя строка, которую выбирали щелчком.</summary>
     public string? Anchor { get; private set; }
 
-    /// <summary>Сколько выбрано чатов.</summary>
     public int Count => _selected.Count;
 
     /// <summary>Выбрано хоть что-то: чат или папка (пустая папка — тоже выбор).</summary>
@@ -44,7 +39,6 @@ internal sealed class ChatSelection
         return [.. _folders.Where(id => members.Folders.TryGetValue(id, out var chats) && chats.All(_selected.Contains))];
     }
 
-    /// <summary>Ctrl+щелчок: добавить или снять строку; она же становится якорем.</summary>
     public void Toggle(string id)
     {
         if (!_selected.Add(id))
@@ -109,7 +103,6 @@ internal sealed class ChatSelection
     public ChatSelectionBasis BeginSweep(bool additive) =>
         additive ? new ChatSelectionBasis([.. _selected], [.. _folders]) : ChatSelectionBasis.Empty;
 
-    /// <summary>Рамка накрыла эти чаты и заголовки: выбор — основа плюс накрытое.</summary>
     public void Sweep(ChatSelectionBasis basis, IEnumerable<string> chats, IEnumerable<string> folders)
     {
         ArgumentNullException.ThrowIfNull(basis);
@@ -121,7 +114,6 @@ internal sealed class ChatSelection
         _folders.UnionWith(folders);
     }
 
-    /// <summary>Ctrl+A: всё, что показывает список, — чаты и папки с их чатами, свёрнутые тоже.</summary>
     public void SelectAll(ChatListMembers members)
     {
         ArgumentNullException.ThrowIfNull(members);
@@ -144,7 +136,6 @@ internal sealed class ChatSelection
         return true;
     }
 
-    /// <summary>Забыть всё: чаты разложены броском, сменился профиль.</summary>
     public void Reset()
     {
         _selected.Clear();
@@ -165,10 +156,8 @@ internal sealed class ChatSelection
         }
     }
 
-    /// <summary>Снять выбор с этих строк — их убрали из вида (в архив).</summary>
     public void Remove(IEnumerable<string> ids) => _selected.ExceptWith(ids);
 
-    /// <summary>Забыть папки — их удалили.</summary>
     public void RemoveFolders(IEnumerable<string> folderIds) => _folders.ExceptWith(folderIds);
 
     /// <summary>

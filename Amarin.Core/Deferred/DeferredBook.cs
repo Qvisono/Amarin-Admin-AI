@@ -30,7 +30,6 @@ internal sealed class DeferredBook
     internal const string FileName = "deferred.json";
     internal const string KeyName = "deferred.key";
 
-    /// <summary>Сколько законченных задач помнить для вкладки «Отложенные».</summary>
     internal const int HistoryKeep = 200;
 
     private static readonly JsonSerializerOptions Json = new(AppJson.Options) { WriteIndented = true };
@@ -41,7 +40,6 @@ internal sealed class DeferredBook
 
     public DeferredBook(string root) => _root = root;
 
-    /// <summary>Список изменился: таймер переставляет срок, вкладка перерисовывается.</summary>
     public event Action? Changed;
 
     public string Root
@@ -55,7 +53,6 @@ internal sealed class DeferredBook
         }
     }
 
-    /// <summary>Переводит книгу на папку другого профиля; прочитанное забывается.</summary>
     public void UseRoot(string root)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(root);
@@ -96,7 +93,6 @@ internal sealed class DeferredBook
         }
     }
 
-    /// <summary>Добавляет задачу и отдаёт её копию с выданным идентификатором.</summary>
     public DeferredTask Add(DeferredTask task)
     {
         ArgumentNullException.ThrowIfNull(task);
@@ -138,8 +134,6 @@ internal sealed class DeferredBook
         Changed?.Invoke();
         return true;
     }
-
-    // ───────────────────────── печать ─────────────────────────
 
     /// <summary>Печать задачи: то, что выполнится без человека, — вид, команда, кто и когда поставил.</summary>
     public string Seal(DeferredTask task)
@@ -194,7 +188,6 @@ internal sealed class DeferredBook
         return Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes(SealedJob(job))));
     }
 
-    /// <summary>Действует ли галочка управления компьютером у задачи расписания.</summary>
     public bool VerifyJob(ScheduledJob job)
     {
         if (!job.Computer || job.ComputerSeal is not { Length: > 0 } seal)
@@ -242,8 +235,6 @@ internal sealed class DeferredBook
             return key;
         }
     }
-
-    // ───────────────────────── файл ─────────────────────────
 
     private List<DeferredTask> Loaded()
     {

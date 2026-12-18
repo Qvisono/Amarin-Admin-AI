@@ -2,7 +2,6 @@ using Microsoft.Win32;
 
 namespace Amarin.Core;
 
-/// <summary>Как сообщать о готовом ответе, вопросе и находках расписания (G4).</summary>
 public enum NotificationStyle
 {
     /// <summary>Своя карточка в углу экрана — как было до 1.28.0.</summary>
@@ -29,7 +28,6 @@ public sealed class WindowsIntegrationSettings
     /// <summary>Запускаться со входом в Windows — сразу в трей.</summary>
     public bool AutoStart { get; set; }
 
-    /// <summary>Пункт «Спросить Amarin» в контекстном меню Проводника.</summary>
     public bool ExplorerMenu { get; set; }
 
     /// <summary>Глобальные сочетания: действие → «Win+Shift+A». Нет записи — заводское.</summary>

@@ -18,7 +18,6 @@ namespace Amarin.UI;
 /// </remarks>
 internal static class FoxPanels
 {
-    /// <summary>Сколько записей дневника показывать: свежие сверху.</summary>
     private const int DiaryShown = 60;
 
     public static FrameworkElement Friendship(MainWindow window, AppServices services)

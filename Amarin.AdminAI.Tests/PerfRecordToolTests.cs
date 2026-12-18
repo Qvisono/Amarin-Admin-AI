@@ -11,7 +11,6 @@ public sealed class PerfRecordToolTests
 {
     private static readonly DateTime Start = new(2026, 10, 22, 14, 0, 0);
 
-    /// <summary>Процесс «hog» грузит одно из двух ядер наполовину во втором и третьем интервале.</summary>
     private static List<SystemSample> Samples()
     {
         const long second = 10_000_000;
@@ -120,7 +119,6 @@ public sealed class PerfRecordToolTests
         Assert.NotNull(sample.MemoryPercent);
     }
 
-    /// <summary>Отдаёт заготовленные замеры по кругу и считает, сколько взяли.</summary>
     private sealed class ListSampler(List<SystemSample> samples) : IPerfSampler
     {
         public int Taken { get; private set; }

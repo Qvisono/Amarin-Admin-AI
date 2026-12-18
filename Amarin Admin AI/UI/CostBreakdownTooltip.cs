@@ -8,7 +8,6 @@ namespace Amarin.UI;
 /// <summary>Строка таблицы подсказки: подпись слева, значение столбцом справа.</summary>
 internal readonly record struct TipRow(string Label, string Value);
 
-/// <summary>Цвет заметки под таблицей подсказки.</summary>
 internal enum TipNoteTone
 {
     Dim,
@@ -43,9 +42,6 @@ internal readonly record struct TipNote(string Text, TipNoteTone Tone = TipNoteT
 /// </remarks>
 internal static class CostBreakdownTooltip
 {
-    /// <summary>
-    /// Готовая подсказка: оформление и строки разбивки.
-    /// </summary>
     public static ToolTip Build(FrameworkElement host, ChatDisplayMessage message)
     {
         var tip = CreateEmpty();

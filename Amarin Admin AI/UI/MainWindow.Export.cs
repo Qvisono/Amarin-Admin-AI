@@ -108,7 +108,6 @@ namespace Amarin.UI
             return [.. loaded.OfType<ChatSession>()];
         }
 
-        /// <summary>Выгрузка нескольких чатов по файлу на чат в папку, которую выберет человек.</summary>
         private async Task ExportManyAsync(IReadOnlyList<string> ids, ExportFormat format)
         {
             if (_services is null)
@@ -190,7 +189,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>PDF или печать нескольких чатов одним документом, каждый чат с новой страницы.</summary>
         private async Task PrintChatsAsync(IReadOnlyList<string> ids, bool pdf)
         {
             if (_services is null)

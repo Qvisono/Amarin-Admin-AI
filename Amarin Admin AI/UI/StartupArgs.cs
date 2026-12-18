@@ -30,7 +30,6 @@ internal sealed class StartupArgs
     /// </remarks>
     public bool Send { get; private set; }
 
-    /// <summary>Запрос есть и его велено отправить.</summary>
     public bool ShouldSend => Send && !string.IsNullOrWhiteSpace(Prompt);
 
     public bool SmokeTools { get; private set; }
@@ -322,21 +321,17 @@ internal sealed class StartupArgs
     }
 }
 
-/// <summary>Действие запуска (G6): из списка переходов, Проводника или автозапуска.</summary>
 internal enum StartupAction
 {
     None,
 
-    /// <summary>Открыть новый чат.</summary>
     NewChat,
 
-    /// <summary>Открыть «Состояние ПК».</summary>
     Health,
 
     /// <summary>Запуститься без окна, только значком в трее (автозапуск).</summary>
     Tray,
 
-    /// <summary>Новый чат с путём из Проводника в поле ввода.</summary>
     AskPath,
 
     /// <summary>

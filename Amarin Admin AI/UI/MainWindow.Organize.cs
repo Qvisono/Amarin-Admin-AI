@@ -21,7 +21,6 @@ namespace Amarin.UI
     /// </remarks>
     public partial class MainWindow
     {
-        /// <summary>Выбранные строки и якорь Shift+щелчка (см. <see cref="ChatSelection"/>).</summary>
         private readonly ChatSelection _selection = new();
         private bool _archiveExpanded;
         private string? _tagFilter;
@@ -115,7 +114,6 @@ namespace Amarin.UI
             return _organizeSnapshot;
         }
 
-        /// <summary>Смена профиля: выбор, фильтр и раскрытый архив относились к прежнему.</summary>
         private void ResetChatListView()
         {
             _selection.Reset();
@@ -124,22 +122,17 @@ namespace Amarin.UI
             InvalidateChatListSignature();
         }
 
-        // ───────────────────────── Отрисовка ─────────────────────────
-
         /// <summary>Снимок раскладки, которая сейчас нарисована, и её элементы — по номеру строки.</summary>
         private ChatListShown _shown = ChatListShown.Empty;
 
         private FrameworkElement[] _shownElements = [];
 
-        /// <summary>Строки, которые сейчас вырастают (раскрытие) или сворачиваются (свёртывание).</summary>
         private readonly List<FrameworkElement> _growingRows = [];
 
         private readonly List<FrameworkElement> _leavingRows = [];
 
-        /// <summary>Заголовок папки и полоса, которую он получит, когда его строки досвернутся.</summary>
         private readonly List<(Button Header, FolderBand Band)> _foldingHeaders = [];
 
-        /// <summary>Сколько строк строит этот проход (см. <see cref="RefreshChatListFirstScreen"/>).</summary>
         private int _chatListRowLimit = int.MaxValue;
 
         /// <summary>Проход построил не весь список: хвост допишет следующий.</summary>
@@ -463,7 +456,6 @@ namespace Amarin.UI
             return height + margin.Top + margin.Bottom;
         }
 
-        /// <summary>Подряд идущие строки из набора и заголовок над ними.</summary>
         private static List<(Button? Header, List<FrameworkElement> Rows)> Runs(List<UIElement> desired, List<FrameworkElement> set)
         {
             var runs = new List<(Button? Header, List<FrameworkElement> Rows)>();
@@ -541,7 +533,6 @@ namespace Amarin.UI
             _shownElements = [];
         }
 
-        /// <summary>Раздел группы по её заголовку. Над папками заголовок общий — бросать туда некуда.</summary>
         private static ChatDropTarget? SectionOf(string titleKey) => titleKey switch
         {
             "S.ChatList.Pinned" => ChatDropTarget.Pinned,
@@ -780,8 +771,6 @@ namespace Amarin.UI
                 Loc.Get(open ? "S.ChatList.Collapse" : "S.ChatList.Expand"));
         }
 
-        // ───────────────────────── Фильтр по тегу ─────────────────────────
-
         /// <summary>
         /// Пилюля включённого фильтра под поиском и точка на кнопке ⇅. Сам фильтр ставится в меню
         /// кнопки; здесь только видно, что он есть, и снимается он одним щелчком. Во время поиска
@@ -813,15 +802,12 @@ namespace Amarin.UI
         /// <summary>Подпись раздела в меню: не пункт, а заголовок над группой пунктов.</summary>
         private MenuItem MenuSection(string text) => AppMenu.Section(this, text);
 
-        // ───────────────────────── Выбор ─────────────────────────
-
         private void ToggleChatSelection(string id)
         {
             _selection.Toggle(id);
             RefreshChatRowStates();
         }
 
-        /// <summary>Shift+щелчок: всё между якорем и этой строкой в том порядке, что на экране.</summary>
         private void SelectChatRange(string id)
         {
             var visible = ChatListPanel.Children.OfType<Button>()
@@ -864,8 +850,6 @@ namespace Amarin.UI
         }
 
         private IReadOnlyList<string> SelectedChats() => _selection.Items;
-
-        // ───────────────────────── Действия ─────────────────────────
 
         private void ArchiveChats(IReadOnlyList<string> ids, bool archived)
         {
@@ -913,7 +897,6 @@ namespace Amarin.UI
             menu.IsOpen = true;
         }
 
-        /// <summary>Меню тегов: отметка — тег есть у всех выбранных; щелчок ставит или снимает.</summary>
         private void OpenTagPicker(FrameworkElement anchor, IReadOnlyList<string> ids, PlacementMode placement = PlacementMode.Bottom)
         {
             if (_services is null || ids.Count == 0)
@@ -946,7 +929,6 @@ namespace Amarin.UI
         private static ContextMenu NewMenu(FrameworkElement anchor, PlacementMode placement = PlacementMode.Bottom) =>
             AppMenu.At(anchor, placement);
 
-        /// <summary>Пункт с галочкой справа, значком слева и, для тегов, точкой цвета.</summary>
         /// <remarks>
         /// Галочка справа (1.35.0): левую колонку меню занимают значки, как у остальных меню
         /// программы, а пустое место под галочку раньше сдвигало все подписи.
@@ -1056,7 +1038,6 @@ namespace Amarin.UI
             return null;
         }
 
-        /// <summary>Действия с тегом: изменить (имя и цвет) или удалить.</summary>
         private void OpenTagActions(ChatTag tag, FrameworkElement anchor)
         {
             var menu = NewMenu(anchor);
@@ -1235,8 +1216,6 @@ namespace Amarin.UI
             RefreshChatList();
         }
 
-        // ───────────────────────── Меню списка ─────────────────────────
-
         /// <summary>
         /// Меню ⇅: сортировка, фильтр по тегу и заведение папок и тегов. Фильтр — здесь, а не
         /// рядом пилюль под поиском: теги нужны не каждый раз, а место в колонке — всегда.
@@ -1293,8 +1272,6 @@ namespace Amarin.UI
             _services.SettingsStore.Save(_services.Settings);
             RefreshChatList();
         }
-
-        // ───────────────────────── Ширина панели ─────────────────────────
 
         /// <remarks>
         /// Начало и конец жеста — в <c>MainWindow.Resize.cs</c>: ширина панели — это ширина ленты,

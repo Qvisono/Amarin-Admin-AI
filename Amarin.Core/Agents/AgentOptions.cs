@@ -39,7 +39,6 @@ public sealed record AgentOptions
     /// </remarks>
     public Action<ApiCredential, VeniceBalance>? BalanceSink { get; init; }
 
-    /// <summary>Курс Polza.ai из открытого профиля, читаемый для каждого запроса.</summary>
     public Func<decimal?>? RublesPerUsd { get; init; }
 
     /// <summary>
@@ -53,9 +52,6 @@ public sealed record AgentOptions
     /// </remarks>
     public Func<ApiCredential, CancellationToken, Task>? SpendGate { get; init; }
 
-    /// <summary>
-    /// Журнал аудита: каждая запись в систему и каждый отказ, от чата и от агентов.
-    /// </summary>
     /// <remarks>
     /// Через настройки, по образцу <see cref="SpendSink"/>: копии настроек раздаются агенту и
     /// служебным клиентам, а журнал обязан быть один. <c>null</c> — не пишем: так работают

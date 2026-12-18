@@ -88,7 +88,6 @@ internal sealed class MicRecorder : IDisposable
     /// <summary>Записан очередной кусок (~100 мс) — для индикатора громкости у кнопки.</summary>
     public event Action<byte[]>? ChunkRecorded;
 
-    /// <summary>Запись упёрлась в <see cref="WavFile.MaxLength"/> и остановилась сама.</summary>
     public event Action? LimitReached;
 
     public TimeSpan Elapsed => WavFile.Duration((int)_pcm.Length);

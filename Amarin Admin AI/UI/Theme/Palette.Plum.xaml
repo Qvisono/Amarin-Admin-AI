@@ -6,7 +6,6 @@
          кнопка темнее своего окружения — именно это делает сливу сливой, а не жвачкой.
          Прежняя Plum красила винным все десять поверхностей сразу. -->
 
-    <!-- Поверхности -->
     <SolidColorBrush x:Key="Bg.Window"                Color="#FF140A13"/>
     <SolidColorBrush x:Key="Bg.Sidebar"               Color="#FF180E17"/>
     <SolidColorBrush x:Key="Bg.Panel"                 Color="#FF1C121B"/>
@@ -22,12 +21,10 @@
     <SolidColorBrush x:Key="Bg.Track"                 Color="#FF362E35"/>
     <SolidColorBrush x:Key="Bg.Elevated"              Color="#FF423A42"/>
 
-    <!-- Рамки -->
     <SolidColorBrush x:Key="Border.Subtle"            Color="#FF231923"/>
     <SolidColorBrush x:Key="Border.Default"           Color="#FF332532"/>
     <SolidColorBrush x:Key="Border.Strong"            Color="#FF4D3B4B"/>
 
-    <!-- Текст и иконки -->
     <SolidColorBrush x:Key="Text.Primary"             Color="#FFFFFFFF"/>
     <SolidColorBrush x:Key="Text.Bright"              Color="#FFEDEBED"/>
     <SolidColorBrush x:Key="Text.Body"                Color="#FFE9E7E9"/>
@@ -39,12 +36,10 @@
     <SolidColorBrush x:Key="Text.OnAccent"            Color="#FFFFFFFF"/>
     <SolidColorBrush x:Key="Text.PrimaryTranslucent"  Color="#E6FFFFFF"/>
 
-    <!-- Акцент (инвертированная заливка основных кнопок) -->
     <SolidColorBrush x:Key="Accent.Fill"              Color="#FFC0397E"/>
     <SolidColorBrush x:Key="Accent.FillHover"         Color="#FFC95590"/>
     <SolidColorBrush x:Key="Accent.FillPressed"       Color="#FFA5316C"/>
 
-    <!-- Статусы -->
     <SolidColorBrush x:Key="Status.Success"           Color="#FF5FB878"/>
     <SolidColorBrush x:Key="Status.SuccessSoft"       Color="#FF7A9A82"/>
     <SolidColorBrush x:Key="Status.Danger"            Color="#FFFF6B6B"/>
@@ -53,14 +48,11 @@
     <SolidColorBrush x:Key="Status.WarningBorder"     Color="#FF3A2E16"/>
     <SolidColorBrush x:Key="Status.WarningSurface"    Color="#FF241C0E"/>
 
-    <!-- Оверлеи и прочее -->
     <SolidColorBrush x:Key="Overlay.Scrim"            Color="#8C000000"/>
     <SolidColorBrush x:Key="Overlay.Glass"            Color="#48FFFFFF"/>
 
-    <!-- Подложка логотипов: одинакова в обеих темах, логотипы вендоров белые -->
     <SolidColorBrush x:Key="Brand.LogoChip"           Color="#FF211720"/>
 
-    <!-- Подсветка кода и ссылки в markdown -->
     <SolidColorBrush x:Key="Code.Inline"              Color="#FFE0C98A"/>
     <SolidColorBrush x:Key="Code.Keyword"             Color="#FF9CB8E8"/>
     <SolidColorBrush x:Key="Code.Control"             Color="#FFC4A8DC"/>

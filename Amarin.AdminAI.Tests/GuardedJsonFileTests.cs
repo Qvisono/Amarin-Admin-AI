@@ -30,6 +30,34 @@ public sealed class GuardedJsonFileTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData("""{"profiles":null}""")]
+    [InlineData("""{"profiles":[null]}""")]
+    [InlineData("""{"profiles":[{"id":"work"},{"id":"WORK"}]}""")]
+    public void Invalid_profile_list_restores_the_last_valid_registry(string invalid)
+    {
+        var store = new ProfileStore(_root);
+        var registry = store.Load();
+        var profile = store.Create(registry, "Работа");
+        registry.ActiveProfileId = profile.Id;
+        store.Save(registry);
+        File.WriteAllText(store.FilePath, invalid);
+
+        Assert.Equal(profile.Id, store.Load().ActiveProfileId);
+        Assert.Equal(GuardedFileState.RestoredFromBackup, Assert.Single(DataFileIncidents.Drain()).State);
+        Assert.Equal(profile.Id, store.Load().ActiveProfileId);
+    }
+
+    [Fact]
+    public void Null_profile_list_without_backup_recovers_a_guest()
+    {
+        var store = new ProfileStore(_root);
+        File.WriteAllText(store.FilePath, """{"profiles":null}""");
+
+        Assert.Equal(ProfileStore.DefaultProfileId, Assert.Single(store.Load().Profiles).Id);
+        Assert.Equal(GuardedFileState.Reset, Assert.Single(DataFileIncidents.Drain()).State);
+    }
+
     [Fact]
     public void A_successful_write_leaves_a_readable_backup_beside_the_file()
     {

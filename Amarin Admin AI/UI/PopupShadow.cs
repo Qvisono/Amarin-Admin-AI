@@ -26,10 +26,8 @@ namespace Amarin.UI;
 /// </remarks>
 public static class PopupShadow
 {
-    /// <summary>Поля вокруг карточки — место, куда тень рисуется наружу.</summary>
     public static readonly Thickness Margin = new(16, 16, 24, 24);
 
-    /// <summary>Тень карточки.</summary>
     public static readonly DropShadowEffect Effect = Create();
 
     private static DropShadowEffect Create()

@@ -4,9 +4,6 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Собственный журнал трат программы.
-/// </summary>
 /// <remarks>
 /// Venice ведёт свой, куда более полный, но отдаёт его только админ-ключу: на живом ключе
 /// <c>billing/usage-history</c> отвечает <c>401 Admin API key required</c>, хотя документация
@@ -79,7 +76,6 @@ public sealed class SpendLedgerTests : IDisposable
         Assert.Equal(0.25m, Assert.Single(new SpendLedger(_root).Read(Key).Days).Usd);
     }
 
-    /// <summary>Журнал принадлежит ключу: у другого он свой.</summary>
     [Fact]
     public void Two_keys_keep_separate_journals()
     {
@@ -99,8 +95,6 @@ public sealed class SpendLedgerTests : IDisposable
         var files = Directory.GetFiles(Path.Combine(_root, "usage"));
         Assert.All(files, file => Assert.DoesNotContain("ledger-key", file, StringComparison.OrdinalIgnoreCase));
     }
-
-    // ───────────────────────── перенос из переписок ─────────────────────────
 
     private static ChatSession SessionWith(DateTime when, decimal usd, string model = "grok-4-6")
     {
@@ -176,12 +170,6 @@ public sealed class SpendLedgerTests : IDisposable
 
         Assert.Equal(0.5m, Assert.Single(ledger.Read(Key).Days).Usd);
     }
-
-    // ───────────────────────── удаление переписок ─────────────────────────
-    //
-    // График показывает, сколько ушло с ключа, а не сколько лежит на диске. Удалённый чат денег
-    // не возвращает, и убирать его траты из журнала значило бы врать о потраченном — тем более
-    // что удаляют как раз старые переписки, по которым и смотрят «Всё время».
 
     /// <summary>Журнал трат и переписки — разные папки, и удаление ходит только по своей.</summary>
     [Fact]

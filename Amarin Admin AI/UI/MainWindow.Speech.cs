@@ -24,7 +24,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Кнопка под ответом: прочитать вслух, а на читаемом — замолчать.</summary>
         private void SpeakMessage(ChatDisplayMessage message)
         {
             if (_services is not { } services || !OperatingSystem.IsWindows())

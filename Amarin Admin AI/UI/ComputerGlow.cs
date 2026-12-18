@@ -33,7 +33,6 @@ internal sealed class ComputerGlow
 
     internal IReadOnlyList<Window> Strips => _strips;
 
-    /// <summary>Зажигает свечение на всех мониторах.</summary>
     public void Show() => Show(WindowsComputer.AllMonitors());
 
     /// <summary>Зажигает свечение на этих мониторах. Параметром — ради тестов.</summary>

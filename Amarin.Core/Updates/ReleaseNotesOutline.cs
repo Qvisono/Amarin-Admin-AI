@@ -1,6 +1,5 @@
 namespace Amarin.Core;
 
-/// <summary>Раздел заметок к выпуску: заголовок «##» и Markdown под ним.</summary>
 internal sealed record ReleaseNotesSection(string Title, string Body);
 
 /// <summary>

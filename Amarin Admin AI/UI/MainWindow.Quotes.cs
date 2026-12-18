@@ -63,8 +63,6 @@ namespace Amarin.UI
             MessageTextBox.LostKeyboardFocus += (_, _) => CloseQuoteSuggest();
         }
 
-        // ───────────────────────── Выделение в ответе ─────────────────────────
-
         private void MessagesPanel_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
             // Выделение ещё не закончено: бокс дописывает его в своём обработчике того же
@@ -226,8 +224,6 @@ namespace Amarin.UI
             menu.IsOpen = true;
         }
 
-        // ───────────────────────── Цитаты над полем ввода ─────────────────────────
-
         private void AttachQuote(QuoteDraft draft)
         {
             if (!ChatQuotes.IsDuplicate(_pendingQuotes, draft.SourceId, draft.Text))
@@ -330,8 +326,6 @@ namespace Amarin.UI
 
             return token;
         }
-
-        // ───────────────────────── Подсказка «@» ─────────────────────────
 
         private void UpdateQuoteSuggest()
         {
@@ -458,9 +452,6 @@ namespace Amarin.UI
             CloseQuoteSuggest();
         }
 
-        // ───────────────────────── Переход к источнику ─────────────────────────
-
-        /// <summary>Показывает в ленте фрагмент, на который ссылается цитата, и выделяет его.</summary>
         private void ShowQuoteSource(ChatSession session, MessageQuote quote)
         {
             if (!ReferenceEquals(session, _session) ||

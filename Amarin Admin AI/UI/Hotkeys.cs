@@ -33,7 +33,6 @@ internal static class Hotkeys
         Key.ImeProcessed, Key.DeadCharProcessed
     ];
 
-    /// <summary>Нажатие подходит на роль сочетания: есть модификатор и полезная клавиша.</summary>
     public static bool TryRecord(Key key, ModifierKeys modifiers, [NotNullWhen(true)] out string? gesture)
     {
         gesture = null;
@@ -49,7 +48,6 @@ internal static class Hotkeys
         return HotkeyMap.TryParse(Write(key, modifiers), out gesture);
     }
 
-    /// <summary>Нажатие — это записанное сочетание.</summary>
     public static bool Matches(string gesture, Key key, ModifierKeys modifiers)
     {
         if (IsUnusable(key, modifiers) || !HotkeyMap.TryParse(gesture, out var expected))
@@ -96,9 +94,6 @@ internal static class Hotkeys
         return string.Join('+', parts);
     }
 
-    /// <summary>
-    /// Имя клавиши в записи.
-    /// </summary>
     /// <remarks>
     /// Цифровой ряд у WPF зовётся <c>D1</c>, а человек ждёт «1»; цифровая клавиатура остаётся
     /// <c>NumPad1</c> — это вправду другая клавиша, и путать их нельзя.

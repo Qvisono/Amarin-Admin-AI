@@ -51,14 +51,12 @@
             </StackPanel>
         </Border>
 
-        <!-- Строки очистки и тяжёлых чатов собирает код: черты между ними ставит он же. -->
         <TextBlock Style="{StaticResource GroupLabel}" Text="{DynamicResource S.Care.Cleanup}"/>
         <TextBlock Style="{StaticResource GroupNote}" Text="{DynamicResource S.Care.CleanupDesc}"/>
         <Border Style="{StaticResource SettingsGroup}">
             <StackPanel x:Name="CleanupRows"/>
         </Border>
 
-        <!-- Вложения старых чатов (F4): вынести из файлов чатов прежних версий. -->
         <Border Style="{StaticResource SettingsGroup}">
             <Grid Style="{StaticResource GroupRow}">
                 <Grid.ColumnDefinitions>

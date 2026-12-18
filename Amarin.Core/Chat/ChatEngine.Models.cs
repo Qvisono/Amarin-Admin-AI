@@ -22,20 +22,14 @@ internal sealed partial class ChatEngine
         return ChatFallbackModel();
     }
 
-    /// <summary>
-    /// Ключ, которым платит эта переписка.
-    /// </summary>
-    /// <remarks>
-    /// На переписке, как и модель: два чата могут идти на разных ключах, и выбор, сделанный
-    /// в одном, не должен перекладывать деньги другого. Пусто — ключ из настроек, а нет и
-    /// его — по умолчанию для провайдера модели.
-    /// </remarks>
+    // На переписке, как и модель: два чата могут идти на разных ключах, и выбор, сделанный
+    // в одном, не должен перекладывать деньги другого. Пусто — ключ из настроек, а нет и
+    // его — по умолчанию для провайдера модели.
     private string? ReadSelectedKey(ChatSession session) =>
         !string.IsNullOrWhiteSpace(session.SelectedModelId)
             ? session.SelectedKeyId
             : ModelSlots.ReadKey(_settings(), ModelSlot.Chat);
 
-    /// <summary>Модель слота вместе с назначенным ей ключом.</summary>
     private ModelBinding SlotBinding(ModelSlot slot, string modelId) =>
         new(modelId, ModelSlots.ReadKey(_settings(), slot));
 
@@ -83,7 +77,6 @@ internal sealed partial class ChatEngine
     private string ResolveForSingleShot(string modelId) =>
         VeniceModelCatalog.IsAuto(modelId) ? LiteModelId() : modelId;
 
-    /// <summary>Что решил маршрутизатор и во что обошлось само решение.</summary>
     /// <remarks>
     /// Не голая строка, потому что у выбора модели есть цена, и в разбивке под сообщением она
     /// должна стоять отдельной строкой, а не растворяться в «Модели».
@@ -99,7 +92,6 @@ internal sealed partial class ChatEngine
     /// </param>
     internal sealed record RouterDecision(string ModelId, VeniceCost? Cost, string? KeyId = null, ModelSlot Slot = ModelSlot.Lite);
 
-    /// <summary>Размышление слота, выбранного «Авто».</summary>
     private ReasoningChoice ReasoningOf(ModelSlot slot)
     {
         var settings = _settings();

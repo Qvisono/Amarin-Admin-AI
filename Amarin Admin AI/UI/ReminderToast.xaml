@@ -35,7 +35,7 @@
             </Style>
 
             <DataTemplate x:Key="ReminderCard" DataType="{x:Type local:ReminderItem}">
-                <!-- Поля карточки — те же, что у «ответ готов»: тень видна внутри окна. -->
+
                 <Border x:Name="Card" Width="340" Margin="0,0,0,10"
                         Background="{DynamicResource Bg.Panel}"
                         BorderBrush="{DynamicResource Border.Default}" BorderThickness="1"
@@ -107,7 +107,7 @@
                         <!-- Кнопки — во всю ширину карточки, под значком тоже: в колонке текста
                              три кнопки не помещались и уходили второй строкой. -->
                         <Grid Grid.Row="1" Grid.ColumnSpan="3">
-                            <!-- Действия напоминания. -->
+
                             <WrapPanel x:Name="ReminderActions" Margin="0,12,0,0" Visibility="Collapsed">
                                 <Button Style="{StaticResource ReminderPrimaryButton}"
                                         Content="{DynamicResource S.Deferred.Toast.Ack}" Click="Ack_Click"/>
@@ -117,7 +117,6 @@
                                         Content="{DynamicResource S.Deferred.Toast.OpenChat}" Click="OpenChat_Click"/>
                             </WrapPanel>
 
-                            <!-- «Отложить» раскрывается на месте: на сколько. -->
                             <WrapPanel x:Name="SnoozeActions" Margin="0,12,0,0" Visibility="Collapsed">
                                 <Button Style="{StaticResource ReminderButton}" Tag="{x:Static local:ReminderSnooze.TenMinutes}"
                                         Content="{DynamicResource S.Deferred.Toast.Snooze10}" Click="SnoozeFor_Click"/>

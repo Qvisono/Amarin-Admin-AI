@@ -76,7 +76,6 @@ internal static class ScheduledTasks
         }
     }
 
-    /// <summary>Список для модели: строка на задачу.</summary>
     public static string FormatList(IReadOnlyList<ScheduledTaskInfo> tasks)
     {
         if (tasks.Count == 0)
@@ -99,7 +98,6 @@ internal static class ScheduledTasks
         return text.ToString().TrimEnd();
     }
 
-    /// <summary>Одна задача подробно.</summary>
     public static string FormatOne(ScheduledTaskInfo task)
     {
         var text = new StringBuilder()

@@ -28,12 +28,10 @@ internal static class BugReport
     /// <summary>Предел длины ссылки. Больше — тело уходит в буфер обмена.</summary>
     public const int MaxUrlLength = 8000;
 
-    /// <summary>Заменитель имени пользователя и компьютера в отчёте.</summary>
     public const string UserMark = "<user>";
 
     public const string MachineMark = "<pc>";
 
-    /// <summary>Что остаётся в ссылке, когда отчёт уехал в буфер.</summary>
     public const string PasteNote =
         "The full report did not fit into the link and has been copied to the clipboard. Please paste it here (Ctrl+V).";
 
@@ -62,7 +60,6 @@ internal static class BugReport
         return CrashReport.Scrub(text, []);
     }
 
-    /// <summary>То же с данными этой машины.</summary>
     public static string SanitizeHere(string? text) =>
         Sanitize(
             text,
@@ -94,7 +91,6 @@ internal static class BugReport
         return title.Length <= 120 ? title : title[..117].TrimEnd() + "…";
     }
 
-    /// <summary>Тело issue: место для рассказа, сведения о среде и отчёт в блоке кода.</summary>
     public static string Body(string version, string? report)
     {
         var sb = new StringBuilder();

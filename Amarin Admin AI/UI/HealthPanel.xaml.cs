@@ -46,10 +46,8 @@ public partial class HealthPanel : UserControl
     /// <summary>Источник живых плиток; null — настоящий замер. Тесты дают свой.</summary>
     internal Func<SystemLoad>? LiveSource { get; set; }
 
-    /// <summary>«Разобраться»: хозяин открывает новый чат с контекстом карточки в поле.</summary>
     internal event Action<string>? AskRequested;
 
-    /// <summary>Панель просит закрыть себя (крестик, Esc, щелчок мимо).</summary>
     internal event Action? CloseRequested;
 
     /// <summary>Пробы; null — живые. Тесты дают свои.</summary>
@@ -283,7 +281,6 @@ public partial class HealthPanel : UserControl
         }
     }
 
-    /// <summary>Снимает идущий сбор и живые плитки — панель закрыли.</summary>
     internal void Cancel()
     {
         _live.Stop();
@@ -308,7 +305,6 @@ public partial class HealthPanel : UserControl
     }
 }
 
-/// <summary>Раздел панели в том виде, в каком его рисует шаблон.</summary>
 internal sealed class HealthCardRow(HealthArea area, HealthCard? card, bool first = false)
 {
     public HealthArea Area { get; } = area;
@@ -345,7 +341,6 @@ internal sealed class HealthCardRow(HealthArea area, HealthCard? card, bool firs
         : card.Items.Count > 0 ? card.Items.Select(item => new HealthItemRow(item)).ToList()
         : card.Facts.Select(fact => new HealthItemRow(new HealthItem { Label = fact, Status = card.Status })).ToList();
 
-    /// <summary>«Разобраться» — когда есть о чём: внимание или проблема.</summary>
     public Visibility AskVisibility { get; } =
         card is { Status: HealthStatus.Attention or HealthStatus.Problem } ? Visibility.Visible : Visibility.Collapsed;
 }
@@ -386,5 +381,4 @@ internal sealed class HealthItemRow
     public GridLength FreeWidth { get; } = new(1, GridUnitType.Star);
 }
 
-/// <summary>Итог под заголовком: цвет точки и фраза.</summary>
 internal sealed record HealthSummary(string Tone, string Title);

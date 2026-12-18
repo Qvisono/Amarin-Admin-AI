@@ -54,13 +54,11 @@ public partial class KeyAddDialog : UserControl
         KeyDown += Root_KeyDown;
     }
 
-    /// <summary>Человек нажал «Добавить» или Enter в поле.</summary>
     public event EventHandler? Submitted;
 
     /// <summary>Окно закрыли, ничего не добавив.</summary>
     public event EventHandler? Cancelled;
 
-    /// <summary>Просьба открыть страницу провайдера, где выдают ключи.</summary>
     public event EventHandler<string>? LinkRequested;
 
     /// <summary>Выбранный встроенный провайдер. <c>null</c> — свой сервер по адресу.</summary>
@@ -74,7 +72,6 @@ public partial class KeyAddDialog : UserControl
 
     public string KeyLabel => LabelValue.Text ?? "";
 
-    /// <summary>Адрес своего сервера, как его ввели.</summary>
     public string Address => _typedAddress.Trim();
 
     /// <summary>
@@ -157,14 +154,9 @@ public partial class KeyAddDialog : UserControl
         }
     }
 
-    /// <summary>
-    /// Строка адреса и ссылка «Где взять» — по выбранному провайдеру.
-    /// </summary>
-    /// <remarks>
-    /// У встроенного адрес только для чтения: видно, куда уйдёт ключ, а поменять его значило бы
-    /// отправить ключ провайдера чужому серверу. Набранный адрес своего сервера помнится, пока окно
-    /// открыто: человек мог заглянуть в соседний пункт списка и вернуться.
-    /// </remarks>
+    // У встроенного адрес только для чтения: видно, куда уйдёт ключ, а поменять его значило бы
+    // отправить ключ провайдера чужому серверу. Набранный адрес своего сервера помнится, пока окно
+    // открыто: человек мог заглянуть в соседний пункт списка и вернуться.
     private void ShowProvider()
     {
         if (ProviderBox.SelectedItem is ComboBoxItem { Tag: ProviderSpec spec })

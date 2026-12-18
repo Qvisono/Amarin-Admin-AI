@@ -19,7 +19,6 @@ namespace Amarin.Core;
 /// </remarks>
 public static class LatexParser
 {
-    /// <summary>Потолок на число узлов: страховка от разросшейся или зацикленной разметки.</summary>
     private const int NodeBudget = 4000;
 
     public static MathNode Parse(string? latex) => new Parser(latex ?? "").ParseDocument();
@@ -52,8 +51,6 @@ public static class LatexParser
             // Одна строка — не список строк: лишняя обёртка мешала бы разметке считать высоту.
             return rows.Count == 1 ? rows[0] : new MathLines(rows);
         }
-
-        // ───────────────────────── последовательности ─────────────────────────
 
         private List<MathNode> ParseItems(bool stopAtCell)
         {
@@ -111,8 +108,6 @@ public static class LatexParser
 
         private static MathNode Row(List<MathNode> items) =>
             items.Count == 1 ? items[0] : new MathRow(items);
-
-        // ───────────────────────── слэш как дробь ─────────────────────────
 
         /// <summary>
         /// Сворачивает <c>a/b</c> в дробь там, где у слэша есть простые операнды с обеих сторон.
@@ -412,8 +407,6 @@ public static class LatexParser
 
             return Peek == '{' ? ParseGroup() : ParseScriptAtom();
         }
-
-        // ───────────────────────── атомы ─────────────────────────
 
         private MathNode? ParseAtom(bool singleCharacter = false)
         {
@@ -715,8 +708,6 @@ public static class LatexParser
 
             return new MathMatrix(rows, left, right, LeftAligned: environment is "cases" or "aligned" or "align" or "split");
         }
-
-        // ───────────────────────── лексика ─────────────────────────
 
         private void SkipSpace()
         {

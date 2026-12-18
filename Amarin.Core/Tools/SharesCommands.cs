@@ -13,7 +13,6 @@ internal static partial class SharesCommands
     internal const string DiscoveryGroup = "@FirewallAPI.dll,-32752";
     internal const string FileSharingGroup = "@FirewallAPI.dll,-28502";
 
-    /// <summary>Буква диска: одна латинская буква, двоеточие по желанию.</summary>
     public static bool TryLetter(string? value, out char letter)
     {
         letter = '\0';

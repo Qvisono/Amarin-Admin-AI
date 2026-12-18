@@ -44,7 +44,6 @@ internal sealed class ComputerTool(ComputerSession session, bool canSee = true) 
     /// <summary>Длинная сторона снимка: крупнее модели не разглядят, а платить придётся.</summary>
     public const int MaxShotSide = 1280;
 
-    /// <summary>Начало выдачи дерева окна. По нему окно истории узнаёт устаревшие деревья.</summary>
     public const string TreeMark = "[tree ";
 
     public const int InspectDefault = 150;
@@ -201,8 +200,6 @@ internal sealed class ComputerTool(ComputerSession session, bool canSee = true) 
             return ToolResult.Fail(Loc.Format("S.Computer.Failed", ex.Message));
         }
     }
-
-    // ───────────────────────── чтение ─────────────────────────
 
     private ToolResult ListWindows()
     {
@@ -396,9 +393,6 @@ internal sealed class ComputerTool(ComputerSession session, bool canSee = true) 
         return ToolResult.Ok(await AfterActionAsync(heading, cancellationToken).ConfigureAwait(false));
     }
 
-    // ───────────────────────── запись ─────────────────────────
-
-    /// <summary>Итог действия: отказ для модели или строка о том, что сделано.</summary>
     private readonly record struct Act(string? Refusal, string Heading)
     {
         public static Act Refuse(string refusal) => new(refusal, "");
@@ -693,9 +687,6 @@ internal sealed class ComputerTool(ComputerSession session, bool canSee = true) 
             : Act.Refuse(Loc.Get("S.Computer.NoFocus"));
     }
 
-    // ───────────────────────── общее ─────────────────────────
-
-    /// <summary>Цель действия: точка на экране и, если цель — элемент, сам элемент и его окно.</summary>
     private readonly record struct Target(string? Refusal, ScreenPoint? Point, long Window, ComputerElement? Element);
 
     private async Task<Target> TargetAsync(
@@ -890,7 +881,6 @@ internal sealed class ComputerTool(ComputerSession session, bool canSee = true) 
             ? value.GetString()
             : null;
 
-    /// <summary>Число из аргумента — модели пишут его и числом, и строкой.</summary>
     private static double? Number(JsonElement arguments, string name)
     {
         if (arguments.ValueKind != JsonValueKind.Object || !arguments.TryGetProperty(name, out var value))

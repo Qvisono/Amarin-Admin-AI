@@ -472,7 +472,6 @@ internal static class AnthropicMessages
         return blocks;
     }
 
-    /// <summary>Часть сообщения OpenAI — блок Anthropic: текст, картинка, PDF.</summary>
     private static JsonObject? Block(JsonElement part)
     {
         switch (Text(part, "type"))

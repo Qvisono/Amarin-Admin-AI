@@ -35,13 +35,10 @@ public interface IUpdateFiles
     Task<UpdateStepResult> SwapElevatedAsync(StagedUpdate staged);
 }
 
-/// <summary>Программа вокруг обновлений: настройки, ходы, сохранение, перезапуск.</summary>
 public interface IUpdateApp
 {
-    /// <summary>Галка «Автообновление».</summary>
     bool AutoUpdate { get; }
 
-    /// <summary>Бета-канал.</summary>
     bool Beta { get; }
 
     /// <summary>Версия, от которой человек откатился (<see cref="AppSettings.DeclinedUpdate"/>).</summary>
@@ -50,7 +47,6 @@ public interface IUpdateApp
     /// <summary>Идут ответы — перезапуск их оборвал бы.</summary>
     bool TurnsRunning { get; }
 
-    /// <summary>Записать время проверки в настройки — для строки «Последняя проверка».</summary>
     void RememberCheck(DateTime utc);
 
     /// <summary>Сохранить всё перед подменой: дальше процесс уже завершается.</summary>

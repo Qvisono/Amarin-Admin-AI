@@ -43,7 +43,6 @@ internal static class ChangeRollbackOperations
 
     private static readonly JsonSerializerOptions Json = new() { MaxDepth = AppJson.MaxDepth };
 
-    /// <summary>Дописывание снимка — чтение, правка и запись одного файла.</summary>
     private static readonly Lock Gate = new();
 
     public static SnapshotResult CreateSnapshot(string label, IReadOnlyList<string>? extraRegistryPaths = null)
@@ -423,7 +422,6 @@ internal static class ChangeRollbackOperations
         }
     }
 
-    /// <summary>Экспорт профиля Wi-Fi в папку снимка. Ключ остаётся зашифрованным.</summary>
     /// <remarks>
     /// Без <c>key=clear</c>: пароль сети в открытом виде на диске не нужен — экспорт с защищённым
     /// ключом ставится обратно на этой же машине.

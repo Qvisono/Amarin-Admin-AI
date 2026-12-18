@@ -20,7 +20,6 @@ public sealed class ChatMarkdownImageTests
 
     public ChatMarkdownImageTests(WpfFixture wpf) => _wpf = wpf;
 
-    /// <summary>A 1x1 transparent PNG.</summary>
     private const string PixelPng =
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 

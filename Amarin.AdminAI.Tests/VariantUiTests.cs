@@ -43,8 +43,6 @@ public sealed class VariantUiTests : IDisposable
         }
     }
 
-    // ───────────────────────── оснастка ─────────────────────────
-
     private sealed record Harness(MainWindow Window, AppServices Services);
 
     private Harness Build(string apiKey, Func<string, HttpResponseMessage> script)
@@ -168,8 +166,6 @@ public sealed class VariantUiTests : IDisposable
 
         return null;
     }
-
-    // ───────────────────────── тесты ─────────────────────────
 
     [Fact]
     public void Regenerating_keeps_the_old_answer_as_a_variant_and_shows_the_switcher()

@@ -1,12 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!--
-    Логика программы без WPF: движок чата, агент, провайдеры, хранилища, обновления и
-    инструменты. Отдельной сборкой, чтобы «Core не знает об окне» сторожил компилятор, а не
-    договорённость: UseWPF здесь нет, и System.Windows отсюда не подключить. Папки — функции
-    (Chat, Agents, Providers…), а пространства имён — слои (Amarin.Core, Amarin.Tools): иначе
-    перенос стоил бы новых using в сотнях файлов и правок в инструментах.
-  -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>Amarin</RootNamespace>
@@ -62,11 +55,6 @@
     <!-- Обновление транзитивной зависимости PowerShell: исправляет уязвимости проверки CMS. -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
     <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="10.0.12" />
-    <!--
-      Документы в чате (1.33.0): Word, Excel и PowerPoint читаются и пишутся сами, PDF читается,
-      собирается и склеивается — на этом ПК, а не разбором у провайдера. Грузятся при первом
-      документе, а не на запуске: инструменты не трогают их типы в конструкторах.
-    -->
     <PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
     <PackageReference Include="PdfPig" Version="0.1.16" />
   </ItemGroup>
@@ -75,7 +63,6 @@
     <InternalsVisibleTo Include="Amarin Admin AI" />
     <InternalsVisibleTo Include="Amarin.AdminAI.Tests" />
     <InternalsVisibleTo Include="Amarin.AdminAI.Benchmarks" />
-    <!-- Лисёнок Роза: шифрование на диске, чтение JSON, клиент модели. -->
     <InternalsVisibleTo Include="Amarin.Fox" />
   </ItemGroup>
 

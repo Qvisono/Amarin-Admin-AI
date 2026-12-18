@@ -17,7 +17,6 @@ public sealed class RoundedClipTests
 
     public RoundedClipTests(WpfFixture wpf) => _wpf = wpf;
 
-    /// <summary>Lays the element out for real — the clip is built from RenderSize.</summary>
     private (double RadiusX, double RadiusY, double Width, double Height)? ClipOf(double size, double radius) =>
         _wpf.Ui.Invoke(() =>
         {

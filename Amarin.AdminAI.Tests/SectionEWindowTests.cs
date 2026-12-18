@@ -57,8 +57,6 @@ public sealed class SectionEWindowTests : IDisposable
     private static CommandPalette Palette(MainWindow window) =>
         ((Grid)window.FindName("PaletteHost")).Children.OfType<CommandPalette>().Single();
 
-    // ───────────────────────── палитра ─────────────────────────
-
     [Fact]
     public void The_palette_is_not_built_until_it_is_first_opened()
     {
@@ -86,7 +84,6 @@ public sealed class SectionEWindowTests : IDisposable
             var palette = Palette(window);
             var search = (TextBox)palette.FindName("Search");
 
-            // Подпись строки на подстранице «Приватность» страницы «Безопасность».
             var label = Loc.Get("S.Security.Encrypt");
             search.Text = label;
             var selected = palette.SelectedEntry;
@@ -135,8 +132,6 @@ public sealed class SectionEWindowTests : IDisposable
         Assert.Equal("Ctrl+Shift+P", palette.DefaultGesture);
         Assert.Equal("Ctrl+K", search.DefaultGesture);
     }
-
-    // ───────────────────────── быстрый вопрос ─────────────────────────
 
     [Fact]
     public void Quick_question_displays_a_bounded_preview_then_streams_formatted_text_and_preserves_the_final_answer()

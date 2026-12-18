@@ -61,7 +61,6 @@ namespace Amarin.UI
             OpenChat(id);
         }
 
-        /// <summary>Строка списка, внутри которой нажали. Узнаётся по идентификатору чата в Tag.</summary>
         private Button? FindChatRow(DependencyObject? node)
         {
             while (node is not null && !ReferenceEquals(node, ChatListPanel))
@@ -284,7 +283,6 @@ namespace Amarin.UI
                 });
         }
 
-        /// <summary>Закрепить или открепить чат или все выбранные.</summary>
         private void PinChats(IReadOnlyList<string> ids, bool pinned)
         {
             if (_services is null)

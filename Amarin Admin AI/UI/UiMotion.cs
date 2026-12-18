@@ -56,8 +56,6 @@ internal static class UiMotion
         shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(dy, 0, duration) { EasingFunction = Ease });
     }
 
-    // ───────────────────────── Раскрытие и свёртывание строк ─────────────────────────
-
     /// <summary>
     /// Строка вырастает от <paramref name="from"/> до своей высоты и проявляется — раскрытие
     /// папки в списке чатов.
@@ -148,8 +146,6 @@ internal static class UiMotion
         rotation.BeginAnimation(RotateTransform.AngleProperty, turn);
     }
 
-    // ───────────────────────── Проявление страницы ─────────────────────────
-
     /// <summary>
     /// Страница настроек проявляется, когда становится видимой: смена пункта навигации без
     /// перехода выглядела бы скачком, а с ним — как нажатие, на которое ответили.
@@ -182,8 +178,6 @@ internal static class UiMotion
             Enter(element, dy: 6, milliseconds: 140);
         }
     }
-
-    // ───────────────────────── Ход бегунка тумблера ─────────────────────────
 
     /// <summary>
     /// Бегунок тумблера едет, а не прыгает. Анимация вешается на событие смены, а не на триггер

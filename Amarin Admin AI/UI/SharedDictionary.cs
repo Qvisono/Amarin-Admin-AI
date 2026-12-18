@@ -42,7 +42,6 @@ internal sealed class SharedDictionary : ResourceDictionary
         }
     }
 
-    /// <summary>Разобранный словарь по пути от корня проекта — один на поток.</summary>
     internal static ResourceDictionary Load(string path)
     {
         var loaded = _loaded ??= new Dictionary<string, ResourceDictionary>(StringComparer.OrdinalIgnoreCase);

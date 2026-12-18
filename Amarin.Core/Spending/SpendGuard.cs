@@ -12,10 +12,8 @@ namespace Amarin.Core;
 /// </remarks>
 public sealed class SpendLimits
 {
-    /// <summary>Все ключи профиля за сегодняшний день.</summary>
     public decimal? DayUsd { get; set; }
 
-    /// <summary>Все ключи профиля за календарный месяц.</summary>
     public decimal? MonthUsd { get; set; }
 
     /// <summary>

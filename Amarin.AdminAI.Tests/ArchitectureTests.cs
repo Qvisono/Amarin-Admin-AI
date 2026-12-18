@@ -102,7 +102,6 @@ public sealed partial class ArchitectureTests
     [GeneratedRegex(@"@?""(?:[^""\\\n]|\\.)*""")]
     private static partial Regex Strings();
 
-    /// <summary>Обращения к миру: статические File/Directory/Process, сеть, потоки, таймеры, часы.</summary>
     [GeneratedRegex(@"\b(?:HttpClient|File\.|Directory\.|Process\.|Task\.Run|Thread\.|ThreadPool|new\s+Timer|DateTime\.(?:Utc)?Now|Environment\.)")]
     private static partial Regex SideEffects();
 }

@@ -24,7 +24,6 @@ internal sealed record GateCheck(
     bool NeedsSnapshot,
     bool Quiet = false);
 
-/// <summary>Итог шлюза для одного вызова.</summary>
 internal sealed record GateDecision(
     bool Allowed,
     string? Refusal,
@@ -62,7 +61,6 @@ internal sealed record GateDecision(
 /// </remarks>
 internal static class ToolGate
 {
-    /// <summary>Отказ человека. Тот же текст, что был у агента, — на нём стоят тесты и модели.</summary>
     public const string DeniedReply = "Действие отменено пользователем.";
 
     private static readonly AsyncLocal<bool> ReadOnlyForced = new();

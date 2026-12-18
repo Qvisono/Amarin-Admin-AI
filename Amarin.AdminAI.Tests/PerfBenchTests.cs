@@ -375,7 +375,6 @@ public sealed class PerfBenchTests : IDisposable
         return results;
     }
 
-    /// <summary>Боковую панель сворачивают и разворачивают (Ctrl+B): ширина ленты меняется рывком.</summary>
     private static async Task<List<(string, double, string)>> ToggleSidebar(MainWindow window)
     {
         var results = new List<(string, double, string)>();
@@ -404,7 +403,6 @@ public sealed class PerfBenchTests : IDisposable
         return results;
     }
 
-    /// <summary>Маленькое окно с большим чатом разворачивают на весь экран и возвращают.</summary>
     private static async Task<List<(string, double, string)>> MaximizeAndRestore(MainWindow window)
     {
         var results = new List<(string, double, string)>();

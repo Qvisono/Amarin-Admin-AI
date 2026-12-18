@@ -319,7 +319,6 @@ internal sealed class RecipeLibrary
     }
 }
 
-/// <summary>Чем кончился запуск рецепта.</summary>
 internal sealed record RecipeRunOutcome(ToolResult Result, bool Ran, ApprovalSource Approval);
 
 /// <summary>

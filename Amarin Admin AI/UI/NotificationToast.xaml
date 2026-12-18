@@ -25,7 +25,6 @@
         </ResourceDictionary>
     </Window.Resources>
 
-    <!-- Outer margin leaves room for the card's drop shadow. -->
     <Grid Margin="30">
         <Grid.Resources>
             <Storyboard x:Key="ToastIn">

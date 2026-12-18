@@ -40,7 +40,6 @@ internal interface IWebBrowser
     /// <summary>Клавиша там, где сейчас фокус: <see cref="BrowserSafety.Keys"/>.</summary>
     Task PressAsync(string key, CancellationToken cancellationToken);
 
-    /// <summary>Прокрутка страницы на экран вверх или вниз.</summary>
     Task ScrollAsync(bool down, CancellationToken cancellationToken);
 
     /// <summary>Назад по истории. False — назад некуда.</summary>
@@ -61,7 +60,6 @@ internal interface IWebBrowser
     /// </summary>
     IReadOnlyList<string> TakeNotes();
 
-    /// <summary>Закрывает окно. Входы на сайты остаются в профиле браузера.</summary>
     void Close();
 }
 
@@ -77,7 +75,6 @@ internal sealed record BrowserElement(
     string? Href,
     bool Password);
 
-/// <summary>Прочитанная страница.</summary>
 internal sealed record BrowserPage(
     string Url,
     string Title,

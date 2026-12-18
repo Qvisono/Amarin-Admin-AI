@@ -15,14 +15,12 @@ public enum RemoteMethod
     Ssh
 }
 
-/// <summary>Удалённая машина из списка «Машины».</summary>
 public sealed class RemoteMachine
 {
     public string Id { get; set; } = "";
 
     public string Name { get; set; } = "";
 
-    /// <summary>Имя или адрес в сети.</summary>
     public string Address { get; set; } = "";
 
     public RemoteMethod Method { get; set; } = RemoteMethod.WinRm;
@@ -32,7 +30,6 @@ public sealed class RemoteMachine
     /// <summary>Пароль под DPAPI текущего пользователя Windows; открытым текстом на диск не попадает.</summary>
     public string? ProtectedPassword { get; set; }
 
-    /// <summary>Путь к закрытому ключу — для SSH.</summary>
     public string? KeyFile { get; set; }
 
     /// <summary>Пароль в открытом виде — только в памяти, для запуска.</summary>
@@ -122,7 +119,6 @@ internal static class RemoteScript
     public static string? Input(RemoteMachine machine) =>
         machine.Method == RemoteMethod.WinRm ? machine.Password ?? "" : null;
 
-    /// <summary>Проверка связи: WinRM отвечает, и на той стороне исполняется команда.</summary>
     public const string ProbeScript = "\"$env:COMPUTERNAME\"";
 
     /// <summary>Где искать PowerShell 7 для SSH. Null — не установлен.</summary>

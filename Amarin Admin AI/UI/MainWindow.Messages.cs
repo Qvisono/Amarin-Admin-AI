@@ -20,7 +20,6 @@ namespace Amarin.UI
     [SupportedOSPlatform("windows")]
     public partial class MainWindow
     {
-        /// <summary>Хосты в том же порядке, в каком они стоят в ленте.</summary>
         private readonly List<ChatMessageHost> _messageHosts = [];
 
         /// <summary>
@@ -137,7 +136,6 @@ namespace Amarin.UI
             return host;
         }
 
-        /// <summary>Добавляет уже построенное сообщение в конец ленты.</summary>
         private void AppendMessage(ChatDisplayMessage message, FrameworkElement view)
         {
             var host = AddMessageHost(message, CreateMessageActions(_session));
@@ -191,9 +189,6 @@ namespace Amarin.UI
             return ChatScrollViewer.ActualHeight > 1 ? ChatScrollViewer.ActualHeight : AssumedViewport;
         }
 
-        /// <summary>
-        /// Во сколько раз лента увеличена лупой.
-        /// </summary>
         /// <remarks>
         /// Единицы у прокрутки и у ленты разные, и всё достраивание живёт на этой границе.
         /// <see cref="ChatScrollViewer"/> считает в увеличенных пикселях — ими меряются
@@ -210,7 +205,6 @@ namespace Amarin.UI
         /// <summary>Высота видимой области в координатах ленты.</summary>
         private double DocViewportHeight() => ViewportHeight() / ChatScale;
 
-        /// <summary>Строит вьюшку сообщения и отдаёт хосту.</summary>
         private void MaterializeHost(ChatMessageHost host)
         {
             if (host.IsMaterialized)
@@ -221,9 +215,6 @@ namespace Amarin.UI
             BuildInto(host);
         }
 
-        /// <summary>
-        /// Пересобирает вьюшку одного, уже построенного сообщения.
-        /// </summary>
         /// <remarks>
         /// Ради этого метода он и заведён: цену сводки и цену заголовка приписывают ответу,
         /// который давно закрыт, и ценник надо перерисовать. Раньше ради него звали
@@ -423,15 +414,10 @@ namespace Amarin.UI
             Dispatcher.BeginInvoke(FillNextChunk, DispatcherPriority.Background);
         }
 
-        /// <summary>
-        /// Достраивает очередную порцию — с конца ленты к началу.
-        /// </summary>
-        /// <remarks>
-        /// Именно снизу вверх: человек смотрит на конец чата, и всё достраиваемое растёт выше
-        /// видимой области. Порциями по времени и фоновым приоритетом — чтобы между ними
-        /// успевали пройти кадры, ввод и прокрутка. Пока лента в движении (лупа, инерция),
-        /// дорисовка ждёт: постройка выше видимого сдвинула бы текст из-под жеста.
-        /// </remarks>
+        // Именно снизу вверх: человек смотрит на конец чата, и всё достраиваемое растёт выше
+        // видимой области. Порциями по времени и фоновым приоритетом — чтобы между ними
+        // успевали пройти кадры, ввод и прокрутка. Пока лента в движении (лупа, инерция),
+        // дорисовка ждёт: постройка выше видимого сдвинула бы текст из-под жеста.
         private void FillNextChunk()
         {
             _fillScheduled = false;

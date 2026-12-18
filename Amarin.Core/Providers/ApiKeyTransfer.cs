@@ -1,9 +1,7 @@
 namespace Amarin.Core;
 
-/// <summary>Чем кончилась отправка ключа в другой профиль.</summary>
 internal enum KeyTransferResult
 {
-    /// <summary>Ключ лёг в профиль.</summary>
     Added,
 
     /// <summary>Такой ключ там уже есть (свой, из окружения или убранный ключ окружения) — ничего не тронуто.</summary>

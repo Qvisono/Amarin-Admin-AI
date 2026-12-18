@@ -3,7 +3,6 @@
     <!-- Пресет «Zircon». Холодный камень: фиолетово-серый корпус без тепла, акцент — ледяная
          лаванда. Самый нейтральный из кристальных, для тех, кому синева Glacier слишком громкая. -->
 
-    <!-- Поверхности -->
     <SolidColorBrush x:Key="Bg.Window"    Color="#FF0E0F16"/>
     <SolidColorBrush x:Key="Bg.Sidebar"   Color="#FF111219"/>
     <SolidColorBrush x:Key="Bg.Panel"     Color="#FF16171F"/>
@@ -19,12 +18,10 @@
     <SolidColorBrush x:Key="Bg.Track"     Color="#FF33364B"/>
     <SolidColorBrush x:Key="Bg.Elevated"  Color="#FF454863"/>
 
-    <!-- Рамки -->
     <SolidColorBrush x:Key="Border.Subtle"   Color="#FF1B1D26"/>
     <SolidColorBrush x:Key="Border.Default"  Color="#FF272A38"/>
     <SolidColorBrush x:Key="Border.Strong"   Color="#FF474A62"/>
 
-    <!-- Текст и иконки -->
     <SolidColorBrush x:Key="Text.Primary"             Color="#FFFFFFFF"/>
     <SolidColorBrush x:Key="Text.Bright"              Color="#FFF0F0F6"/>
     <SolidColorBrush x:Key="Text.Body"                Color="#FFE4E4EC"/>
@@ -36,12 +33,10 @@
     <SolidColorBrush x:Key="Text.OnAccent"            Color="#FF0E1020"/>
     <SolidColorBrush x:Key="Text.PrimaryTranslucent"  Color="#E6FFFFFF"/>
 
-    <!-- Акцент (заливка основных кнопок) -->
     <SolidColorBrush x:Key="Accent.Fill"         Color="#FFB5B9F0"/>
     <SolidColorBrush x:Key="Accent.FillHover"    Color="#FFC9CCF6"/>
     <SolidColorBrush x:Key="Accent.FillPressed"  Color="#FF9295C8"/>
 
-    <!-- Статусы -->
     <SolidColorBrush x:Key="Status.Success"         Color="#FF66BC8C"/>
     <SolidColorBrush x:Key="Status.SuccessSoft"     Color="#FF808F9E"/>
     <SolidColorBrush x:Key="Status.Danger"          Color="#FFFF7F8C"/>
@@ -50,15 +45,11 @@
     <SolidColorBrush x:Key="Status.WarningBorder"   Color="#FF33301F"/>
     <SolidColorBrush x:Key="Status.WarningSurface"  Color="#FF232014"/>
 
-    <!-- Оверлеи и прочее -->
     <SolidColorBrush x:Key="Overlay.Scrim"  Color="#99070810"/>
     <SolidColorBrush x:Key="Overlay.Glass"  Color="#48FFFFFF"/>
 
-    <!-- Подложка логотипов: одинакова в обеих темах, логотипы вендоров белые -->
     <SolidColorBrush x:Key="Brand.LogoChip"  Color="#FF1B1D26"/>
 
-
-    <!-- Подсветка кода и ссылки в markdown -->
     <SolidColorBrush x:Key="Code.Inline"    Color="#FFE0C98A"/>
     <SolidColorBrush x:Key="Code.Keyword"   Color="#FF9CB8E8"/>
     <SolidColorBrush x:Key="Code.Control"   Color="#FFC4A8DC"/>

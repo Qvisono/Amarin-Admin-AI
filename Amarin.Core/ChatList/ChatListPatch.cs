@@ -77,7 +77,6 @@ internal sealed class ChatListShown
 /// </remarks>
 internal static class ChatListPatch
 {
-    /// <summary>Ключ строки: одна и та же строка в двух раскладках — один ключ.</summary>
     public static string KeyOf(ChatListNode node) => node switch
     {
         ChatListGroup group => "g:" + group.TitleKey,

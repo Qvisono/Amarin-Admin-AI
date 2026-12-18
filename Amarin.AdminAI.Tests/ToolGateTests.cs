@@ -41,8 +41,6 @@ public sealed class ToolGateTests : IDisposable
 
     private static AppSettings Mode(ApprovalMode mode) => new() { ApprovalMode = mode };
 
-    // ───────────────────────── чтение или запись ─────────────────────────
-
     [Theory]
     [InlineData("filesystem", "read", ToolEffect.Read)]
     [InlineData("filesystem", "READ", ToolEffect.Read)]
@@ -102,8 +100,6 @@ public sealed class ToolGateTests : IDisposable
             $"{name} нет в ToolEffects"));
     }
 
-    // ───────────────────────── режимы ─────────────────────────
-
     [Fact]
     public void Read_only_refuses_a_write_and_lets_a_read_through()
     {
@@ -150,8 +146,6 @@ public sealed class ToolGateTests : IDisposable
         Assert.Null(settings.DisabledTools);
         Assert.Null(ToolGate.Check("read_file", Args(new { path = "x" }), settings).Refusal);
     }
-
-    // ───────────────────────── запись файла ─────────────────────────
 
     [Fact]
     public void A_new_file_in_downloads_goes_through_quietly_but_only_as_new()
@@ -240,8 +234,6 @@ public sealed class ToolGateTests : IDisposable
         Assert.Equal("original", File.ReadAllText(existing));
     }
 
-    // ───────────────────────── разрешения впрок ─────────────────────────
-
     private static DangerousActionInfo Info(string tool, bool alwaysAsk = false) =>
         new(tool, "summary", "details", DangerousRiskLevel.Medium, AlwaysAsk: alwaysAsk);
 
@@ -313,8 +305,6 @@ public sealed class ToolGateTests : IDisposable
         Assert.False(shown.CanAllowAhead);
         queue.CancelAll();
     }
-
-    // ───────────────────────── чат ─────────────────────────
 
     [Theory]
     [InlineData(ApprovalMode.Normal)]

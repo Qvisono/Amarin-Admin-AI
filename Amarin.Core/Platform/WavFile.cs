@@ -81,7 +81,6 @@ internal static class WavFile
         return levels;
     }
 
-    /// <summary>Длительность данных.</summary>
     public static TimeSpan Duration(int pcmBytes) => TimeSpan.FromSeconds(pcmBytes / (double)BytesPerSecond);
 
     /// <summary>

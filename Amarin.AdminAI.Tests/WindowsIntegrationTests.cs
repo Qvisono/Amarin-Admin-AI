@@ -221,7 +221,6 @@ public sealed class WindowsIntegrationTests
     }
 }
 
-/// <summary>Значок трея рисуется с точкой состояния цветом из темы.</summary>
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class TrayIconRenderTests

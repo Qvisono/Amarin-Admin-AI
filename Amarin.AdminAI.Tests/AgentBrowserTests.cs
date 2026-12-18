@@ -10,8 +10,6 @@ namespace Amarin.AdminAI.Tests;
 /// </summary>
 public sealed class AgentBrowserTests
 {
-    // ───────────────────────── что можно открыть ─────────────────────────
-
     [Theory]
     [InlineData("https://example.com/page", true)]
     [InlineData("http://example.org", true)]
@@ -35,8 +33,6 @@ public sealed class AgentBrowserTests
         Assert.Contains("local network", reason, StringComparison.Ordinal);
         Assert.False(BrowserSafety.TryGetHardBlockReason(Args(new { action = "click", element = "b1_1" }), out _));
     }
-
-    // ───────────────────────── инструмент ─────────────────────────
 
     [Fact]
     public async Task Open_returns_the_page_as_data_with_element_ids()
@@ -357,8 +353,6 @@ public sealed class AgentBrowserTests
         Assert.Contains("add no conditions, confirmations", BrowserPrompt.ChatRules, StringComparison.Ordinal);
     }
 
-    // ───────────────────────── шлюз ─────────────────────────
-
     [Theory]
     [InlineData("open", ToolEffect.Read)]
     [InlineData("read", ToolEffect.Read)]
@@ -388,8 +382,6 @@ public sealed class AgentBrowserTests
         Assert.NotNull(ToolGate.Check(BrowserTool.ToolName, Args(new { action = "open", url = "http://192.168.0.1" }), normal).Refusal);
         Assert.False(Agent.IsParallelSafeToolCall(BrowserTool.ToolName, Args(new { action = "read" })));
     }
-
-    // ───────────────────────── окно истории ─────────────────────────
 
     /// <summary>
     /// 1.37.0-beta.8: прежняя страница остаётся кратко — заголовок, адрес, текст и ссылки без id. Прежде её
@@ -547,8 +539,6 @@ public sealed class AgentBrowserTests
         return (await new BrowserTool(session).ExecuteAsync(Args(new { action = "open", url }))).Output;
     }
 
-    // ───────────────────────── данные ─────────────────────────
-
     [Fact]
     public void The_browser_profile_stays_on_this_machine_and_is_wiped_with_the_data()
     {
@@ -557,8 +547,6 @@ public sealed class AgentBrowserTests
         Assert.Contains(BrowserHub.FolderName, ProfileDataWiper.DefaultProfileFolders);
         Assert.Null(new BrowserHub().Open(unattended: false));
     }
-
-    // ───────────────────────── обвязка ─────────────────────────
 
     private static BrowserSession Session(FakeBrowser port, bool unattended = false) =>
         new(() => port, new ComputerLease(), unattended);

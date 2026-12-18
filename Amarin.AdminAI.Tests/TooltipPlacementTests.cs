@@ -51,9 +51,6 @@ public sealed class TooltipPlacementMathTests
     }
 }
 
-/// <summary>
-/// Живое окно: карточка и растёт вместе с масштабом, и остаётся под значком.
-/// </summary>
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class TooltipPlacementWindowTests
@@ -200,7 +197,6 @@ public sealed class TooltipPlacementWindowTests
 
             try
             {
-                // Тот самый вызов, что ставит перехватчик открытия подсказок.
                 UiScale.Apply(window, root, 100);
                 window.UpdateLayout();
 

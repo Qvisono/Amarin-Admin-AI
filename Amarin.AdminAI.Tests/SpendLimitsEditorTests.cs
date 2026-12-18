@@ -52,7 +52,6 @@ public sealed class SpendLimitsEditorTests
     [Fact]
     public void Editing_follows_the_settings_object_the_services_hold_now()
     {
-        // Импорт данных и смена профиля подставляют службам новый объект настроек.
         var editor = Editor();
         var old = _settings;
         _settings = new AppSettings();

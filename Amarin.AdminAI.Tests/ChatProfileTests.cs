@@ -3,7 +3,6 @@ using Amarin.Tools;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>Профиль чата (D11): свой промпт и набор инструкций.</summary>
 public sealed class ChatProfileTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "amarin-chat-profile-" + Guid.NewGuid().ToString("N"));

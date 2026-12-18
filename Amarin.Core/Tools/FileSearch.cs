@@ -4,7 +4,6 @@ using Amarin.Core;
 
 namespace Amarin.Tools;
 
-/// <summary>Условия поиска файлов.</summary>
 internal sealed record FileSearchQuery(
     string Root,
     string Pattern,

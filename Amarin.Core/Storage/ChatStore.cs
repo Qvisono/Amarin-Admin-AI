@@ -33,7 +33,6 @@ public sealed partial class ChatStore
     /// <summary>Разобранная опись. <c>null</c> — ещё не читали или сбросили.</summary>
     private ChatIndex? _index;
 
-    /// <summary>Та же опись в порядке показа. Сбрасывается вместе с любой правкой.</summary>
     private IReadOnlyList<ChatIndexEntry>? _sorted;
 
     /// <summary>
@@ -65,11 +64,11 @@ public sealed partial class ChatStore
     /// </remarks>
     private string? _inFlightChat;
     private Task _drain = Task.CompletedTask;
+    private int _drainVersion;
 
     /// <summary>Зовётся фоновой записью прямо перед записью файла чата. Только для тестов.</summary>
     internal Action<string>? WritingChat { get; set; }
 
-    /// <summary>Через сколько повторить запись чата, который не удалось сериализовать.</summary>
     private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(300);
 
     /// <summary>
@@ -96,7 +95,6 @@ public sealed partial class ChatStore
     /// <summary>Чат поставлен в очередь на запись — индекс поиска по тексту обновляет его.</summary>
     public event Action<ChatSession>? Saved;
 
-    /// <summary>Чат удалён.</summary>
     public event Action<string>? Deleted;
 
     /// <summary>Удалена пачка чатов (<see cref="DeleteMany"/>): подписчики прибирают за всей разом.</summary>
@@ -111,7 +109,6 @@ public sealed partial class ChatStore
         _indexFile = Path.Combine(_chatsDirectory, "index.json");
     }
 
-    /// <summary>Папка чатов этого профиля — для «Крупнейших чатов» (F3).</summary>
     internal string Folder => _chatsDirectory;
 
     public ChatSession CreateNew(string? selectedModelId = null)
@@ -172,7 +169,9 @@ public sealed partial class ChatStore
     /// профиля, экспорт и импорт данных, удаление чата. Ждать тут нечего в подавляющем
     /// большинстве случаев — очередь пуста, и вызов возвращается сразу.
     /// </remarks>
-    public void Flush()
+    public void Flush() => TryFlush();
+
+    internal bool TryFlush()
     {
         // Три попытки, потому что сериализация может наткнуться на чат, который прямо сейчас
         // правит идущий ход, и тогда он возвращается в очередь (см. TryWriteChat).
@@ -185,13 +184,18 @@ public sealed partial class ChatStore
             {
                 if (!_draining && _pendingChats.Count == 0 && !_indexDirty)
                 {
-                    return;
+                    return true;
                 }
 
                 drain = _drain;
             }
 
             drain.Wait(TimeSpan.FromSeconds(10));
+        }
+
+        lock (_gate)
+        {
+            return !_draining && _pendingChats.Count == 0 && !_indexDirty;
         }
     }
 
@@ -226,9 +230,16 @@ public sealed partial class ChatStore
                       string.Equals(_inFlightChat, id, StringComparison.Ordinal);
         }
 
-        if (pending)
+        if (pending && !TryFlush())
         {
-            Flush();
+            // Старая версия с диска при переименовании затёрла бы ещё не записанную.
+            lock (_gate)
+            {
+                if (_pendingChats.ContainsKey(id) || _inFlightChat == id)
+                {
+                    return null;
+                }
+            }
         }
 
         var path = ChatPath(id);
@@ -328,8 +339,7 @@ public sealed partial class ChatStore
         // Сначала очередь: иначе отложенная запись воскресила бы только что удалённый файл.
         lock (_gate)
         {
-            _pendingChats.Remove(id);
-            _written.Remove(id);
+            ForgetPendingLocked(id);
         }
 
         Flush();
@@ -380,8 +390,7 @@ public sealed partial class ChatStore
         {
             foreach (var id in doomed)
             {
-                _pendingChats.Remove(id);
-                _written.Remove(id);
+                ForgetPendingLocked(id);
             }
         }
 
@@ -411,6 +420,17 @@ public sealed partial class ChatStore
         StartDrain();
         DeletedMany?.Invoke(doomed);
         return removed;
+    }
+
+    private void ForgetPendingLocked(string id)
+    {
+        _pendingChats.Remove(id);
+        _written.Remove(id);
+        if (_inFlightChat == id)
+        {
+            // Не ставить запись обратно в очередь, если удаление совпало с отказом диска.
+            _inFlightChat = null;
+        }
     }
 
     /// <summary>Файл чата и папка его вложений (F4). Возвращает, был ли файл.</summary>
@@ -447,6 +467,7 @@ public sealed partial class ChatStore
         {
             _pendingChats.Clear();
             _written.Clear();
+            _inFlightChat = null;
         }
 
         Flush();
@@ -465,7 +486,6 @@ public sealed partial class ChatStore
                 }
                 catch
                 {
-                    // continue wiping the rest
                 }
             }
 
@@ -521,26 +541,28 @@ public sealed partial class ChatStore
         return count;
     }
 
-    private void StartDrain()
+    private void StartDrain(int retriesLeft = 3, int? afterVersion = null)
     {
         lock (_gate)
         {
-            if (_draining || (_pendingChats.Count == 0 && !_indexDirty))
+            if (_draining || (afterVersion is not null && afterVersion != _drainVersion) ||
+                (_pendingChats.Count == 0 && !_indexDirty))
             {
                 return;
             }
 
             _draining = true;
-            _drain = Task.Run(Drain);
+            var version = ++_drainVersion;
+            _drain = Task.Run(() => Drain(version, retriesLeft));
         }
     }
 
     /// <summary>Разгребает очередь записи. Работает вне потока диспетчера и по одному файлу за раз.</summary>
-    private void Drain()
+    private void Drain(int version, int retriesLeft)
     {
         try
         {
-            DrainCore();
+            DrainCore(version, retriesLeft);
         }
         catch (Exception ex)
         {
@@ -555,8 +577,12 @@ public sealed partial class ChatStore
         }
     }
 
-    private void DrainCore()
+    private void DrainCore(int version, int retriesLeft)
     {
+        // Занятая опись или один чат не должны задерживать остальные. Каждый отказ
+        // повторяем только в следующем проходе, всегда с последней версией из очереди.
+        HashSet<string>? failed = null;
+        var indexFailed = false;
         while (true)
         {
             string? indexJson;
@@ -565,18 +591,29 @@ public sealed partial class ChatStore
 
             lock (_gate)
             {
-                indexJson = _indexDirty ? SerializeIndexLocked() : null;
-                _indexDirty = false;
+                indexJson = _indexDirty && !indexFailed ? SerializeIndexLocked() : null;
 
-                if (indexJson is null)
+                if (indexJson is not null)
                 {
-                    if (_pendingChats.Count == 0)
+                    _indexDirty = false;
+                }
+                else
+                {
+                    (chatId, chat) = failed is null
+                        ? _pendingChats.FirstOrDefault()
+                        : _pendingChats.FirstOrDefault(pair => !failed.Contains(pair.Key));
+                    if (chatId is null)
                     {
                         _draining = false;
+                        if (retriesLeft > 0 && (_indexDirty || _pendingChats.Count > 0))
+                        {
+                            _ = Task.Delay(RetryDelay).ContinueWith(
+                                _ => StartDrain(retriesLeft - 1, version), TaskScheduler.Default);
+                        }
+
                         return;
                     }
 
-                    (chatId, chat) = _pendingChats.First();
                     _pendingChats.Remove(chatId);
                     _inFlightChat = chatId;
                 }
@@ -584,7 +621,15 @@ public sealed partial class ChatStore
 
             if (indexJson is not null)
             {
-                WriteQuietly(_indexFile, indexJson, Encrypt());
+                if (!WriteQuietly(_indexFile, indexJson, Encrypt()))
+                {
+                    indexFailed = true;
+                    lock (_gate)
+                    {
+                        _indexDirty = true;
+                    }
+                }
+
                 continue;
             }
 
@@ -597,25 +642,13 @@ public sealed partial class ChatStore
             var written = TryWriteChat(chatId, chat);
             lock (_gate)
             {
-                _inFlightChat = null;
-            }
-
-            if (!written)
-            {
-                // Чат прямо сейчас правит идущий ход. Возвращаем его в очередь и уходим:
-                // следующее сохранение — а ход сохраняется и по таймеру, и в конце —
-                // запустит проход заново, когда переписка уже не будет меняться.
-                lock (_gate)
+                if (!written && _inFlightChat == chatId)
                 {
                     _pendingChats.TryAdd(chatId, chat);
-                    _draining = false;
+                    (failed ??= new(StringComparer.Ordinal)).Add(chatId);
                 }
 
-                // Страховка на случай, когда следующего сохранения нет: правка вне хода
-                // (переключение варианта) сохраняется один раз, и без повтора чат остался бы
-                // лежать в очереди до закрытия программы.
-                _ = Task.Delay(RetryDelay).ContinueWith(_ => StartDrain(), TaskScheduler.Default);
-                return;
+                _inFlightChat = null;
             }
         }
     }
@@ -660,7 +693,7 @@ public sealed partial class ChatStore
         WritingChat?.Invoke(id);
         if (!WriteChatQuietly(id, json, encrypt))
         {
-            return true;
+            return false;
         }
 
         lock (_gate)
@@ -740,7 +773,9 @@ public sealed partial class ChatStore
     /// <summary>Текст файла в любом из двух форматов; null — не расшифровывается здесь.</summary>
     private static string? ReadText(string path) => AtRestCipher.DecryptFile(File.ReadAllBytes(path));
 
-    private object FileLock(string path) => _fileLocks.GetOrAdd(Path.GetFullPath(path), _ => new object());
+    private object FileLock(string path) => ChatOrganizer.IsLayout(path)
+        ? ChatOrganizer.DiskGate
+        : _fileLocks.GetOrAdd(Path.GetFullPath(path), _ => new object());
 
     private static string Fingerprint(string json) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json)));

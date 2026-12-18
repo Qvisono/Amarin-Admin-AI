@@ -303,7 +303,6 @@ public sealed class TranscriptResizeTests : IDisposable
         return session;
     }
 
-    /// <summary>Сообщение, на котором стоит верх видимого: его начало и держит место чтения.</summary>
     private static ChatMessageHost Reading(ScrollViewer viewer, List<ChatMessageHost> hosts)
     {
         var top = viewer.VerticalOffset;
@@ -314,7 +313,6 @@ public sealed class TranscriptResizeTests : IDisposable
 
     private static double ScreenTop(ChatMessageHost host, ScrollViewer viewer) => host.TranslatePoint(default, viewer).Y;
 
-    /// <summary>Документы сообщений, которые растягиваются по ширине ленты.</summary>
     private static List<RichTextBox> Documents(List<ChatMessageHost> hosts) =>
         hosts.SelectMany(host => Descendants<RichTextBox>(host)).Where(box => double.IsNaN(box.Width)).ToList();
 

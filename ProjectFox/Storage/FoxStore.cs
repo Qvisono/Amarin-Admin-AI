@@ -26,7 +26,6 @@ namespace Amarin.Fox;
 /// </remarks>
 internal sealed class FoxStore : IDisposable
 {
-    /// <summary>Пауза между последней переменой и записью.</summary>
     internal static readonly TimeSpan DefaultWriteDelay = TimeSpan.FromSeconds(3);
 
     /// <summary>
@@ -39,7 +38,6 @@ internal sealed class FoxStore : IDisposable
     private readonly TimeSpan _writeDelay;
     private readonly Lock _gate = new();
 
-    /// <summary>Записи на диск — по одной (<see cref="Flush"/>).</summary>
     private readonly Lock _disk = new();
     private readonly Func<string, string, bool, bool> _write;
     private readonly Timer _timer;
@@ -65,7 +63,6 @@ internal sealed class FoxStore : IDisposable
         _timer = new Timer(_ => Flush(), null, Timeout.Infinite, Timeout.Infinite);
     }
 
-    /// <summary>Смена профиля: отложенное записывается в прежнюю папку, память забывается.</summary>
     public void UseRoot(string root, Func<bool> encrypt)
     {
         Flush();
@@ -100,7 +97,6 @@ internal sealed class FoxStore : IDisposable
         Schedule(lazy ? LazyWriteDelay : _writeDelay);
     }
 
-    /// <summary>Дневник по дате, от старых записей к новым.</summary>
     public IReadOnlyList<FoxDiaryEntry> Diary()
     {
         lock (_gate)
@@ -124,7 +120,6 @@ internal sealed class FoxStore : IDisposable
         Schedule(_writeDelay);
     }
 
-    /// <summary>«Начать дружбу заново»: знакомство с нуля. Дневник остаётся — это память человека.</summary>
     public void Reset(DateTime now)
     {
         lock (_gate)

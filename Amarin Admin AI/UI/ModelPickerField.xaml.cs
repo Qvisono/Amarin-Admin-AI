@@ -18,7 +18,6 @@ public partial class ModelPickerField : UserControl
             typeof(ModelPickerField),
             new PropertyMetadata(false));
 
-    /// <summary>Ключ подсказки у «Авто»: у разных слотов она значит разное.</summary>
     public static readonly DependencyProperty AutoTipKeyProperty =
         DependencyProperty.Register(
             nameof(AutoTipKey),
@@ -72,7 +71,6 @@ public partial class ModelPickerField : UserControl
     /// <summary>У показанного провайдера нет ключа, и человек просит его завести.</summary>
     public event EventHandler<LlmProvider>? AddKeyRequested;
 
-    /// <summary>Человек открыл столбец этого провайдера — хозяину пора подвезти каталог.</summary>
     public event EventHandler<LlmProvider>? ProviderShown;
 
     /// <summary>Плашка выбора модели — создаётся при первом обращении, обычно при открытии.</summary>
@@ -239,14 +237,9 @@ public partial class ModelPickerField : UserControl
         return null;
     }
 
-    /// <summary>
-    /// Прижимает попап правым краем к полю.
-    /// </summary>
-    /// <remarks>
-    /// Плашка стала шире поля втрое, и при выравнивании по левому краю она уезжала за правую
-    /// границу окна настроек. Смещение считается по живой ширине, а не записано числом
-    /// в разметке: у полей она разная, а у самой плашки зависит от масштаба интерфейса.
-    /// </remarks>
+    // Плашка стала шире поля втрое, и при выравнивании по левому краю она уезжала за правую
+    // границу окна настроек. Смещение считается по живой ширине, а не записано числом
+    // в разметке: у полей она разная, а у самой плашки зависит от масштаба интерфейса.
     private void PickerPopup_Opened(object sender, EventArgs e)
     {
         // Открываемся на провайдере выбранной модели. Только здесь: SetSelected зовут и при

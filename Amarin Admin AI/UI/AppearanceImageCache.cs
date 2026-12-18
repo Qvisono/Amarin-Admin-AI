@@ -36,9 +36,6 @@ internal static class AppearanceImageCache
     /// <summary>Крупнее этого готовый снимок на диск не пишем — см. <c>WriteDerived</c>.</summary>
     private const long MaxDerivedPixels = 4_000_000;
 
-    /// <summary>
-    /// Имя готового файла: та же приставка, что у самой картинки.
-    /// </summary>
     /// <remarks>
     /// Приставка общая не случайно. Смена обоев перечисляет <c>background.*</c> и стирает всё,
     /// кроме нового файла (<c>MainWindow.RemoveStoredBackgrounds</c>), — значит устаревший
@@ -287,8 +284,6 @@ internal static class AppearanceImageCache
 
     private static string Key(string path, double saturation, double blur, string? stamp, bool panorama) =>
         string.Create(CultureInfo.InvariantCulture, $"{(panorama ? PanoramaKeyPrefix : "")}{path}|{saturation}|{blur}|{stamp}");
-
-    // ───────────────────────── готовый снимок на диске ─────────────────────────
 
     /// <summary>
     /// Куда класть уже посчитанную картинку. <c>null</c> — никуда.

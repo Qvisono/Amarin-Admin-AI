@@ -54,7 +54,6 @@ internal sealed class ChatChartView : FrameworkElement
         Unloaded += (_, _) => ThemeManager.EffectiveThemeChanged -= InvalidateVisual;
     }
 
-    /// <summary>Карточка с диаграммой — того же вида, что блок кода.</summary>
     public static FrameworkElement Create(ChartSpec spec)
     {
         var card = new Border

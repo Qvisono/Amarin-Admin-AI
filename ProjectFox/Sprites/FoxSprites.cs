@@ -14,7 +14,6 @@ internal sealed record FoxAnimation(string Name, int Fps, bool Loop, IReadOnlyLi
     public TimeSpan HoldOf(int frame) => TimeSpan.FromSeconds((double)Frames[frame].Hold / Math.Max(1, Fps));
 }
 
-/// <summary>Заплатка мордочки или предмета: сдвиг от якоря головы и строки.</summary>
 internal sealed record FoxPatch(int X, int Y, string[] Rows);
 
 /// <summary>

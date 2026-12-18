@@ -65,7 +65,6 @@ internal sealed class PdfLayout
     private readonly PdfFonts _fonts;
     private PdfPageBuilder _page;
 
-    /// <summary>Верх следующей строки, в пунктах от низа страницы.</summary>
     private double _y;
 
     public PdfLayout(PdfDocumentBuilder builder, Func<string, byte[]?> images, PdfBuildReport report)
@@ -145,7 +144,6 @@ internal sealed class PdfLayout
         }
     }
 
-    /// <summary>Строки абзаца: куски одного начертания со смещением от левого края.</summary>
     private sealed record Piece(string Text, AddedFont Font, double X, double Width, string? Link, bool Code);
 
     private void Text(
@@ -273,7 +271,6 @@ internal sealed class PdfLayout
         return lines;
     }
 
-    /// <summary>Слова вместе с пробелом за ними; перевод строки — отдельным знаком.</summary>
     private static IEnumerable<string> Tokens(string text)
     {
         var start = 0;

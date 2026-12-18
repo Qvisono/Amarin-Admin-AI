@@ -10,8 +10,6 @@ namespace Amarin.AdminAI.Tests;
 /// </summary>
 public sealed class ComputerCoreTests
 {
-    // ───────────────────────── клавиши ─────────────────────────
-
     [Theory]
     [InlineData("ctrl+s", "ctrl+s")]
     [InlineData("Control + Shift + S", "ctrl+shift+s")]
@@ -41,8 +39,6 @@ public sealed class ComputerCoreTests
     {
         Assert.Null(ComputerKeys.Parse(text));
     }
-
-    // ───────────────────────── командная строка ─────────────────────────
 
     [Theory]
     [InlineData("cmd /c del x", true)]
@@ -74,8 +70,6 @@ public sealed class ComputerCoreTests
         Assert.Null(ComputerWindow.ParseId("w0"));
         Assert.Null(ComputerWindow.ParseId("wZZ"));
     }
-
-    // ───────────────────────── окно картинок ─────────────────────────
 
     private static ChatMessage Shot(string label) => new()
     {

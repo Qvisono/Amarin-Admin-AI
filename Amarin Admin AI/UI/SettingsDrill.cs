@@ -28,8 +28,6 @@ namespace Amarin.UI;
 /// </remarks>
 internal static class SettingsDrill
 {
-    // ───────────────────────── Хост ─────────────────────────
-
     public static readonly DependencyProperty IsHostProperty = DependencyProperty.RegisterAttached(
         "IsHost", typeof(bool), typeof(SettingsDrill), new PropertyMetadata(false, OnIsHostChanged));
 
@@ -65,8 +63,6 @@ internal static class SettingsDrill
         }
     }
 
-    // ───────────────────────── Строка-ссылка и шапка ─────────────────────────
-
     /// <summary>Какую подстраницу открывает кнопка. Ставится привязкой <c>{Binding ElementName=…}</c>.</summary>
     public static readonly DependencyProperty OpensProperty = DependencyProperty.RegisterAttached(
         "Opens", typeof(FrameworkElement), typeof(SettingsDrill), new PropertyMetadata(null, OnOpensChanged));
@@ -98,7 +94,6 @@ internal static class SettingsDrill
         }
     }
 
-    /// <summary>Кнопка «‹ Заголовок» в шапке подстраницы.</summary>
     public static readonly DependencyProperty IsBackProperty = DependencyProperty.RegisterAttached(
         "IsBack", typeof(bool), typeof(SettingsDrill), new PropertyMetadata(false, OnIsBackChanged));
 
@@ -128,8 +123,6 @@ internal static class SettingsDrill
         }
     }
 
-    // ───────────────────────── Событие «открыта» ─────────────────────────
-
     /// <summary>
     /// Подстраница открыта — повод освежить то, что на ней считается заранее (самые тяжёлые
     /// чаты, сводка инструментов). Поднимается на самой подстранице и всплывает.
@@ -143,9 +136,6 @@ internal static class SettingsDrill
     public static void RemoveOpenedHandler(DependencyObject element, RoutedEventHandler handler) =>
         (element as UIElement)?.RemoveHandler(OpenedEvent, handler);
 
-    // ───────────────────────── Переходы ─────────────────────────
-
-    /// <summary>Открывает подстраницу, запомнив прокрутку корня.</summary>
     public static void Open(FrameworkElement sub, IInputElement? opener = null)
     {
         if (LogicalTreeHelper.GetParent(sub) is not Panel host || !GetIsHost(host) || host.Children.Count < 2)

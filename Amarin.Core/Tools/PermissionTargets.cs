@@ -190,7 +190,6 @@ internal static partial class PermissionTargets
                parent.Equals(Canonical(users), StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>Корни кустов, их первый уровень, SAM, SECURITY, BCD и управляющие наборы SYSTEM.</summary>
     internal static bool IsProtectedKey(RegistryPath key)
     {
         var parts = key.SubKey.Split('\\', StringSplitOptions.RemoveEmptyEntries);
@@ -211,7 +210,6 @@ internal static partial class PermissionTargets
                ControlSet().IsMatch(parts[1]) && parts.Length <= 3;
     }
 
-    /// <summary>Учётная запись по псевдониму, SID или имени.</summary>
     public static bool TryResolvePrincipal(string? raw, [NotNullWhen(true)] out SecurityIdentifier? sid, out string error)
     {
         sid = null;

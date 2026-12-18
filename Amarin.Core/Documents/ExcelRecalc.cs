@@ -16,7 +16,6 @@ internal sealed class ExcelGrid
     private readonly Dictionary<string, Dictionary<(int Column, int Row), Entry>> _sheets = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<string> _order = [];
 
-    /// <summary>Ячейка листа: сам элемент и что в нём для подсчёта.</summary>
     internal sealed record Entry(S.Cell Cell, ExcelCalc.CellSource Source);
 
     private ExcelGrid()

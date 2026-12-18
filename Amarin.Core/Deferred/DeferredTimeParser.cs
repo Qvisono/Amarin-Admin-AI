@@ -373,9 +373,6 @@ internal static partial class DeferredTimeParser
         return [.. days];
     }
 
-    // ───────────────────────── описание для модели ─────────────────────────
-
-    /// <summary>Когда задача сработает — по-английски, для ответа инструмента.</summary>
     public static string Describe(DeferredTask task, DeferredFacts facts)
     {
         var text = new StringBuilder();

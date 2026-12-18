@@ -31,7 +31,6 @@ public sealed class AgentTierRoutingTests
             () => settings,
             new ConfirmationQueue(() => settings));
 
-    /// <summary>Запуск агента так, как его видит вызов инструмента: со своим контекстом.</summary>
     private static async Task<ToolCallRecord> RunAsync(
         AgentHost host,
         string? notes = null,
@@ -54,8 +53,6 @@ public sealed class AgentTierRoutingTests
 
         return call;
     }
-
-    // ───────────────────────── инструмент ─────────────────────────
 
     [Fact]
     public void Init_agent_no_longer_offers_a_tier_to_choose()
@@ -103,8 +100,6 @@ public sealed class AgentTierRoutingTests
             JsonSchema.Parse("""{"prompt":"глянь место","notes":"пользователь просит быстрее"}"""))).Success);
         Assert.Equal("пользователь просит быстрее", host.LastNotes);
     }
-
-    // ───────────────────────── разбор ответа ─────────────────────────
 
     [Theory]
     [InlineData("heavy", "heavy")]
@@ -183,8 +178,6 @@ public sealed class AgentTierRoutingTests
         Assert.EndsWith("в конце быстро", tail, StringComparison.Ordinal);
         Assert.DoesNotContain("own words", AgentTierRouter.BuildUserMessage("почини печать", null, "  "), StringComparison.Ordinal);
     }
-
-    // ───────────────────────── решение и запуск ─────────────────────────
 
     [Fact]
     public async Task The_tier_comes_from_the_router_and_not_from_the_chat_model()

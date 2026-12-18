@@ -12,37 +12,26 @@ internal enum FoxMode
     /// <summary>Ещё не пришёл или ушёл совсем.</summary>
     Off,
 
-    /// <summary>Сидит на кромке и живёт: дышит, моргает, следит за курсором.</summary>
     Idle,
 
-    /// <summary>Идёт или бежит по кромке.</summary>
     Walk,
 
-    /// <summary>Прыгает с кромки на кромку по дуге.</summary>
     Jump,
 
-    /// <summary>В руках у человека.</summary>
     Drag,
 
     /// <summary>Летит после броска.</summary>
     Fly,
 
-    /// <summary>Спит клубком.</summary>
     Sleep,
 
-    /// <summary>Сидит за полем ввода и выглядывает.</summary>
     Peek,
 
-    /// <summary>Убежал за край окна.</summary>
     Away,
 
-    /// <summary>Человек попросил спрятаться.</summary>
     Hidden
 }
 
-/// <summary>
-/// Сцена Розы: элемент в слое окна, его кадры, движение, касания и реплики.
-/// </summary>
 /// <remarks>
 /// <para>
 /// Что делать, решает мозг (<see cref="FoxBrain"/>): сцена шлёт ему сигналы и исполняет действия.
@@ -63,7 +52,6 @@ internal enum FoxMode
 /// </remarks>
 internal sealed partial class FoxStage
 {
-    /// <summary>Как часто мозг получает тик: скука, обида, забвение, шалости.</summary>
     public static readonly TimeSpan TickEvery = TimeSpan.FromSeconds(10);
 
     /// <summary>Сколько без дела, чтобы уснуть.</summary>
@@ -72,10 +60,8 @@ internal sealed partial class FoxStage
     /// <summary>Сколько ждать ответа, чтобы заскучать.</summary>
     public static readonly TimeSpan LongWaitAfter = TimeSpan.FromSeconds(45);
 
-    /// <summary>Столбец кадра, над которым стоят лапы сидящего: по нему Роза ставится на кромку.</summary>
     private const int FootColumn = 22;
 
-    /// <summary>Строка, которая у выглядывающего лежит на кромке: всё ниже неё прячет поле ввода.</summary>
     private const int PeekRow = 40;
 
     private readonly IFoxHost _host;
@@ -115,10 +101,8 @@ internal sealed partial class FoxStage
     private bool _cold;
     private bool _paused;
 
-    /// <summary>Где лапы: столбец <see cref="FootColumn"/> кадра — в этой точке слоя.</summary>
     private double _foot;
 
-    /// <summary>Кромка, на которой стоят лапы.</summary>
     private double _edgeY;
 
     /// <summary>Угол кадра в полёте и в руках, где лап на кромке нет.</summary>
@@ -167,21 +151,16 @@ internal sealed partial class FoxStage
     /// </summary>
     public event Action<string, string, IReadOnlyList<string>>? MindRequested;
 
-    /// <summary>Пора написать дневник за прошедшие дни.</summary>
     public event Action? DiaryDue;
 
     public FoxMode Mode => _mode;
 
-    /// <summary>Где сидит (<see cref="FoxSpot"/>).</summary>
     internal string Spot => _spot;
 
-    /// <summary>Угол кадра на слое, как его поставил последний кадр.</summary>
     internal Point Corner => new(_move.X, _move.Y);
 
-    /// <summary>Сторона кадра на слое.</summary>
     internal double Side => _sprite.Side;
 
-    /// <summary>Наклон в руках и в полёте, градусы по часовой.</summary>
     internal double Tilt => _tilt.Angle;
 
     /// <summary>Сам элемент Розы — окну, чтобы узнать его среди источников нажатия.</summary>
@@ -190,7 +169,6 @@ internal sealed partial class FoxStage
     /// <summary>Человек держит Розу или пишет ему: Esc — Розе, даже пока идёт ответ.</summary>
     public bool InHands => _mode == FoxMode.Drag || Talking;
 
-    /// <summary>Роза занят человеком: в руках, в разговоре или в игре — своей, указкой.</summary>
     public bool Holding => InHands || _laserUntil > _clock() || _game is not null;
 
     /// <summary>Приходит в окно: выбегает к полю ввода справа или сразу садится, если анимации выключены.</summary>
@@ -223,7 +201,6 @@ internal sealed partial class FoxStage
         Arrive(greet: true);
     }
 
-    /// <summary>Уходит совсем: Розу выключили в настройках или окно закрывается.</summary>
     public void Stop()
     {
         _mode = FoxMode.Off;
@@ -263,7 +240,6 @@ internal sealed partial class FoxStage
         _store.Flush();
     }
 
-    /// <summary>Окно свёрнуто, спрятано или заблокировано: всё замирает.</summary>
     public void SetPaused(bool paused)
     {
         if (_paused == paused)
@@ -310,7 +286,6 @@ internal sealed partial class FoxStage
         }
     }
 
-    /// <summary>Сигнал мозгу и исполнение его ответа.</summary>
     public void Signal(FoxSignal signal) => Run(signal);
 
     /// <summary>
@@ -322,7 +297,6 @@ internal sealed partial class FoxStage
         Run(new FoxSignal(FoxSignalKind.Talk, Text: text))
             .Exists(action => action.Kind == FoxActionKind.AskMind && action.Name == "talk");
 
-    /// <summary>Исполняет сигнал и возвращает, что решил мозг.</summary>
     private List<FoxAction> Run(FoxSignal signal)
     {
         if (_mode == FoxMode.Off)
@@ -376,7 +350,6 @@ internal sealed partial class FoxStage
     /// <summary>Роза ещё показывает реакцию на действие человека: её анимация не доиграла.</summary>
     private bool Reacting(DateTime now) => _mode == FoxMode.Idle && now < _reactionEnds;
 
-    /// <summary>Окно или поле ввода сменили размер: Роза пересаживается на ту же кромку.</summary>
     public void Relayout()
     {
         if (_mode == FoxMode.Off)
@@ -418,7 +391,6 @@ internal sealed partial class FoxStage
         }
     }
 
-    /// <summary>Сменился профиль: другая память — другой Роза. Приходит заново.</summary>
     public void Reload()
     {
         var running = _mode != FoxMode.Off;
@@ -809,7 +781,6 @@ internal sealed partial class FoxStage
     /// <summary>Роза не на кромке: угол кадра задан сам по себе.</summary>
     private bool Airborne => _mode is FoxMode.Drag or FoxMode.Fly or FoxMode.Jump;
 
-    /// <summary>Нижняя строка рисунка у анимации: на ней лапы.</summary>
     private int Ground(string anim)
     {
         if (!_grounds.TryGetValue(anim, out var ground))

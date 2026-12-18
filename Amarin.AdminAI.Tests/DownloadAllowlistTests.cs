@@ -150,7 +150,6 @@ public sealed class WebDownloadToolAllowlistTests : IDisposable
         var result = await tool.ExecuteAsync(
             JsonSchema.Parse("""{"url":"https://evil.example.net/setup.exe"}"""));
 
-        // The UI recognises a blocked download from ToolCallRecord.ResultPreview.
         var preview = ChatToolPreview.Summarize(result);
         Assert.StartsWith(DomainList.BlockedMarker, preview, StringComparison.Ordinal);
     }

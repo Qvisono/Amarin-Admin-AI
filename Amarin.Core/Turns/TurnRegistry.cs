@@ -3,7 +3,6 @@ namespace Amarin.Core;
 /// <summary>Почему ход не начался.</summary>
 internal enum TurnRefusal
 {
-    /// <summary>Начался.</summary>
     None,
 
     /// <summary>В этом чате ход уже идёт — новое сообщение встаёт в его очередь, а не заводит второй.</summary>
@@ -68,7 +67,6 @@ internal sealed class TurnRegistry(Func<ConfirmationQueue?>? confirmations = nul
     /// </summary>
     private readonly Dictionary<string, string> _notices = new(StringComparer.Ordinal);
 
-    /// <summary>Сколько ходов идёт сейчас.</summary>
     public int Count => _turns.Count;
 
     /// <summary>Занята ли программа целиком — для обновления, смены профиля, отката.</summary>
@@ -80,7 +78,6 @@ internal sealed class TurnRegistry(Func<ConfirmationQueue?>? confirmations = nul
     /// <summary>Можно ли начать ещё один ход — проверка до развилки, а не после неё.</summary>
     public bool HasRoom => _turns.Count < MaxParallel;
 
-    /// <summary>Чаты с меткой «ответ готов».</summary>
     public IReadOnlyCollection<string> Attention => _attention;
 
     /// <summary>Идёт ли ход в этом чате. В одном чате больше одного хода не бывает.</summary>
@@ -176,7 +173,6 @@ internal sealed class TurnRegistry(Func<ConfirmationQueue?>? confirmations = nul
         return true;
     }
 
-    /// <summary>Оборвать все ходы: выход, смена профиля, «удалить все чаты».</summary>
     public void CancelAll()
     {
         foreach (var sessionId in RunningChatIds)

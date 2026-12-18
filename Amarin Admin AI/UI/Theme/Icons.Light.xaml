@@ -76,7 +76,6 @@
         </DrawingImage.Drawing>
     </DrawingImage>
 
-
     <!--
         Чтение ответа вслух (1.37.0): динамик и две волны звука. Только обводка, как у ветки, —
         размер подгоняет поле кнопки (ChatMessageViews.IconAction).

@@ -7,16 +7,11 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Лупа над лентой чата: приближение Ctrl с колесом и перетаскивание приближённого.
-/// </summary>
-/// <remarks>
-/// Главное здесь — что приближение остаётся лупой, а не превращается в увеличение шрифта: ширина,
-/// которой меряются сообщения, обязана остаться прежней, иначе текст перельётся заново, а вместе
-/// с ним устареют запомненные высоты сообщений и вся ленивая достройка ленты. Остальное — швы,
-/// на которых лупа встречается с тем, что уже двигало ленту до неё: автопрокруткой, инерцией
-/// и перетаскиванием окна.
-/// </remarks>
+// Главное здесь — что приближение остаётся лупой, а не превращается в увеличение шрифта: ширина,
+// которой меряются сообщения, обязана остаться прежней, иначе текст перельётся заново, а вместе
+// с ним устареют запомненные высоты сообщений и вся ленивая достройка ленты. Остальное — швы,
+// на которых лупа встречается с тем, что уже двигало ленту до неё: автопрокруткой, инерцией
+// и перетаскиванием окна.
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class ChatZoomTests
@@ -257,7 +252,6 @@ public sealed class ChatZoomTests
             Fill(panel, 20);
             window.UpdateLayout();
 
-            // Колесо оставляет за прокруткой её собственную запомненную позицию.
             RaiseWheel(panel);
 
             // Перетаскивание пишет смещение напрямую, мимо неё.
@@ -621,8 +615,6 @@ public sealed class ChatZoomTests
         }
     }
 
-    // ───────────────────────── оснастка ─────────────────────────
-
     /// <summary>
     /// Ждёт, пока жест доедет сам.
     /// </summary>
@@ -646,14 +638,9 @@ public sealed class ChatZoomTests
         return false;
     }
 
-    /// <summary>
-    /// Отдаёт телу своё окно с разобранной по частям лентой.
-    /// </summary>
-    /// <remarks>
-    /// Своё, а не общее окно тестовой оснастки: лупа живёт в поле окна и трогает прокрутку чата,
-    /// и соседние тесты не должны находить её в непонятном виде. Размер задан руками — видимая
-    /// область должна быть заведомо выше пятисот точек, на которые целятся проверки попадания.
-    /// </remarks>
+    // Своё, а не общее окно тестовой оснастки: лупа живёт в поле окна и трогает прокрутку чата,
+    // и соседние тесты не должны находить её в непонятном виде. Размер задан руками — видимая
+    // область должна быть заведомо выше пятисот точек, на которые целятся проверки попадания.
     private T WithChat<T>(Func<MainWindow, ScrollViewer, ChatZoomHost, StackPanel, T> body) =>
         _wpf.Ui.Invoke(() =>
         {
@@ -780,7 +767,6 @@ public sealed class ChatZoomTests
         return (window, viewer, host, zoom);
     }
 
-    /// <summary>Ставит ленту на самое начало и дожидается раскладки.</summary>
     private static void Top(MainWindow window, ScrollViewer viewer)
     {
         viewer.ScrollToVerticalOffset(0);
@@ -821,7 +807,6 @@ public sealed class ChatZoomTests
             .GetMethod("MaybeAutoscroll", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(window, null);
 
-    /// <summary>Позиция, которую плавная прокрутка считает своей.</summary>
     private static double VirtualOffset(ScrollViewer viewer)
     {
         var slot = (DependencyProperty)typeof(SmoothScroll)

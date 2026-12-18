@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 
 namespace Amarin.Tools;
 
-/// <summary>Сборка команд для устройств: включить, отключить, узнать состояние.</summary>
 internal static partial class DeviceCommands
 {
     /// <summary>

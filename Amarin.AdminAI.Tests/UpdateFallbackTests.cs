@@ -189,7 +189,6 @@ public sealed class UpdateFallbackTests
     private static HttpResponseMessage Answer(HttpStatusCode status, string body) =>
         new(status) { Content = new StringContent(body, Encoding.UTF8) };
 
-    /// <summary>Ссылка на выпуск в ленте releases.atom, как её пишет GitHub.</summary>
     private static string FeedLink(string tag) =>
         $"<link rel=\"alternate\" type=\"text/html\" href=\"{Repo}/releases/tag/{tag}\"/>";
 

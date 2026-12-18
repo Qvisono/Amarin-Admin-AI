@@ -17,7 +17,6 @@ public partial class AvatarCropWindow : Window
     /// <summary>Сторона сохраняемого квадрата; остальная сцена — только окружение.</summary>
     private const double CropSize = 300;
 
-    /// <summary>Отступ квадрата внутри сцены.</summary>
     private const double CropOrigin = (StageSize - CropSize) / 2;
 
     /// <summary>Во сколько раз можно приблизить сверх «картинка ровно закрывает квадрат».</summary>
@@ -72,8 +71,6 @@ public partial class AvatarCropWindow : Window
         return window.ShowDialog() == true ? window.Selection : null;
     }
 
-    // ───────────────────────── Перемещение ─────────────────────────
-
     private void Stage_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         _dragStart = e.GetPosition(Stage);
@@ -103,8 +100,6 @@ public partial class AvatarCropWindow : Window
         _dragging = false;
         Stage.ReleaseMouseCapture();
     }
-
-    // ───────────────────────── Масштаб ─────────────────────────
 
     private void Stage_MouseWheel(object sender, MouseWheelEventArgs e)
     {
@@ -173,8 +168,6 @@ public partial class AvatarCropWindow : Window
         var max = CropOrigin;
         return min >= max ? min : Math.Clamp(offset, min, max);
     }
-
-    // ───────────────────────── Итог ─────────────────────────
 
     private void OkButton_Click(object sender, RoutedEventArgs e)
     {

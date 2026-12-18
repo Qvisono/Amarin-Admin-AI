@@ -27,7 +27,6 @@ namespace Amarin.UI
             MessageTextBox.SelectionChanged += (_, _) => UpdateCommandSuggest();
         }
 
-        /// <summary>Выполняет команду окна. Поле уже очищено.</summary>
         private void RunLocalCommand(LocalCommand command)
         {
             switch (command.Name)
@@ -214,8 +213,6 @@ namespace Amarin.UI
         }
 
         private void ReadOnlyChip_Click(object sender, RoutedEventArgs e) => ToggleReadOnly();
-
-        // ───────────────────────── Подсказка ─────────────────────────
 
         private void UpdateCommandSuggest()
         {

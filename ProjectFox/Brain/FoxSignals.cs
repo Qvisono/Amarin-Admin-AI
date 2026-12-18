@@ -1,12 +1,10 @@
 namespace Amarin.Fox;
 
-/// <summary>Что случилось — вход мозга Розы.</summary>
 internal enum FoxSignalKind
 {
     /// <summary>Роза пришёл в окно: начало сеанса, после побега или после «спрятать».</summary>
     Appeared,
 
-    /// <summary>Окно вернули из свёрнутого или из трея.</summary>
     Restored,
 
     /// <summary>Сняли блокировку экраном пароля.</summary>
@@ -24,25 +22,21 @@ internal enum FoxSignalKind
     TripleClick,
     HoverStart,
 
-    /// <summary>Курсор задержался на Розе: холодный кусает.</summary>
     HoverLong,
 
     Grab,
 
-    /// <summary>Трясут в руках.</summary>
     Shake,
 
     /// <summary>Бросили; <see cref="FoxSignal.Value"/> — скорость, точек за миллисекунду.</summary>
     Thrown,
 
-    /// <summary>Приземлился; <see cref="FoxSignal.Value"/> — скорость удара.</summary>
     Landed,
 
     Treat,
     PlayBall,
     PlayLaser,
 
-    /// <summary>Человек сказал Розе что-то в его пузырьке (<see cref="FoxSignal.Text"/>).</summary>
     Talk,
 
     /// <summary>Человек хочет поговорить: открывает поле над головой или переписку. Обиженный может отказать.</summary>
@@ -54,22 +48,18 @@ internal enum FoxSignalKind
     /// <summary>Позвали обратно по следу лапки после побега.</summary>
     Call,
 
-    /// <summary>Человек отправил сообщение (<see cref="FoxSignal.Text"/>).</summary>
     UserSent,
     AssistantStarted,
 
-    /// <summary>Ответ готов (<see cref="FoxSignal.Text"/> — его начало).</summary>
     AssistantCompleted,
     AssistantFailed,
     AssistantCancelled,
 
-    /// <summary>Ответ идёт долго.</summary>
     LongWait,
     AgentWorking,
     SpendWarning,
     NewChat,
 
-    /// <summary>Удалили чаты: <see cref="FoxSignal.Value"/> — сколько.</summary>
     ChatsDeleted,
     ThemeChanged,
 
@@ -80,22 +70,16 @@ internal enum FoxSignalKind
     /// <summary>Вопрос об опасном действии.</summary>
     DangerAsked,
 
-    /// <summary>Модель Розы ответила реакцией: <see cref="FoxSignal.Text"/> — реплика, <see cref="FoxSignal.Name"/> — мордочка, <see cref="FoxSignal.Value"/> — сдвиг дружбы.</summary>
     MindReaction,
 
-    /// <summary>Модель Розы решила сбежать на <see cref="FoxSignal.Value"/> минут.</summary>
     MindEscape,
 
-    /// <summary>Модель Розы чего-то захотела (<see cref="FoxActs"/>): <see cref="FoxSignal.Name"/> — что. Решает мозг.</summary>
     MindAct,
 
-    /// <summary>Курсор крутится и дёргается рядом с Розой — дразнят.</summary>
     Teased,
 
-    /// <summary>Прятки: человек нашёл выглядывающего Розу.</summary>
     Found,
 
-    /// <summary>Догонялки: человек поймал убегающего Розу.</summary>
     Caught,
 
     /// <summary>Роза принёс мячик и звал играть, а мячик не бросили.</summary>
@@ -105,16 +89,13 @@ internal enum FoxSignalKind
     ViewerOpened,
     ViewerClosed,
 
-    /// <summary>Открыли другой чат: <see cref="FoxSignal.Text"/> — заголовок, <see cref="FoxSignal.Value"/> — сколько в нём сообщений.</summary>
     ChatOpened,
 
     /// <summary>Человек начал говорить голосом: уши торчком.</summary>
     RecordingStarted,
 
-    /// <summary>Человек ищет по чатам: принюхивается.</summary>
     SearchTyping,
 
-    /// <summary>К сообщению прикрепили файл или картинку.</summary>
     AttachmentAdded
 }
 
@@ -124,16 +105,13 @@ internal sealed record FoxSignal(FoxSignalKind Kind, string Text = "", double Va
     public static implicit operator FoxSignal(FoxSignalKind kind) => new(kind);
 }
 
-/// <summary>Что Роза делает в ответ — выход мозга, его исполняет сцена.</summary>
 internal enum FoxActionKind
 {
-    /// <summary>Анимация из Sprites (<see cref="FoxAction.Name"/>).</summary>
     Anim,
 
     /// <summary>Мордочка из faces.fox на <see cref="FoxAction.Ms"/>.</summary>
     Face,
 
-    /// <summary>Фраза из словаря строк: <see cref="FoxAction.Name"/> — ключ.</summary>
     Say,
 
     /// <summary>Реплика своей модели: <see cref="FoxAction.Text"/>.</summary>
@@ -154,7 +132,6 @@ internal enum FoxActionKind
     /// <summary>Перейти в место из <see cref="FoxSpot"/>: домой, на карточку, в середину поля ввода, за поле ввода.</summary>
     Go,
 
-    /// <summary>Отвернуться от человека.</summary>
     TurnAway,
 
     /// <summary>Убежать за край окна на <see cref="FoxAction.Ms"/>.</summary>
@@ -172,7 +149,6 @@ internal enum FoxActionKind
     /// <summary>Написать дневник за дни из <see cref="FoxState.Unwritten"/>.</summary>
     Diary,
 
-    /// <summary>Значок эмоции в пузыре над головой: <see cref="FoxAction.Name"/> — значок, <see cref="FoxAction.Ms"/> — сколько.</summary>
     Emote,
 
     /// <summary>
@@ -181,7 +157,6 @@ internal enum FoxActionKind
     /// </summary>
     Effect,
 
-    /// <summary>Занятие, которое выбрала воля (<see cref="FoxWill"/>): <see cref="FoxAction.Name"/> — какое.</summary>
     Do,
 
     /// <summary>Фраза из-за края окна, у следа «Позвать»: Роза убежал и отказывается прийти.</summary>
@@ -238,31 +213,21 @@ internal sealed record FoxAction(FoxActionKind Kind, string Name = "", int Ms = 
     public static FoxAction Refuse() => new(FoxActionKind.Refuse);
 }
 
-/// <summary>
-/// Места Розы: кромки, на которых он сидит, и цели, куда его зовёт мозг (<see cref="FoxActionKind.Go"/>).
-/// </summary>
 /// <remarks>Строками, как занятия и шалости: мозг передаёт место сцене именем в действии.</remarks>
 internal static class FoxSpot
 {
-    /// <summary>Верхняя кромка поля ввода — дом.</summary>
     public const string Home = "home";
 
-    /// <summary>Верх карточки настроек.</summary>
     public const string Settings = "settings";
 
-    /// <summary>Верх карточки журнала или «Состояния ПК».</summary>
     public const string Viewer = "viewer";
 
-    /// <summary>Верх нижнего блока колонки чатов.</summary>
     public const string Column = "column";
 
-    /// <summary>Низ окна.</summary>
     public const string Floor = "floor";
 
-    /// <summary>Кнопка отправки — шалость «сесть на неё».</summary>
     public const string Send = "send";
 
-    /// <summary>Плашка модели — шалость «погрызть».</summary>
     public const string Chip = "chip";
 
     /// <summary>Только цель: середина поля ввода, где забытый требует внимания.</summary>
@@ -278,7 +243,6 @@ internal static class FoxSpot
 /// <remarks>Собирает сцена; мозг окна не знает и читает только это.</remarks>
 internal sealed record FoxSituation
 {
-    /// <summary>Окно активно и видно.</summary>
     public bool WindowActive { get; init; } = true;
 
     /// <summary>Поверх ленты лежит вопрос, уведомление, журнал или любой другой слой.</summary>
@@ -287,16 +251,13 @@ internal sealed record FoxSituation
     /// <summary>Поле ввода пустое и без вложений.</summary>
     public bool InputEmpty { get; init; } = true;
 
-    /// <summary>Сколько прошло с последнего нажатия клавиши в поле ввода.</summary>
     public TimeSpan SinceTyping { get; init; } = TimeSpan.MaxValue;
 
-    /// <summary>В открытом чате идёт ход.</summary>
     public bool TurnRunning { get; init; }
 
     /// <summary>Человек что-то делает в колонке или ленте: выбор чатов, рамка, лупа, запись голоса, поиск.</summary>
     public bool UiBusy { get; init; }
 
-    /// <summary>Шалости включены в настройках Розы.</summary>
     public bool MischiefEnabled { get; init; } = true;
 
     /// <summary>Можно читать сообщения своей моделью.</summary>
@@ -305,7 +266,6 @@ internal sealed record FoxSituation
     /// <summary>Сколько раз Розу тыкнули в нос за последние секунды.</summary>
     public int RecentBoops { get; init; }
 
-    /// <summary>Роза сейчас за краем окна — убежал.</summary>
     public bool Away { get; init; }
 
     /// <summary>Двигаться плавно можно: без анимаций воля выбирает только смену позы.</summary>
@@ -314,7 +274,6 @@ internal sealed record FoxSituation
     /// <summary>Свои мысли модели включены в настройках Розы. В обстановке по умолчанию — нет: мысль стоит денег.</summary>
     public bool Thoughts { get; init; }
 
-    /// <summary>Роза занят человеком: в руках, в игре, ему печатают в поле над головой.</summary>
     public bool Holding { get; init; }
 
     /// <summary>
@@ -326,7 +285,6 @@ internal sealed record FoxSituation
     /// <summary>Сидит на поле ввода или на карточке журнала: только оттуда можно спрятаться и выглядывать.</summary>
     public bool CanPeek { get; init; } = true;
 
-    /// <summary>Роза спит.</summary>
     public bool Asleep { get; init; }
 
     /// <summary>

@@ -3,7 +3,6 @@ using System.Windows.Media;
 
 namespace Amarin.UI;
 
-/// <summary>Вид пера ворона: маховое, второстепенное, кроющее.</summary>
 internal enum FeatherKind
 {
     Primary,
@@ -14,10 +13,8 @@ internal enum FeatherKind
 /// <summary>Расщеп опахала: сторона (1 — внутреннее, −1 — внешнее), место, глубина и ширина у края.</summary>
 internal sealed record FeatherSplit(int Side, double U, double Depth, double Gap);
 
-/// <summary>Перо одного места сцены: вид, длина, зеркальность, расщепы и зерно пуха.</summary>
 internal sealed record FeatherSpec(FeatherKind Kind, double Length, bool Flip, IReadOnlyList<FeatherSplit> Splits, uint Seed);
 
-/// <summary>Части пера: тело (пух, очин, опахало), блик и стержень — каждая своим цветом.</summary>
 internal sealed record FeatherShape(Geometry Body, Geometry Sheen, Geometry Rachis);
 
 /// <summary>
@@ -48,7 +45,6 @@ internal static class WhatsNewFeather
         _ => new Kind(.085, .5, .5, .42, .82, .32, 1.25, .07, .25, 3)
     };
 
-    /// <summary>Нижняя губа расщепа чуть оттопырена: насколько, в долях ширины опахала.</summary>
     private const double Jut = .05;
 
     public static FeatherShape Build(FeatherSpec spec)

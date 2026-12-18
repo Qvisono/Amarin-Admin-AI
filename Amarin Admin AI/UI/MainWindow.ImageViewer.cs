@@ -21,7 +21,6 @@ namespace Amarin.UI
         private Point _viewerOffsetStart;
         private bool _viewerDragging;
 
-        /// <summary>Opens the viewer on one already-decoded picture.</summary>
         internal void ShowImage(BitmapSource image, string? label)
         {
             if (image is null)
@@ -106,7 +105,6 @@ namespace Amarin.UI
             ResetViewerFit();
         }
 
-        /// <summary>Пересчитывает сдвиг и масштаб под нынешний размер сцены и картинку.</summary>
         private void ResetViewerFit()
         {
             if (ImageViewerImage.Source is not BitmapSource image ||
@@ -166,8 +164,6 @@ namespace Amarin.UI
             _viewerIndex = (_viewerIndex + delta + _viewerImages.Count) % _viewerImages.Count;
             ShowCurrentViewerImage();
         }
-
-        // ───────────────────────── Handlers ─────────────────────────
 
         private void ImageViewerCloseButton_Click(object sender, RoutedEventArgs e) => CloseImageViewer();
 

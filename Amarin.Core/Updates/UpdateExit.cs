@@ -33,7 +33,6 @@ public interface IExitHost
     /// <summary>Запустить подменённый exe после этого процесса.</summary>
     void StartSuccessor(string exePath);
 
-    /// <summary>Завершить приложение.</summary>
     void Shutdown();
 }
 

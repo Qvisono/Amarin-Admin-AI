@@ -26,7 +26,6 @@ namespace Amarin.UI;
 /// </remarks>
 internal sealed class ChatListMarquee
 {
-    /// <summary>Полоса у края колонки, в которой список листается сам.</summary>
     private const double EdgeZone = 28;
 
     /// <summary>Скорость автопрокрутки у самого края, точек в секунду.</summary>
@@ -86,13 +85,11 @@ internal sealed class ChatListMarquee
         };
     }
 
-    /// <summary>Рамка пошла — с Ctrl она добавляет к прежнему выбору.</summary>
     public event Action<bool>? Began;
 
     /// <summary>Рамка накрыла эти строки — все прямые дети списка, кроме подписей групп.</summary>
     public event Action<IReadOnlyList<FrameworkElement>>? Swept;
 
-    /// <summary>Рамку отпустили — выбор остаётся тем, что она накрыла.</summary>
     public event Action? Ended;
 
     /// <summary>Рамку отменили (Esc) — выбор возвращается к прежнему.</summary>
@@ -122,8 +119,6 @@ internal sealed class ChatListMarquee
         Cancelled?.Invoke();
         return true;
     }
-
-    // ───────────────────────── жест (точки — в координатах списка) ─────────────────────────
 
     internal void Press(Point at, bool additive, bool onHeader)
     {
@@ -250,7 +245,6 @@ internal sealed class ChatListMarquee
             {
                 if (!IsListChild(button))
                 {
-                    // Кнопка внутри строки или вне списка (поиск, «Новый чат», полоса действий).
                     return false;
                 }
 
@@ -279,8 +273,6 @@ internal sealed class ChatListMarquee
         node is Visual or System.Windows.Media.Media3D.Visual3D
             ? VisualTreeHelper.GetParent(node)
             : LogicalTreeHelper.GetParent(node);
-
-    // ───────────────────────── начало и конец ─────────────────────────
 
     private void Begin()
     {
@@ -335,8 +327,6 @@ internal sealed class ChatListMarquee
             _rows.Add((child, top, top + child.ActualHeight));
         }
     }
-
-    // ───────────────────────── слежение ─────────────────────────
 
     private void Track(Point at)
     {

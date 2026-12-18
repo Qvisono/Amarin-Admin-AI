@@ -47,10 +47,8 @@ public sealed class FoxState
     /// <summary>Глаза синие — холодный и жёсткий. Меняется с запасом, см. <see cref="FoxFriendship"/>.</summary>
     public bool Cold { get; set; }
 
-    /// <summary>Когда окно с Розой последний раз было открыто: по нему он понимает, что «скучал».</summary>
     public DateTime? LastSeenAt { get; set; }
 
-    /// <summary>Когда его последний раз гладили или с ним играли.</summary>
     public DateTime? LastAttentionAt { get; set; }
 
     /// <summary>
@@ -68,10 +66,8 @@ public sealed class FoxState
     /// <summary>Раньше этого воля (<see cref="FoxWill"/>) нового занятия не выбирает: занятия не чаще раза в минуту-две.</summary>
     public DateTime? NextActivityAt { get; set; }
 
-    /// <summary>Когда последний раз исполнилось желание своей модели (<see cref="FoxActs"/>).</summary>
     public DateTime? LastActAt { get; set; }
 
-    /// <summary>Когда последний раз думал о своём своей моделью.</summary>
     public DateTime? LastThoughtAt { get; set; }
 
     /// <summary>
@@ -89,7 +85,6 @@ public sealed class FoxState
     /// <summary>Когда началась нынешняя трапеза: первая вкусняшка после сытости или долгого перерыва.</summary>
     public DateTime? MealStartedAt { get; set; }
 
-    /// <summary>Сколько вкусняшек съел за нынешнюю трапезу.</summary>
     public int MealTreats { get; set; }
 
     /// <summary>
@@ -113,7 +108,6 @@ public sealed class FoxState
     /// <summary>Последние разговоры с Розой, старые — первыми (<see cref="FoxMemory"/>).</summary>
     public List<FoxExchange> Conversation { get; set; } = [];
 
-    /// <summary>Что Роза решил запомнить о человеке. Видно и стирается в «Нашей дружбе».</summary>
     public List<FoxNote> Notes { get; set; } = [];
 }
 
@@ -127,7 +121,6 @@ public sealed class FoxExchange
     public DateTime At { get; set; }
 }
 
-/// <summary>Заметка о человеке, которую Роза записал сам, своими словами.</summary>
 public sealed class FoxNote
 {
     public string Text { get; set; } = "";
@@ -152,7 +145,6 @@ public sealed class FoxDay
 
     public double Lost { get; set; }
 
-    /// <summary>Сообщений человек отправил и сколько знаков в них было.</summary>
     public int Messages { get; set; }
 
     public int Characters { get; set; }
@@ -181,19 +173,14 @@ public sealed class FoxDay
 
     public int Mischief { get; set; }
 
-    /// <summary>Сколько раз за день кусал курсор человека.</summary>
     public int Bites { get; set; }
 
-    /// <summary>Сколько раз за день отказался прийти на «Позвать» и послал человека.</summary>
     public int CallRefusals { get; set; }
 
-    /// <summary>Сколько раз за день Роза спрашивал свою модель — дневной потолок трат.</summary>
     public int ModelCalls { get; set; }
 
-    /// <summary>Сколько раз за день думал о своём — свой потолок (<see cref="FoxActs.MaxThoughts"/>).</summary>
     public int Thoughts { get; set; }
 
-    /// <summary>О чём шла речь: тема из <see cref="FoxTopic"/> → сколько раз.</summary>
     public Dictionary<string, int> Topics { get; set; } = new(StringComparer.Ordinal);
 
     /// <summary>Сколько за день набралось раздражения и радости — шкалы 0–10 дневника считаются отсюда.</summary>
@@ -219,7 +206,6 @@ public sealed class FoxDay
         return true;
     }
 
-    /// <summary>Был ли день вообще: открыто окно, хоть что-то случилось.</summary>
     public bool IsEmpty =>
         Messages == 0 && Pets == 0 && Boops == 0 && TailPulls == 0 && Throws == 0 && Treats == 0 && Games == 0 &&
         Talks == 0 && NewChats == 0 && DeletedChats == 0 && Bites == 0 && CallRefusals == 0 && Events.Count == 0;
@@ -239,10 +225,8 @@ public sealed class FoxDiaryEntry
     /// <summary>Как сильно радовал: 0–10.</summary>
     public int Pleased { get; set; }
 
-    /// <summary>Мордочка, с которой написана запись (имя из faces.fox).</summary>
     public string Mood { get; set; } = "";
 
-    /// <summary>Написала своя модель Розы — или шаблон из статистики дня.</summary>
     public bool ByModel { get; set; }
 
     public DateTime WrittenAt { get; set; }

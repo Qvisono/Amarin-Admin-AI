@@ -169,7 +169,6 @@ public sealed class ScreenshotTool : ITool
             Convert.ToBase64String(stream.ToArray()), "image/jpeg", resized.Width, resized.Height, area);
     }
 
-    /// <summary>Качество JPEG снимка: ниже мелкий текст окон начинает плыть.</summary>
     private const long ShotQuality = 85;
 
     private static readonly Lazy<ImageCodecInfo> JpegCodec = new(() =>

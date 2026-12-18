@@ -206,7 +206,6 @@ internal sealed class SpeechOutput : IDisposable
             TaskScheduler.FromCurrentSynchronizationContext()).Unwrap();
     }
 
-    /// <summary>Звук во временный файл; голые отсчёты PCM получают заголовок WAV.</summary>
     private static string Write(SpeechAudio audio)
     {
         var type = audio.MediaType.ToLowerInvariant();
@@ -235,7 +234,6 @@ internal sealed class SpeechOutput : IDisposable
         return path;
     }
 
-    /// <summary>Удаляет сыгранный файл; плеер сперва отпускает его.</summary>
     private void Forget()
     {
         if (_playing is not { } path)

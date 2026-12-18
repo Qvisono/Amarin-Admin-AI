@@ -51,7 +51,6 @@ internal sealed class WordBuildReport
     public List<string> Skipped { get; } = [];
 }
 
-/// <summary>Блоки Markdown — в элементы Word: абзацы, списки, таблицы, картинки.</summary>
 /// <remarks>Один и тот же для нового документа и для вставки в чужой (<c>WordEditor</c>).</remarks>
 internal sealed class WordBuilder(MainDocumentPart main, Func<string, byte[]?> images, WordBuildReport report, WordStyleMap styles)
 {

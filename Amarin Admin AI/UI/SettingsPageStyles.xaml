@@ -33,7 +33,6 @@
         <Setter Property="Margin" Value="0,0,0,12"/>
     </Style>
 
-    <!-- Строка внутри группы и черта между строками: черта уже группы на её поля. -->
     <Style x:Key="GroupRow" TargetType="Grid">
         <Setter Property="Margin" Value="0,11"/>
     </Style>
@@ -52,7 +51,6 @@
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
 
-    <!-- Подпись над группой: что в ней собрано. -->
     <Style x:Key="GroupLabel" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -345,7 +343,6 @@
         </Setter>
     </Style>
 
-    <!-- Та же пилюля, что ChipRadio, для выбора нескольких (дни недели). -->
     <Style x:Key="ChipCheck" TargetType="CheckBox">
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Margin" Value="0,0,6,0"/>
@@ -378,7 +375,6 @@
         </Setter>
     </Style>
 
-    <!-- Карточка списка: вся карточка — кнопка, как у инструкций. -->
     <Style x:Key="CardButton" TargetType="Button">
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Margin" Value="0,0,0,8"/>
@@ -411,7 +407,6 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
 
-    <!-- Плитка значка слева от карточки. -->
     <Style x:Key="CardGlyphTile" TargetType="Border">
         <Setter Property="Width" Value="34"/>
         <Setter Property="Height" Value="34"/>
@@ -421,7 +416,6 @@
         <Setter Property="Margin" Value="0,0,12,0"/>
     </Style>
 
-    <!-- Пилюля: параметр, метка, состояние. -->
     <Style x:Key="TagPill" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Bg.Raised}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Border.Subtle}"/>
@@ -438,7 +432,6 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
 
-    <!-- Моноширинное поле: аргументы, скрипты, вывод. -->
     <Style x:Key="CodeTextBox" TargetType="TextBox" BasedOn="{StaticResource FieldTextBox}">
         <Setter Property="FontFamily" Value="Consolas"/>
         <Setter Property="FontSize" Value="11.5"/>
@@ -448,7 +441,6 @@
         <Setter Property="VerticalContentAlignment" Value="Top"/>
         <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
     </Style>
-    <!-- ═══════════ Строки страницы ═══════════ -->
 
     <!-- Черта между строками — как на страницах 1.27.1. -->
     <Style x:Key="SettingsDivider" TargetType="Border">
@@ -610,8 +602,6 @@
         </Setter>
     </Style>
 
-    <!-- ═══════════ Выпадающий список ═══════════ -->
-
     <Style x:Key="DarkComboBoxItem" TargetType="ComboBoxItem">
         <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
         <Setter Property="FontSize" Value="12"/>
@@ -704,10 +694,6 @@
         </Setter>
     </Style>
 
-    <!-- ===== Мелкий раскрывающийся пункт (модель SynGuard) =====
-         Тот же приём с шевроном, что у ActionExpanderToggle, но по размеру подписи:
-         тот занимает строку целиком и уводит шеврон к правому краю, а здесь стрелка
-         обязана стоять сразу за текстом, иначе непонятно, что раскрывает. -->
     <Style x:Key="InlineExpanderToggle" TargetType="ToggleButton">
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
@@ -747,9 +733,6 @@
         </Setter>
     </Style>
 
-    <!-- ═══════ Стили страниц, жившие в ресурсах оверлея главного окна ═══════ -->
-
-    <!-- ===== Кнопка "Сохранить" для промптов ===== -->
     <Style x:Key="SavePromptButton" TargetType="Button">
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Height" Value="26"/>
@@ -1049,7 +1032,6 @@
         </Setter>
     </Style>
 
-    <!-- Ползунок настройки: заполненная дорожка слева от бегунка -->
     <Style x:Key="SettingsRangeSlider" TargetType="Slider">
         <Setter Property="Height" Value="20"/>
         <Setter Property="VerticalAlignment" Value="Center"/>

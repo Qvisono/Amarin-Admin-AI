@@ -36,19 +36,13 @@ public sealed class DataBundleUiTests
     private static void Call(MainWindow window, string method) =>
         typeof(MainWindow).GetMethod(method, Hidden)!.Invoke(window, []);
 
-    /// <summary>
-    /// Показывает окно тем же способом, что и кнопка.
-    /// </summary>
-    /// <remarks>
-    /// Не через обработчик нажатия: окно фикстуры поднимается без служб, и настоящий обработчик
-    /// из него выходит сразу. Проверяется здесь ровно то, что ломается молча, — слой, «модальность»
-    /// и возврат мыши чату.
-    /// </remarks>
+    // Не через обработчик нажатия: окно фикстуры поднимается без служб, и настоящий обработчик
+    // из него выходит сразу. Проверяется здесь ровно то, что ломается молча, — слой, «модальность»
+    // и возврат мыши чату.
     private static void Show(MainWindow window, string overlayName) =>
         typeof(MainWindow).GetMethod("ShowOverlay", Hidden)!
             .Invoke(window, [Named<UIElement>(window, overlayName)]);
 
-    /// <summary>Закрывает оба окна: фикстура одна на всю коллекцию, мусор достанется соседям.</summary>
     private void CloseOverlays() => _wpf.Ui.Invoke<object?>(() =>
     {
         var window = Window();
@@ -57,8 +51,6 @@ public sealed class DataBundleUiTests
         window.ChatBlocked = false;
         return null;
     });
-
-    // ───────────────────────── строка в настройках ─────────────────────────
 
     [Fact]
     public void The_data_controls_page_offers_export_and_import()
@@ -78,8 +70,6 @@ public sealed class DataBundleUiTests
         Assert.False(string.IsNullOrWhiteSpace(labels.Item2));
         Assert.NotEqual(labels.Item1, labels.Item2);
     }
-
-    // ───────────────────────── окно экспорта ─────────────────────────
 
     [Fact]
     public void The_export_dialog_opens_above_the_question_about_a_dangerous_action()
@@ -239,7 +229,6 @@ public sealed class DataBundleUiTests
         }
     }
 
-    /// <summary>Строка категории, собранная тем же кодом, что и в живом окне.</summary>
     private static CheckBox BuildRow(DataCategory category)
     {
         object?[] args =
@@ -260,8 +249,6 @@ public sealed class DataBundleUiTests
         (List<(DataCategory, CheckBox)>)typeof(MainWindow)
             .GetField(field, Hidden)!
             .GetValue(window)!;
-
-    // ───────────────────────── квадратная галочка ─────────────────────────
 
     [Fact]
     public void The_square_check_box_paints_its_tick_only_when_ticked()
@@ -312,8 +299,6 @@ public sealed class DataBundleUiTests
         encoder.Save(buffer);
         return Convert.ToBase64String(buffer.ToArray());
     }
-
-    // ───────────────────────── окно импорта ─────────────────────────
 
     [Fact]
     public void Switching_the_import_mode_changes_what_the_settings_row_promises()

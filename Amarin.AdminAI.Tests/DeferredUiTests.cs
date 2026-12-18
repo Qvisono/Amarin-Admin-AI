@@ -31,8 +31,6 @@ public sealed class DeferredUiTests : IDisposable
         }
     }
 
-    // ───────────────────────── стопка карточек ─────────────────────────
-
     /// <summary>Стопка без показа окна: окно поверх всех встало бы в угол настоящего экрана.</summary>
     private static ReminderStack Stack() => new(() => 100, () => IntPtr.Zero) { ShowWindow = _ => { } };
 
@@ -165,8 +163,6 @@ public sealed class DeferredUiTests : IDisposable
         Assert.Equal(0, left);
     }
 
-    // ───────────────────────── прогон в чате ─────────────────────────
-
     private static DeferredTask Restore(AppServices services, string chatId)
     {
         var task = services.Deferred.Add(new DeferredTask
@@ -294,8 +290,6 @@ public sealed class DeferredUiTests : IDisposable
         Assert.Contains(Loc.Get("S.Deferred.Result.Unsealed"), answer.Text);
     }
 
-    // ───────────────────────── отметки в ленте ─────────────────────────
-
     [Fact]
     public void The_chip_under_an_answer_names_the_task_and_where_it_stands()
     {
@@ -327,8 +321,6 @@ public sealed class DeferredUiTests : IDisposable
         Assert.Contains("Check disks", texts);
         Assert.Contains(texts, text => text.Contains(DeferredText.Late(TimeSpan.FromHours(2)), StringComparison.Ordinal));
     }
-
-    // ───────────────────────── помощники ─────────────────────────
 
     private T With<T>(Func<MainWindow, AppServices, T> body) => _wpf.Ui.Invoke(() =>
     {

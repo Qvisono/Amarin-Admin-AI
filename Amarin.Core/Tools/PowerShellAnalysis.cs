@@ -149,7 +149,6 @@ internal static class PowerShellAnalysis
         "escape", "unescape", "new", "sign", "log", "expand", "hasextension", "changeextension"
     ];
 
-    /// <summary>Методы, которые скачивают из сети.</summary>
     private static readonly FrozenSet<string> DownloadMethods = new[]
     {
         "downloadfile", "downloadstring", "downloaddata", "downloadfileasync", "downloadstringasync",
@@ -587,7 +586,6 @@ internal static class PowerShellAnalysis
         facts.Downloads.Add(url is { IsConstant: true } ? url.Value.Text : null);
     }
 
-    /// <summary>Имя цели у остановки процесса или службы — само или из начала конвейера.</summary>
     private static void Targets(string name, CommandAst command, Facts facts)
     {
         var isProcess = name == "stop-process";
@@ -817,7 +815,6 @@ internal static class PowerShellAnalysis
         return text;
     }
 
-    /// <summary>Аргументы внешней программы строками — как их увидит сама программа.</summary>
     private static List<string> Arguments(CommandAst command) =>
         command.CommandElements.Skip(1)
             .Select(element => element switch
@@ -863,7 +860,6 @@ internal static class PowerShellAnalysis
         /// <summary>Операции с учётными записями аргументами <c>local_users</c>; null — имя не константа.</summary>
         public List<string?> AccountOps { get; } = [];
 
-        /// <summary>Командлеты, давшие запись, — в каноническом написании.</summary>
         public List<string> WriteCmdlets { get; } = [];
 
         /// <summary>Скрипт выводит чужое окно вперёд или шлёт в него ввод.</summary>

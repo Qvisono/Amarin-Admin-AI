@@ -13,15 +13,10 @@ namespace Amarin.AdminAI.Tests;
 /// </summary>
 public sealed class RemoteImageTests
 {
-    /// <summary>
-    /// A 1x1 opaque PNG.
-    /// </summary>
-    /// <remarks>
-    /// Opaque on purpose: a transparent one no longer comes back byte for byte. Transparency is
-    /// now flattened onto white before the picture is handed to the model, because the model
-    /// composites what is transparent onto black and saw a black rectangle instead of the image.
-    /// Only a picture with nothing to change is passed through untouched.
-    /// </remarks>
+    // Opaque on purpose: a transparent one no longer comes back byte for byte. Transparency is
+    // now flattened onto white before the picture is handed to the model, because the model
+    // composites what is transparent onto black and saw a black rectangle instead of the image.
+    // Only a picture with nothing to change is passed through untouched.
     private static readonly byte[] PixelPng = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==");
 
@@ -92,8 +87,6 @@ public sealed class RemoteImageTests
         Assert.Null(RemoteImages.ResolveImageFromHtml(
             "<html><body><img src=\"/inline.png\"></body></html>",
             new Uri("https://example.net/view/1/")));
-
-    // ===== The tool, against a real socket =====
 
     /// <summary>
     /// The stub lives on loopback, which the real filter refuses — so loopback is waved through
@@ -245,7 +238,6 @@ public sealed class RemoteImageTests
         Assert.Contains("картинки", result.Output, StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>What the server saw, copied out before the request object is disposed.</summary>
     private sealed record Seen(string Path, string? UserAgent, string? Referer);
 
     /// <summary>A one-off loopback HTTP server; the handler answers every request.</summary>

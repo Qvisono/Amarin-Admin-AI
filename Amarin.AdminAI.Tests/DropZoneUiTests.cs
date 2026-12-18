@@ -5,7 +5,6 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>Перетаскивание на всё окно (D15).</summary>
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class DropZoneUiTests : IDisposable

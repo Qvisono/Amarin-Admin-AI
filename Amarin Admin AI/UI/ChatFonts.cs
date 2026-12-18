@@ -4,9 +4,6 @@ using Amarin.Core;
 
 namespace Amarin.UI;
 
-/// <summary>
-/// Шрифты ленты (I3): размер текста сообщений и моноширинный шрифт кода.
-/// </summary>
 /// <remarks>
 /// <para>
 /// Статическое изменяемое состояние, как <see cref="UiScale"/>: ленту строят статические
@@ -32,10 +29,8 @@ internal static class ChatFonts
 
     public static double BodySize { get; private set; } = DefaultSize;
 
-    /// <summary>Интерлиньяж ответа модели.</summary>
     public static double AssistantLine => Math.Round(BodySize * 21 / DefaultSize, 1);
 
-    /// <summary>Интерлиньяж сообщения человека: пузырь плотнее.</summary>
     public static double UserLine => Math.Round(BodySize * 19 / DefaultSize, 1);
 
     public static double CodeSize => Math.Round(BodySize * 12.5 / DefaultSize, 1);

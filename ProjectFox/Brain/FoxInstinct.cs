@@ -1,6 +1,5 @@
 namespace Amarin.Fox;
 
-/// <summary>О чём сообщение — ключи тем в <see cref="FoxDay.Topics"/> и в правилах мозга.</summary>
 internal static class FoxTopic
 {
     public const string Science = "science";
@@ -41,7 +40,6 @@ internal sealed record FoxReading(IReadOnlySet<string> Topics, bool WrongLayout)
 /// </remarks>
 internal static class FoxInstinct
 {
-    /// <summary>С какой длины сообщение «ох, сколько».</summary>
     public const int LongMessage = 600;
 
     private static readonly Lazy<Lists> Words = new(() => new Lists());
@@ -64,7 +62,6 @@ internal static class FoxInstinct
         public readonly FoxWords CommonEn = FoxWords.Load("common-en");
     }
 
-    /// <summary>Читает сообщение человека.</summary>
     public static FoxReading Read(string? message)
     {
         var topics = new HashSet<string>(StringComparer.Ordinal);
@@ -120,7 +117,6 @@ internal static class FoxInstinct
         return new FoxReading(topics, wrongLayout);
     }
 
-    /// <summary>Знаки, которыми обращение отделяют от остальной фразы.</summary>
     private const string AddressMarks = ",!?.…:;";
 
     /// <summary>
@@ -274,7 +270,6 @@ internal static class FoxInstinct
     private const string Latin = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`";
     private const string Cyrillic = "йцукенгшщзхъфывапролджэячсмитьбюё";
 
-    /// <summary>То же нажатие в другой раскладке ЙЦУКЕН/QWERTY.</summary>
     internal static string SwapLayout(string word)
     {
         var chars = word.ToCharArray();

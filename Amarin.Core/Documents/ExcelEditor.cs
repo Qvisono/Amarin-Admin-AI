@@ -202,7 +202,6 @@ internal sealed class ExcelEditor : IDisposable
         return cleared;
     }
 
-    /// <summary>Диаграмма по диапазону листа (<see cref="ExcelCharts"/>).</summary>
     public void AddChart(string? sheet, string type, string range, string? title, string? cell)
     {
         var target = Sheet(sheet);
@@ -214,7 +213,6 @@ internal sealed class ExcelEditor : IDisposable
         ExcelCharts.Add(_workbook, part, target.Name?.Value ?? "", type, range, title, cell);
     }
 
-    /// <returns>Сколько формул посчитано здесь и сколько оставлено Excel.</returns>
     public RecalcReport Save()
     {
         if (_workbook.CalculationChainPart is { } chain)

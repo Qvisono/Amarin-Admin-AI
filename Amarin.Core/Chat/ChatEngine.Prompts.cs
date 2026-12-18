@@ -189,9 +189,6 @@ internal sealed partial class ChatEngine
         return string.Join(Environment.NewLine + Environment.NewLine, parts);
     }
 
-    /// <summary>
-    /// Сегодняшняя дата — последней строкой промпта.
-    /// </summary>
     /// <remarks>
     /// Без неё модель не знает, какой сегодня день, и «напомни в пятницу» превращала в случайную
     /// дату. Только дата, без времени: строка меняется раз в сутки, и закэшированное провайдером

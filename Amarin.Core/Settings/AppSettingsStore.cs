@@ -33,7 +33,8 @@ public sealed class AppSettingsStore
 
     public string FilePath => _file;
 
-    /// <summary>Есть ли файл — или запись, которая вот-вот его создаст.</summary>
+    internal string? PendingText => Writer.For(_file).Peek();
+
     public bool Exists => Writer.For(_file).Peek() is not null || File.Exists(_file);
 
     public AppSettings Load()
@@ -336,8 +337,8 @@ public sealed class AppSettingsStore
     /// <remarks>
     /// Писатель один на путь и общий для всех экземпляров хранилища, поэтому <see cref="Load"/>
     /// и <see cref="Update"/> любого из них видят ещё не записанное, а <see cref="Save"/> отменяет
-    /// его и пишет своё. Всё, что читает <c>settings.json</c> мимо хранилища (архив данных,
-    /// резервная копия), сперва зовёт <see cref="FlushAll"/>; выход процесса — тоже.
+    /// его после успешной записи. Сводка экспорта видит <see cref="PendingText"/>, сам экспорт
+    /// вызывает <see cref="Flush"/> для выбранных профилей, выход процесса вызывает <see cref="FlushAll"/>.
     /// </remarks>
     public void SaveDeferred(AppSettings settings)
     {
@@ -345,7 +346,6 @@ public sealed class AppSettingsStore
         Writer.For(_file).Defer(Serialize(settings));
     }
 
-    /// <summary>Записать отложенное этого файла сейчас.</summary>
     public void Flush() => Writer.For(_file).Flush();
 
     /// <summary>Записать всё отложенное — перед выходом и перед чтением файлов мимо хранилища.</summary>
@@ -420,9 +420,10 @@ public sealed class AppSettingsStore
         {
             lock (_gate)
             {
+                // Пока новая версия не легла на диск, прежняя отложенная запись ещё нужна.
+                GuardedJsonFile.Write(_path, text);
                 _pending = null;
                 _timer.Change(Timeout.Infinite, Timeout.Infinite);
-                GuardedJsonFile.Write(_path, text);
             }
         }
 

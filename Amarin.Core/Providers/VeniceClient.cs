@@ -177,13 +177,8 @@ public sealed partial class VeniceClient
         return request;
     }
 
-    /// <summary>
-    /// Отказ провайдера строкой, которую увидит человек.
-    /// </summary>
-    /// <remarks>
-    /// Имя берётся из ключа запроса, а не зашито: «Venice API error (404)» на ходе через
-    /// OpenRouter отправляло человека чинить не тот провайдер — ключ Venice тут ни при чём.
-    /// </remarks>
+    // Имя берётся из ключа запроса, а не зашито: «Venice API error (404)» на ходе через
+    // OpenRouter отправляло человека чинить не тот провайдер — ключ Venice тут ни при чём.
     private static VeniceApiException ApiError(ApiCredential credential, int status, string message) =>
         new(NoPrivateEndpoint(credential, status, message)
             ? Loc.Get("S.Provider.NoPrivateEndpoint")
@@ -205,15 +200,10 @@ public sealed partial class VeniceClient
     /// <summary>Учётные данные запроса: свои у слота либо выбранный ключ программы.</summary>
     private ApiCredential Resolve(ApiCredential? credential) => credential ?? _options.Credential;
 
-    /// <summary>
-    /// Тот ли это ключ, что выбран на странице «Key &amp; Info».
-    /// </summary>
-    /// <remarks>
-    /// Остаток на плашке в композере принадлежит выбранному ключу. Слоты моделей платят каждый
-    /// своим, и заголовок чата, оплаченный вторым ключом, поставил бы человеку на плашку чужую
-    /// цифру — а он решил бы, что деньги кончаются не там, где на самом деле. Держателя ключей
-    /// нет вовсе — клиент собран одной строкой в тесте, и делить нечего.
-    /// </remarks>
+    // Остаток на плашке в композере принадлежит выбранному ключу. Слоты моделей платят каждый
+    // своим, и заголовок чата, оплаченный вторым ключом, поставил бы человеку на плашку чужую
+    // цифру — а он решил бы, что деньги кончаются не там, где на самом деле. Держателя ключей
+    // нет вовсе — клиент собран одной строкой в тесте, и делить нечего.
     private bool IsSelectedKey(ApiCredential credential) =>
         _options.Keys is not { } keys || keys.Credential.Equals(credential);
 
@@ -251,11 +241,8 @@ public sealed partial class VeniceClient
         ReasoningPolicy.CommonEfforts.FirstOrDefault(
             known => known.Equals(effort?.Trim(), StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>Абсолютный адрес: база провайдера плюс путь запроса.</summary>
-    /// <remarks>
-    /// У незнакомого провайдера адреса нет, и запрос не уходит никуда. До 1.34.0 такой
-    /// провайдер получал адрес Venice — вместе с ним туда уехал бы и ключ.
-    /// </remarks>
+    // У незнакомого провайдера адреса нет, и запрос не уходит никуда. До 1.34.0 такой
+    // провайдер получал адрес Venice — вместе с ним туда уехал бы и ключ.
     private Uri EndpointFor(ApiCredential credential, string path)
     {
         // Переопределение из appsettings.json касается только Venice; у остальных
@@ -672,14 +659,9 @@ public sealed partial class VeniceClient
         }
     }
 
-    /// <summary>
-    /// Готовый ответ в том виде, в каком его ждёт потоковый путь.
-    /// </summary>
-    /// <remarks>
-    /// Размышление отделяется тем же разбором, что и у потока: модели, пишущие мысли тегами
-    /// внутри ответа, делают это независимо от того, каким путём ответ приехал, и без разбора
-    /// теги ушли бы в переписку как текст.
-    /// </remarks>
+    // Размышление отделяется тем же разбором, что и у потока: модели, пишущие мысли тегами
+    // внутри ответа, делают это независимо от того, каким путём ответ приехал, и без разбора
+    // теги ушли бы в переписку как текст.
     private static StreamedChatCompletion ToStreamed(
         ChatCompletionResponse answer,
         string model,
@@ -828,13 +810,8 @@ public sealed partial class VeniceClient
             UnmarkedMessages = request.UnmarkedMessages
         };
 
-    /// <summary>
-    /// Тело запроса по форме, которую понимает сервер провайдера модели.
-    /// </summary>
-    /// <remarks>
-    /// Выбор по описанию провайдера, а не «Venice — иначе OpenRouter»: прежде любой третий
-    /// провайдер получил бы надстройки OpenRouter, которых его сервер не знает.
-    /// </remarks>
+    // Выбор по описанию провайдера, а не «Venice — иначе OpenRouter»: прежде любой третий
+    // провайдер получил бы надстройки OpenRouter, которых его сервер не знает.
     private ChatCompletionRequest BuildPayload(
         ChatCompletionRequest request,
         string model,
@@ -1099,9 +1076,6 @@ public sealed partial class VeniceClient
         };
     }
 
-    /// <summary>
-    /// Тело запроса для OpenRouter.
-    /// </summary>
     /// <remarks>
     /// Отличий от Venice три, и все обязательные. Надстроек <c>venice_parameters</c> здесь нет
     /// вовсе — чужому серверу они незнакомы. Размышление уходит вложенным объектом

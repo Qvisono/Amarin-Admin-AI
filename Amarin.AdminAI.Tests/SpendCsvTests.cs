@@ -3,7 +3,6 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>Выгрузка трат в CSV (E5).</summary>
 public sealed class SpendCsvTests
 {
     private static SpendHistoryFile File(params (DateTime Date, string Sku, decimal Usd, int Requests)[] buckets)

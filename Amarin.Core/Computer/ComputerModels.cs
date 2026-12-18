@@ -47,13 +47,10 @@ internal enum ComputerWindowKind
     /// <summary>Консоль или терминал: команды идут только через <c>run_powershell</c>.</summary>
     Console,
 
-    /// <summary>Окно «Выполнить» и ему подобные: строка в нём запускает программу.</summary>
     RunDialog,
 
-    /// <summary>Проводник: Delete в нём удаляет файлы.</summary>
     Explorer,
 
-    /// <summary>Окно выбора файла: в нём тоже Проводник.</summary>
     FileDialog
 }
 
@@ -129,7 +126,6 @@ internal sealed record ComputerTree(IReadOnlyList<ComputerElement> Elements, boo
 /// <param name="Source">Какая область экрана снята, в физических пикселях.</param>
 internal sealed record ComputerShot(string Base64, string Mime, int Width, int Height, ScreenRect Source);
 
-/// <summary>Чей сейчас рабочий стол.</summary>
 internal enum ComputerDesk
 {
     /// <summary>Сеанс человека открыт — управлять можно.</summary>

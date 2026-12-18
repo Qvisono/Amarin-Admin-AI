@@ -10,23 +10,14 @@ using Image = System.Windows.Controls.Image;
 
 namespace Amarin.UI
 {
-    /// <summary>
-    /// Настройки → Аккаунт: локальный профиль (имя, аватар, пароль) и переключение профилей.
-    /// У каждого профиля своя папка данных; у профиля по умолчанию это корень программы, поэтому
-    /// старые чаты никуда не переезжают.
-    /// </summary>
     [SupportedOSPlatform("windows")]
     public partial class MainWindow
     {
         private const string AvatarFileName = "avatar.png";
 
-        /// <summary>
-        /// Сторона сохраняемого аватара. С запасом для плашки в 36 точек, но дёшево — и позволит
-        /// показать его крупнее, не прося выбрать фото заново.
-        /// </summary>
+        // Оставляем запас разрешения для показа аватара крупнее значка в боковой панели.
         private const int AvatarPixels = 512;
 
-        /// <summary>What the name dialog does when it is confirmed.</summary>
         private Action<string>? _nameDialogCommit;
         private Func<string, string?>? _nameDialogValidate;
         private Action? _nameDialogDelete;
@@ -35,9 +26,6 @@ namespace Amarin.UI
 
         private UserProfile ActiveProfile => ProfileStore.Active(_services!.ProfileRegistry);
 
-        /// <summary>
-        /// Имя и аватар в боковой колонке и, если страница «Профиль» построена, её строки.
-        /// </summary>
         private void LoadAccountUi()
         {
             if (_services is null)
@@ -70,28 +58,16 @@ namespace Amarin.UI
             LoadAutoLock(page, profile.HasPassword);
         }
 
-        /// <summary>
-        /// Нажатие на аватаре и имени не должно дойти до окна: там оно начинает перетаскивание,
-        /// после которого отпускание кнопки сюда уже не приходит и настройки не открываются.
-        /// </summary>
+        // Иначе окно начнёт перетаскивание и перехватит отпускание кнопки мыши.
         private void AccountArea_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) => e.Handled = true;
 
-        /// <summary>Аватар и имя в боковой колонке ведут в настройки профиля.</summary>
         private void AccountArea_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
             e.Handled = true;
             OpenSettings(SettingsUi.NavProfile);
         }
 
-        /// <summary>
-        /// Автоблокировка и «Заблокировать» — только у профиля с паролем.
-        /// </summary>
-        /// <remarks>
-        /// Без пароля снимать блокировку нечем. Сохранённый выбор при этом не стирается: заведёт
-        /// человек пароль — блокировка заработает так, как он её уже настроил. Зовётся из
-        /// <see cref="LoadAccountUi"/>, то есть и после смены пароля: пока строки жили на другой
-        /// странице, заданный пароль оставлял их погашенными до следующего открытия настроек.
-        /// </remarks>
+        // Без пароля профиль нельзя разблокировать. Выбор сохраняем на случай повторной установки пароля.
         private void LoadAutoLock(SettingsProfilePage page, bool hasPassword)
         {
             var wasLoading = _settingsUiLoading;
@@ -138,11 +114,6 @@ namespace Amarin.UI
 
         private void LockNowButton_Click(object sender, RoutedEventArgs e) => LockNow();
 
-        /// <summary>
-        /// Перерисовывает аватар в обоих местах. Все пути смены картинки — вкладка настроек,
-        /// «Сменить» и «Убрать» — идут через этот метод, и боковая панель не расходится с
-        /// панелью аккаунта.
-        /// </summary>
         private void ApplyAvatar(UserProfile profile)
         {
             var path = AvatarPath(profile);
@@ -181,15 +152,9 @@ namespace Amarin.UI
         private static string FirstLetter(string? name) =>
             string.IsNullOrWhiteSpace(name) ? "?" : name.Trim()[..1].ToUpperInvariant();
 
-        /// <summary>Последний раскодированный аватар и отпечаток файла, из которого он взят.</summary>
-        /// <remarks>
-        /// Кэш WPF ниже отключён намеренно: файл аватара переписывается на месте, и по одному и
-        /// тому же URI показалась бы старая картинка. Свой ключ со временем записи и размером
-        /// обходит ту же ловушку честно — а заходят сюда на каждое открытие настроек.
-        /// </remarks>
+        // Файл заменяется по тому же пути, поэтому одного URI недостаточно для проверки кэша.
         private static (string Path, DateTime Written, long Length, BitmapImage Image)? _avatar;
 
-        /// <summary>Читает файл в память целиком, чтобы не держать его занятым на диске.</summary>
         private static BitmapImage? LoadAvatar(string path)
         {
             try
@@ -217,17 +182,9 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>В каком размере держать аватар: он показывается плиткой, не во весь экран.</summary>
         private const int AvatarDecodeWidth = 144;
 
-        /// <summary>
-        /// Читает картинку в память целиком и замораживает.
-        /// </summary>
-        /// <remarks>
-        /// <c>OnLoad</c> и <c>IgnoreImageCache</c> вместе: без первого файл остаётся открытым и
-        /// его нельзя переписать, без второго WPF отдаёт по тому же пути прежнюю картинку — и
-        /// сменённый аватар не менялся бы на экране. Нулевая ширина означает «в исходном размере».
-        /// </remarks>
+        // OnLoad освобождает файл для перезаписи, IgnoreImageCache исключает старую картинку по тому же URI.
         private static BitmapImage? LoadFrozen(string path, int decodePixelWidth)
         {
             try
@@ -253,16 +210,12 @@ namespace Amarin.UI
             }
         }
 
-        // ───────────────────────── Avatar ─────────────────────────
-
         private void ChangeAvatarButton_Click(object sender, RoutedEventArgs e)
         {
             var dialog = new Microsoft.Win32.OpenFileDialog
             {
                 Title = Loc.Get("S.Account.Avatar"),
-                // Без .webp: кодека WIC для него нет на каждой Windows, а его отсутствие дало бы
-                // невнятную ошибку декодера вместо понятного отказа.
-                // Фильтр собирается из кусков: перевод целиком сломал бы разметку «имя|маска».
+                // Кодек WebP есть не на всех системах. Маски файлов нельзя отдавать на перевод.
                 Filter = Loc.Get("S.Account.Images") + "|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff|" +
                          Loc.Get("S.Common.AllFiles") + "|*.*"
             };
@@ -290,8 +243,6 @@ namespace Amarin.UI
 
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
 
-                // Сохраняем ровно выбранный квадрат в размере для плашки в 36 точек, а не оригинал —
-                // у фото с телефона это мегапиксели впустую.
                 using (var stream = File.Create(target))
                 {
                     var encoder = new PngBitmapEncoder();
@@ -309,14 +260,9 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>
-        /// Разбирает выбранный файл в полном размере. Везде графика WPF: что показало окно выбора
-        /// кадра, то и сохранится. GDI+ не учитывает ориентацию из EXIF, которую учитывает WPF, и
-        /// смесь двух повернула бы кадр из-под рук человека.
-        /// </summary>
+        // Обрезка и предпросмотр должны одинаково учитывать ориентацию EXIF.
         private static BitmapSource? LoadForCrop(string path) => LoadFrozen(path, decodePixelWidth: 0);
 
-        /// <summary>Cuts <paramref name="selection"/> out and squares it off at <see cref="AvatarPixels"/>.</summary>
         private static BitmapSource SquareAvatar(BitmapSource source, Int32Rect selection)
         {
             var cropped = new CroppedBitmap(source, selection);
@@ -343,11 +289,9 @@ namespace Amarin.UI
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                // Профиль на него уже не ссылается; лишний файл безвреден.
+                // Удаление файла можно пропустить после отвязки аватара от профиля.
             }
         }
-
-        // ───────────────────────── Name ─────────────────────────
 
         private void ChangeNameButton_Click(object sender, RoutedEventArgs e)
         {
@@ -363,14 +307,7 @@ namespace Amarin.UI
                 });
         }
 
-        /// <summary>Окно с одним полем: название чата, папки, тега, профиля, имя, язык.</summary>
-        /// <param name="action">Подпись главной кнопки; по умолчанию «Сохранить», для нового — «Создать».</param>
-        /// <param name="placeholder">Подсказка в пустом поле.</param>
-        /// <param name="hint">Строка под полем — только когда без неё не понять, что вводить.</param>
-        /// <param name="validate">
-        /// Своя проверка набранного: текст ошибки или <c>null</c>, если годится. Без неё годится
-        /// любое непустое. С ней пустое поле — тоже ответ (лимит токенов: «пусто — без лимита»).
-        /// </param>
+        // При своей проверке пустой ввод допустим, например для снятия лимита токенов.
         private void OpenNameDialog(
             string title,
             string current,
@@ -390,7 +327,7 @@ namespace Amarin.UI
             NameSaveButton.Content = action ?? Loc.Get("S.Common.Save");
             NameError.Text = "";
 
-            // Цвет и «Удалить» — только у тега; их включает OpenTagDialog после этого вызова.
+            // Для тега OpenTagDialog включает эти элементы после общего сброса.
             NameColorRow.Visibility = Visibility.Collapsed;
             NameDeleteButton.Visibility = Visibility.Collapsed;
             _nameDialogDelete = null;
@@ -450,13 +387,10 @@ namespace Amarin.UI
             }
         }
 
-        // ───────────────────────── Password ─────────────────────────
-
         private void ChangePasswordButton_Click(object sender, RoutedEventArgs e)
         {
             var profile = ActiveProfile;
 
-            // Сменить пароль можно, только назвав нынешний.
             if (profile.HasPassword && !PasswordWindow.Confirm(profile, this))
             {
                 return;
@@ -502,7 +436,6 @@ namespace Amarin.UI
             var wanted = ProfilePage.LockOnStartupToggle.IsChecked == true;
             if (wanted && !profile.HasPassword)
             {
-                // Сверять не с чем — возвращаем переключатель и объясняем почему.
                 ProfilePage.LockOnStartupToggle.IsChecked = false;
                 Inform(Loc.Get("S.Account.SetPasswordFirstTitle"), Loc.Get("S.Account.SetPasswordFirst"));
                 return;
@@ -511,8 +444,6 @@ namespace Amarin.UI
             profile.LockOnStartup = wanted;
             SaveProfiles();
         }
-
-        // ───────────────────────── Profiles ─────────────────────────
 
         private void SwitchAccountButton_Click(object sender, RoutedEventArgs e)
         {
@@ -642,8 +573,7 @@ namespace Amarin.UI
                 buttons.Children.Add(open);
             }
 
-            // Папка профиля по умолчанию — общий корень программы: её удаление унесло бы настройки
-            // и все остальные профили, поэтому удалить его нельзя.
+            // Папка основного профиля содержит и остальные профили.
             if (!ProfileStore.IsDefault(profile.Id))
             {
                 var delete = new Button
@@ -675,21 +605,23 @@ namespace Amarin.UI
                 return;
             }
 
-            var wasActive = profile.Id == _services!.ProfileRegistry.ActiveProfileId;
-            ProfileStore.Delete(_services.ProfileRegistry, profile.Id);
-            if (wasActive)
+            // Удаление сразу меняет активный id и обошло бы проверку занятости и сохранение чатов.
+            if (profile.Id == _services.ProfileRegistry.ActiveProfileId)
             {
                 SwitchToProfile(ProfileStore.DefaultProfileId);
-                return;
+                if (profile.Id == _services.ProfileRegistry.ActiveProfileId)
+                {
+                    return;
+                }
             }
 
+            ProfileStore.Delete(_services.ProfileRegistry, profile.Id);
             RefreshProfileList();
         }
 
         private void SwitchToProfile(string profileId)
         {
-            // Здесь занята программа, а не чат: UseProfile перекореняет ChatStore, и ход,
-            // идущий в фоне, сохранил бы свой чат уже в папку нового профиля.
+            // Фоновый ход иначе сохранит чат в папке нового профиля.
             if (_services is null || AnyTurnRunning)
             {
                 return;
@@ -708,10 +640,22 @@ namespace Amarin.UI
                 return;
             }
 
-            // Сохраняем чат уходящего профиля раньше, чем под ним сменятся пути.
+            if (!TryPauseSchedule(out var pause))
+            {
+                Inform(Loc.Get("S.Schedule.Tab"), Loc.Get("S.Schedule.Busy"));
+                return;
+            }
+
+            using var schedulePause = pause;
             PersistCurrent();
+            FlushPendingPersists();
             StashDraft();
             FlushDraft();
+            if (!_services.ChatStore.TryFlush() || !_services.Ledger.TryFlush())
+            {
+                Inform(Loc.Get("S.SavedFile.SaveFailedTitle"), Loc.Get("S.Profile.FlushFailed"));
+                return;
+            }
 
             registry.ActiveProfileId = target.Id;
             ProfileStore.Save(registry);
@@ -724,11 +668,9 @@ namespace Amarin.UI
             ProfileOverlay.Visibility = Visibility.Collapsed;
             ClearPendingAttachments();
 
-            // Строка программы говорила о деньгах и копиях прежнего профиля.
             ClearStatusNote();
             StartNewSession(persist: false);
 
-            // Временные чаты уходящего профиля новому не достаются (1.37.0).
             DiscardTemporaryChats();
             ResetChatListView();
             SetSidebarCollapsed(_services.Settings.SidebarCollapsed);
@@ -739,15 +681,7 @@ namespace Amarin.UI
             BuiltPage<SettingsInstructionsPage>()?.ResetForProfile();
         }
 
-        /// <summary>
-        /// Настройки профиля, которые живут не в <see cref="AppSettings"/>, а в окне, словаре
-        /// приложения и Windows: язык интерфейса, шрифт ленты и высокий контраст, трей, глобальные
-        /// сочетания, автозапуск и меню Проводника.
-        /// </summary>
-        /// <remarks>
-        /// <see cref="LoadSettingsUi"/> ставит только оформление. До этого смена профиля и импорт
-        /// оставляли эти настройки от прежнего профиля до перезапуска программы.
-        /// </remarks>
+        // LoadSettingsUi обновляет оформление, но системные настройки остаются от прежнего профиля.
         private void ApplyProfileWideSettings()
         {
             if (_services is null)

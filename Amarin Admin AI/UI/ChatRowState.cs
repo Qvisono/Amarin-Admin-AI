@@ -116,7 +116,6 @@ public static class ChatRowState
     public static bool GetIsWorking(DependencyObject element) =>
         Get(element, IsWorkingProperty);
 
-    /// <summary>Чат выбран для пакетного действия (Ctrl/Shift+щелчок, D5).</summary>
     public static readonly DependencyProperty IsSelectedProperty =
         DependencyProperty.RegisterAttached("IsSelected", typeof(bool), typeof(ChatRowState), new PropertyMetadata(false));
 
@@ -191,19 +190,14 @@ public static class ChatRowState
     }
 }
 
-/// <summary>Кусок карточки раскрытой папки, который рисует строка.</summary>
 public enum FolderBand
 {
-    /// <summary>Строка вне карточки.</summary>
     None,
 
-    /// <summary>Заголовок раскрытой папки — верх карточки.</summary>
     Top,
 
-    /// <summary>Чат в середине папки.</summary>
     Middle,
 
-    /// <summary>Последний чат папки — низ карточки.</summary>
     Bottom,
 
     /// <summary>Заголовок свёрнутой или пустой папки — карточка из одной строки.</summary>

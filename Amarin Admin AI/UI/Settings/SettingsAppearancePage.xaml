@@ -14,7 +14,6 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <!-- ═══════════ ОФОРМЛЕНИЕ ═══════════ -->
     <!--
         Тема (сетка из 53 карточек, 14 рядов) и фон с акцентом — подстраницами «›»: на одной
         странице они закапывали всё остальное. На первом уровне — интерфейс и компактное поле.
@@ -183,7 +182,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Компактное поле ввода: переключатель и его настройки — одной группой. -->
             <Border Style="{StaticResource SettingsGroup}">
                 <StackPanel>
                     <Grid Style="{StaticResource GroupRow}" Margin="0,11,0,8">
@@ -267,12 +265,11 @@
                     HorizontalAlignment="Left" Margin="0,4,0,0" Content="{DynamicResource S.Appearance.Reset}"/>
         </StackPanel>
 
-        <!-- Тема: сетка карточек из ThemeCatalog и «как в Windows» — одной группой, как в концепте. -->
         <StackPanel x:Name="AppearanceThemeSub" Margin="20,14,20,16" Visibility="Collapsed">
             <Button Style="{StaticResource SubPageBack}" Content="{DynamicResource S.Appearance.Theme}"/>
             <Border Style="{StaticResource SettingsGroup}" Padding="14,14,14,2">
                 <StackPanel>
-                    <!-- Карточки строятся кодом из ThemeCatalog.Presets: новая тема = одна строка в каталоге -->
+
                     <WrapPanel x:Name="ThemeCardsHost" Orientation="Horizontal"/>
                     <Border Style="{StaticResource GroupDivider}" Margin="2,8,2,0"/>
                     <Grid Style="{StaticResource GroupRow}" Margin="2,11">
@@ -362,7 +359,6 @@
                                          Content="{DynamicResource S.Appearance.Panorama}" Tag="Panorama"/>
                         </WrapPanel>
 
-                        <!-- ── Градиент ── -->
                         <StackPanel x:Name="GradientPanel" Margin="0,12,0,0" Visibility="Collapsed">
                             <TextBlock Style="{StaticResource SettingDesc}" Text="{DynamicResource S.Appearance.Presets}"
                                        Margin="0,0,0,6"/>
@@ -426,7 +422,6 @@
                             </Grid>
                         </StackPanel>
 
-                        <!-- ── Изображение ── -->
                         <StackPanel x:Name="ImagePanel" Margin="0,12,0,0" Visibility="Collapsed">
                             <Grid Margin="0,0,0,10">
                                 <Grid.ColumnDefinitions>
@@ -567,7 +562,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- ── Стекло ── -->
                 <StackPanel x:Name="GlassPanel" Visibility="Collapsed">
                     <TextBlock Style="{StaticResource GroupLabel}" Text="{DynamicResource S.Appearance.Glass}"/>
                     <TextBlock Style="{StaticResource GroupNote}" Text="{DynamicResource S.Appearance.GlassDesc}"/>

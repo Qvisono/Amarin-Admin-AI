@@ -3,10 +3,8 @@ using System.Runtime.Versioning;
 
 namespace Amarin.Tools;
 
-/// <summary>Схема электропитания: идентификатор, название на языке системы и активна ли.</summary>
 internal sealed record PowerScheme(Guid Id, string Name, bool Active);
 
-/// <summary>Сейчас: от сети ли, заряд и есть ли батарея вообще.</summary>
 internal sealed record PowerStatus(bool HasBattery, bool? OnAc, int? Percent);
 
 /// <summary>

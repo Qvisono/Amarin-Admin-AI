@@ -17,7 +17,6 @@ internal sealed record WifiLink(string Ssid, int SignalPercent, int? Rssi, int C
 /// <summary>Соседняя сеть из списка сканирования.</summary>
 internal sealed record WifiNeighbor(string Ssid, int Rssi, int Channel, string Band);
 
-/// <summary>Всё, что намерено, — вход вердикта.</summary>
 internal sealed record QualityMeasurement(
     bool Wireless,
     ProbeStats? Gateway,
@@ -60,7 +59,6 @@ internal static class NetworkQuality
     /// <summary>Соседняя сеть мешает, если слышна сильнее этого.</summary>
     internal const int NeighborRssi = -70;
 
-    /// <summary>Столько сильных соседей на том же или перекрытом канале — эфир занят.</summary>
     internal const int CrowdedNeighbors = 4;
 
     public static ProbeStats Summarize(string label, IReadOnlyList<long?> samples)
@@ -195,7 +193,6 @@ internal static class NetworkQuality
     public static bool Overlaps(int channel, string band, int other, string otherBand) =>
         band == otherBand && (band == "2.4 GHz" ? Math.Abs(channel - other) < 5 : channel == other);
 
-    /// <summary>Канал и диапазон по центральной частоте в килогерцах (так её отдаёт wlanapi).</summary>
     public static (int Channel, string Band) Channel(uint centerKhz)
     {
         var mhz = (int)(centerKhz / 1000);
@@ -241,7 +238,6 @@ internal static class NetworkQuality
         _ => "802.11"
     };
 
-    /// <summary>Запрос A с рекурсией: заголовок, одно имя, тип A, класс IN.</summary>
     public static byte[] DnsQuery(ushort id, string name)
     {
         var bytes = new List<byte>(32);

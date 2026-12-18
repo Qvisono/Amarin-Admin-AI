@@ -269,12 +269,6 @@ public sealed class SpendReportTests
     public void Credits_are_dollars_times_a_hundred() =>
         Assert.Equal(1234m, SpendReport.ToCredits(12.34m));
 
-    // ───────────────────────── «Всё время» ─────────────────────────
-    //
-    // Раньше этот отрезок был жёстким: сегодня минус потолок хранения, то есть всегда около
-    // года. Человек, потративший первые деньги неделю назад, видел ось на тринадцать месяцев
-    // и линию, прижатую к правому краю.
-
     [Fact]
     public void All_time_starts_at_the_first_spending_day()
     {
@@ -299,7 +293,6 @@ public sealed class SpendReportTests
         Assert.Equal(Today, report.Points[0].Date);
     }
 
-    /// <summary>Первая трата случилась сегодня — отрезок в один день, и это правда.</summary>
     [Fact]
     public void A_single_spending_day_gives_a_single_point() =>
         Assert.Single(SpendPeriods.Build(WithDays(("2026-09-18", 1m)), SpendPeriod.All, Today, null).Points);

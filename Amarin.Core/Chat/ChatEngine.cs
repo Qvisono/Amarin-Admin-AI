@@ -118,9 +118,6 @@ internal sealed partial class ChatEngine
         Whether to call the agent is your decision; which agent runs it is not.
         """;
 
-    /// <summary>
-    /// Правила выбора между быстрой, лёгкой и тяжёлой моделью для «Авто».
-    /// </summary>
     /// <remarks>
     /// Первая строка дословная: по ней тесты отличают запрос маршрутизатора от запроса чата
     /// в теле HTTP (<c>ParallelTurnTests</c>). Прежний текст описывал heavy формой сообщения
@@ -535,7 +532,6 @@ internal sealed partial class ChatEngine
     private IReadOnlyList<Instruction> ActiveInstructions(ChatSession? session = null) =>
         ChatProfile.Filter(_instructions?.EnabledSnapshot() ?? [], session?.Profile);
 
-    /// <summary>Текущий каталог подключённых инструментов профиля.</summary>
     internal Func<IReadOnlyList<ITool>>? McpTools { get; init; }
 
     private ToolRegistry CurrentToolRegistry()
@@ -549,7 +545,6 @@ internal sealed partial class ChatEngine
             .DistinctBy(tool => tool.Name, StringComparer.OrdinalIgnoreCase));
     }
 
-    /// <summary>Модель видит инструменты хода с учётом настроек и доступных инструкций.</summary>
     internal List<ToolDefinition> ToolsFor(IReadOnlyList<Instruction> instructions)
     {
         var registry = CurrentToolRegistry();
@@ -1122,9 +1117,6 @@ internal sealed partial class ChatEngine
         }
     }
 
-    /// <summary>
-    /// Вплетает написанное посреди хода в контекст следующего запроса.
-    /// </summary>
     /// <remarks>
     /// Показ этих сообщений — дело окна: оно их собрало, положило в ленту и нарисовало сразу при
     /// наборе. Здесь делается только копия для API, поэтому <c>OnUserAppended</c> никто не зовёт —

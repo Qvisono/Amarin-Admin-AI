@@ -15,11 +15,8 @@ namespace Amarin.Core;
 /// </remarks>
 public sealed partial class VeniceClient
 {
-    /// <summary>Идёт ли запрос к этой модели протоколом Anthropic.</summary>
-    /// <remarks>
-    /// У своего сервера, понимающего оба протокола, — по модели: Claude идёт родным протоколом
-    /// (там подписанное размышление), остальные модели — OpenAI-совместимым.
-    /// </remarks>
+    // У своего сервера, понимающего оба протокола, — по модели: Claude идёт родным протоколом
+    // (там подписанное размышление), остальные модели — OpenAI-совместимым.
     private static bool UsesAnthropic(string model, ApiCredential credential)
     {
         if (credential.Provider.IsCustom && credential.Endpoint is { } endpoint)

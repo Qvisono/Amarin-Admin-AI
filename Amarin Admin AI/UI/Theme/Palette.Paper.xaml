@@ -13,7 +13,6 @@
         спорить с её собственным тоном, а чёрная ложится на неё естественно.
     -->
 
-    <!-- Поверхности: тёплая бумага, ни одной белой -->
     <SolidColorBrush x:Key="Bg.Window"   Color="#FFEAE5DC"/>
     <SolidColorBrush x:Key="Bg.Sidebar"  Color="#FFE4DED4"/>
     <SolidColorBrush x:Key="Bg.Panel"    Color="#FFF2EEE6"/>
@@ -29,7 +28,6 @@
     <SolidColorBrush x:Key="Bg.Track"    Color="#FFC5BCAB"/>
     <SolidColorBrush x:Key="Bg.Elevated" Color="#FFB6AC9A"/>
 
-    <!-- Рамки -->
     <SolidColorBrush x:Key="Border.Subtle"  Color="#FFDED8CD"/>
     <SolidColorBrush x:Key="Border.Default" Color="#FFCFC8BA"/>
     <SolidColorBrush x:Key="Border.Strong"  Color="#FFA9A090"/>
@@ -46,12 +44,10 @@
     <SolidColorBrush x:Key="Text.OnAccent"  Color="#FFF2EEE6"/>
     <SolidColorBrush x:Key="Text.PrimaryTranslucent" Color="#E6000000"/>
 
-    <!-- Акцент (инвертированная заливка основных кнопок), уведён в тёплый уголь -->
     <SolidColorBrush x:Key="Accent.Fill"        Color="#FF2E2A26"/>
     <SolidColorBrush x:Key="Accent.FillHover"   Color="#FF14120F"/>
     <SolidColorBrush x:Key="Accent.FillPressed" Color="#FF4A443D"/>
 
-    <!-- Статусы: те же тона, что в Light, приглушены под бумагу -->
     <SolidColorBrush x:Key="Status.Success"       Color="#FF1F7A46"/>
     <SolidColorBrush x:Key="Status.SuccessSoft"   Color="#FF47755C"/>
     <SolidColorBrush x:Key="Status.Danger"        Color="#FFB62B1C"/>
@@ -60,15 +56,11 @@
     <SolidColorBrush x:Key="Status.WarningBorder" Color="#FFDBC99C"/>
     <SolidColorBrush x:Key="Status.WarningSurface" Color="#FFEDE4CE"/>
 
-    <!-- Оверлеи и прочее -->
     <SolidColorBrush x:Key="Overlay.Scrim" Color="#59000000"/>
     <SolidColorBrush x:Key="Overlay.Glass" Color="#48000000"/>
 
-    <!-- Подложка логотипов: одинакова в обеих темах, логотипы вендоров белые -->
     <SolidColorBrush x:Key="Brand.LogoChip" Color="#FF23211E"/>
 
-
-    <!-- Подсветка кода и ссылки в markdown -->
     <SolidColorBrush x:Key="Code.Inline"   Color="#FF7E5612"/>
     <SolidColorBrush x:Key="Code.Keyword"  Color="#FF1F4C8F"/>
     <SolidColorBrush x:Key="Code.Control"  Color="#FF6A3A96"/>

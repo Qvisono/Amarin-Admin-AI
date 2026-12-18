@@ -16,9 +16,6 @@ public readonly record struct BalanceRow(string Label, LlmProvider Provider, dec
 /// <param name="Unknown">Сколько ключей ещё не ответили: без них сумма занижена.</param>
 public readonly record struct BalanceTotal(decimal? Usd, decimal? Diem, int Unknown);
 
-/// <summary>
-/// Остатки всех ключей разом — то, из чего плашка в композере складывает сумму.
-/// </summary>
 /// <remarks>
 /// До версии 1.23.0 остаток был один: платил один ключ, и число приезжало даром на заголовках
 /// ответа Venice. Теперь платят несколько, и одно число перестало отвечать на вопрос «сколько
@@ -86,7 +83,6 @@ internal sealed class BalanceBook
         }
     }
 
-    /// <summary>Разбивка в том порядке, в каком ключи стоят в списке.</summary>
     public IReadOnlyList<BalanceRow> Breakdown(IReadOnlyList<ApiKeyEntry> keys)
     {
         var rows = new List<BalanceRow>();
@@ -247,7 +243,6 @@ internal sealed class BalanceBook
         Changed?.Invoke();
     }
 
-    /// <summary>Книга целиком — для сохранения между запусками.</summary>
     public IReadOnlyList<KeyBalance> Snapshot()
     {
         lock (_gate)
@@ -256,7 +251,6 @@ internal sealed class BalanceBook
         }
     }
 
-    /// <summary>Кладёт сохранённое между запусками.</summary>
     public void Restore(IReadOnlyList<KeyBalance> saved)
     {
         if (saved.Count == 0)

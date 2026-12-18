@@ -5,7 +5,6 @@ using Amarin.Core;
 
 namespace Amarin.UI;
 
-/// <summary>Строка шпаргалки: что делает и чем.</summary>
 internal sealed record HotkeySheetRow(string Title, string Gesture);
 
 /// <summary>
@@ -16,7 +15,6 @@ public partial class HotkeySheetOverlay : UserControl
 {
     public HotkeySheetOverlay() => InitializeComponent();
 
-    /// <summary>«Изменить сочетания» — хозяин открывает страницу настроек.</summary>
     internal event Action? EditRequested;
 
     internal static IReadOnlyList<HotkeySheetRow> BuildRows(IReadOnlyDictionary<string, string>? assignments)

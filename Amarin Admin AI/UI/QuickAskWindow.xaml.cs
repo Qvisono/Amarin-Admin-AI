@@ -58,19 +58,15 @@ public partial class QuickAskWindow : Window
 
     private bool _disposing;
 
-    /// <summary>Человек задал вопрос (Enter).</summary>
     internal event Action<string, IReadOnlyList<ImageAttachment>, IReadOnlyList<FileAttachment>>? Asked;
 
-    /// <summary>«Открыть в чате».</summary>
     internal event Action? OpenInChatRequested;
 
-    /// <summary>Esc, крестик или Alt+F4.</summary>
     internal event Action? HideByUser;
 
     /// <summary>Текст идущего ответа; null — ответа нет.</summary>
     internal Func<string?>? PendingText { get; set; }
 
-    /// <summary>Открытое размышление, которое провайдер уже прислал для этого хода.</summary>
     internal Func<ReasoningPreview?>? PendingReasoning { get; set; }
 
     /// <summary>Ждёт ли ход разрешения человека в главном окне.</summary>
@@ -96,7 +92,6 @@ public partial class QuickAskWindow : Window
         Input.SelectAll();
     }
 
-    /// <summary>Вопрос ушёл — ждём первых слов.</summary>
     internal void ShowWaiting()
     {
         ResetAnswerScrolling();
@@ -135,7 +130,6 @@ public partial class QuickAskWindow : Window
         UiMotion.Enter(StatusText, dy: 3, milliseconds: 105);
     }
 
-    /// <summary>Ответ закрыт: весь текст набело, подвал с моделью и ценой.</summary>
     internal void ShowFinal(string text, string meta)
     {
         _poll.Stop();
@@ -164,7 +158,6 @@ public partial class QuickAskWindow : Window
         RevealFooter();
     }
 
-    /// <summary>Прячет окно и забывает показанный ответ.</summary>
     internal void Reset()
     {
         _poll.Stop();
@@ -180,7 +173,6 @@ public partial class QuickAskWindow : Window
         Hide();
     }
 
-    /// <summary>Закрывает окно насовсем — программа выходит.</summary>
     internal void Shutdown()
     {
         _poll.Stop();
@@ -190,7 +182,6 @@ public partial class QuickAskWindow : Window
         Close();
     }
 
-    /// <summary>Текст ответа, как его показывает окно, — для «Копировать» и тестов.</summary>
     internal string ShownText => _shown;
 
     internal void RefreshStream()

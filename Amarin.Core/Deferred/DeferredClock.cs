@@ -81,7 +81,6 @@ internal static class DeferredClock
     public static DeferredFacts Now() =>
         new(DateTime.UtcNow, SystemSession.Uptime, SystemSession.BootUtc, SystemSession.SessionStartedUtc, SystemSession.AppStartedUtc, TimeZoneInfo.Local);
 
-    /// <summary>Пора ли выполнять задачу. Задачи по условию решает проверка (<see cref="NeedsProbe"/>).</summary>
     public static bool IsDue(DeferredTask task, DeferredFacts facts)
     {
         if (task.Status != DeferredStatus.Pending)

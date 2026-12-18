@@ -38,8 +38,6 @@ public sealed class RemoteMachineTests : IDisposable
 
     private static JsonElement Args(object value) => JsonSerializer.SerializeToElement(value);
 
-    // ───────────────────────── обёртка скрипта ─────────────────────────
-
     [Fact]
     public void The_script_travels_inside_as_base64_and_the_password_does_not_travel_at_all()
     {
@@ -80,8 +78,6 @@ public sealed class RemoteMachineTests : IDisposable
         Assert.True(result.Success, result.Output);
         Assert.Contains("got:Secret-Pass-42", result.Output, StringComparison.Ordinal);
     }
-
-    // ───────────────────────── шлюз ─────────────────────────
 
     [Fact]
     public void Only_powershell_and_machine_free_tools_reach_a_remote_target()
@@ -138,8 +134,6 @@ public sealed class RemoteMachineTests : IDisposable
 
         Assert.Equal("Сервер (srv-01)", Assert.Single(audit.ReadAll()).Target);
     }
-
-    // ───────────────────────── список машин ─────────────────────────
 
     [Fact]
     public void The_password_is_stored_encrypted_and_read_back()

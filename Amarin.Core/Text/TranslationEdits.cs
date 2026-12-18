@@ -1,6 +1,5 @@
 namespace Amarin.Core;
 
-/// <summary>Строка перевода в редакторе: ключ, оригинал, перевод и правил ли её человек.</summary>
 internal sealed record TranslationRow(string Key, string Original, string Translation, bool Edited);
 
 /// <summary>
@@ -81,7 +80,6 @@ internal static class TranslationEdits
         return result;
     }
 
-    /// <summary>Снимает пометку «правлено руками» — ключ снова доступен новому переводу.</summary>
     public static Dictionary<string, string> Unmark(IReadOnlyDictionary<string, string> map, string key)
     {
         var result = new Dictionary<string, string>(map, StringComparer.Ordinal);

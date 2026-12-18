@@ -5,9 +5,6 @@ using Amarin.Core;
 
 namespace Amarin.UI;
 
-/// <summary>
-/// Память о размере окна между запусками.
-/// </summary>
 /// <remarks>
 /// <para>
 /// Размер хранится в физических пикселях экрана, а не в <see cref="FrameworkElement.Width"/>.

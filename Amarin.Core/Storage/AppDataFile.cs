@@ -5,7 +5,6 @@ namespace Amarin.Core;
 
 internal static class AppDataFile
 {
-    /// <summary>Замок на каждый путь: писатели одного файла в этом процессе идут по очереди.</summary>
     private static readonly ConcurrentDictionary<string, object> Locks = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Сколько раз повторить подмену, если файл на миг занят чужим процессом.</summary>

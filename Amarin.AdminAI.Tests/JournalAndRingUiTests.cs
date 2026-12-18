@@ -34,8 +34,6 @@ public sealed class JournalAndRingUiTests
             .GetField("_context", BindingFlags.Instance | BindingFlags.NonPublic)!
             .GetValue(window)!;
 
-    // ───────────────────────── the ring ─────────────────────────
-
     [Fact]
     public void An_empty_context_draws_no_arc_at_all()
     {
@@ -48,7 +46,6 @@ public sealed class JournalAndRingUiTests
                     Named<TextBlock>(window, "ContextAmount").Text);
         });
 
-        // A zero-length ArcSegment is undefined in WPF, so the sliver is hidden rather than drawn.
         Assert.Equal(Visibility.Collapsed, visible);
         Assert.Equal("-", text);
     }
@@ -71,7 +68,6 @@ public sealed class JournalAndRingUiTests
         var figure = Assert.Single(Assert.IsType<PathGeometry>(geometry).Figures);
         var arc = Assert.IsType<ArcSegment>(Assert.Single(figure.Segments));
 
-        // Starting at twelve o'clock and sweeping half the dial lands at the bottom of the ring.
         Assert.Equal(9, figure.StartPoint.X, 3);
         Assert.Equal(2.5, figure.StartPoint.Y, 3);
         Assert.Equal(9, arc.Point.X, 3);
@@ -160,8 +156,6 @@ public sealed class JournalAndRingUiTests
             }
         }
     }
-
-    // ───────────────────────── the remark ─────────────────────────
 
     [Fact]
     public void The_models_remark_is_drawn_above_the_calls_it_introduces()
@@ -254,8 +248,6 @@ public sealed class JournalAndRingUiTests
 
         Assert.Equal(0, rows);
     }
-
-    // ───────────────────────── the journal ─────────────────────────
 
     [Fact]
     public void The_journal_opens_scoped_to_the_open_chat_and_closes_on_escape()

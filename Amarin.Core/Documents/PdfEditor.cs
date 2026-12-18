@@ -4,7 +4,6 @@ using UglyToad.PdfPig.Writer;
 
 namespace Amarin.Core;
 
-/// <summary>Правка PDF: оставить выбранные страницы, дописать другие PDF в конец.</summary>
 /// <remarks>
 /// Текст внутри страниц PDF не правится: формат хранит буквы с координатами, а не абзацы, и
 /// «замена слова» поехала бы вёрсткой. Для правки текста документ собирают заново
@@ -20,7 +19,6 @@ internal static class PdfEditor
         return PdfMerger.Merge([source], [selected]);
     }
 
-    /// <summary>Дописывает в конец страницы других PDF.</summary>
     public static byte[] Append(byte[] source, IReadOnlyList<byte[]> others)
     {
         var all = new List<byte[]> { source };

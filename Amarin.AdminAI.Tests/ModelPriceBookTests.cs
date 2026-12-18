@@ -4,13 +4,8 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Цены и возможности прямых провайдеров из открытого каталога OpenRouter.
-/// </summary>
-/// <remarks>
-/// OpenAI в списке моделей отдаёт голые идентификаторы, Anthropic — без цен. Без книги траты
-/// таких ответов были бы неизвестны, а у OpenAI ещё и не было бы ни картинок, ни уровней размышления.
-/// </remarks>
+// OpenAI в списке моделей отдаёт голые идентификаторы, Anthropic — без цен. Без книги траты
+// таких ответов были бы неизвестны, а у OpenAI ещё и не было бы ни картинок, ни уровней размышления.
 public sealed class ModelPriceBookTests : IDisposable
 {
     private const string Catalog = """

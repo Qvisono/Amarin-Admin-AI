@@ -21,7 +21,6 @@ public sealed class AutostartAuditTests : IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Временная папка, уборка по возможности.
         }
     }
 

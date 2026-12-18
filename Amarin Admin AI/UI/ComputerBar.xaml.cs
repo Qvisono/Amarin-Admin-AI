@@ -5,10 +5,8 @@ using Amarin.Core;
 
 namespace Amarin.UI;
 
-/// <summary>Что сейчас на плашке.</summary>
 internal enum ComputerBarMode
 {
-    /// <summary>Агент работает: текущий шаг и «Стоп».</summary>
     Step,
 
     /// <summary>Без человека: через сколько секунд агент возьмёт мышь, и «Отмена».</summary>

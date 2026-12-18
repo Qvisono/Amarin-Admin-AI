@@ -97,7 +97,6 @@ public sealed class FoxMindTests : IDisposable
         Assert.Equal(-2, reply.Mood);
     }
 
-    /// <summary>Сообщения подряд склеиваются в одну реакцию: три сообщения за паузу — один запрос.</summary>
     [Fact]
     public async Task Messages_in_a_row_are_glued_into_one_reaction()
     {

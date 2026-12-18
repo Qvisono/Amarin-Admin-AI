@@ -31,7 +31,6 @@ namespace Amarin.UI
         /// <summary>Обновления этого окна. Заводятся при первом обращении — после разметки.</summary>
         internal UpdateController Updates => _updates ??= CreateUpdates();
 
-        /// <summary>Выход с обновлением.</summary>
         internal UpdateExit Exit => _exit ??= new UpdateExit(Updates, UpdateFiles, new WindowExitHost(this));
 
         private IUpdateFiles UpdateFiles => _updateFiles ??= new InstallerUpdateFiles(() => _services?.DownloadHttp, UpdateInstaller.RealPath(Environment.ProcessPath));
@@ -110,7 +109,6 @@ namespace Amarin.UI
             RenderUpdates();
         }
 
-        /// <summary>Рисует плашку по тому, что сейчас известно. Одно место на все случаи.</summary>
         /// <remarks>
         /// Значок в шапке — всегда, плашку и версию в настройках — только построенные: созданные
         /// позже, они нарисуются сами (<see cref="LoadUpdatesUi"/> и создание оболочки).
@@ -246,7 +244,6 @@ namespace Amarin.UI
         /// </summary>
         private void UpdateBadgeCancelButton_Click(object sender, RoutedEventArgs e) => Updates.Cancel();
 
-        /// <summary>Настройки на странице «О программе» — карточка обновлений там.</summary>
         private void UpdateBadgeDetailsButton_Click(object sender, RoutedEventArgs e)
         {
             UpdateBadgeButton.IsChecked = false;
@@ -402,9 +399,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>
-        /// Красит пилюлю состояния.
-        /// </summary>
         /// <remarks>
         /// Кисти через <c>SetResourceReference</c>, а не литералом: захардкоженная кисть
         /// перестала бы менять тему вместе со всем остальным.
@@ -445,7 +439,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Скачанное обновление ждёт выхода.</summary>
         internal bool HasStagedUpdate => Updates.State.Staged is not null;
 
         /// <summary>
@@ -565,7 +558,6 @@ namespace Amarin.UI
             Exit.OnSessionEnding();
         }
 
-        /// <summary>Настройки, ходы, сохранение и перезапуск — то, что автомату даёт окно.</summary>
         private sealed class WindowUpdateApp(MainWindow window) : IUpdateApp
         {
             public bool AutoUpdate => window._services?.Settings.AutoCheckUpdates == true;
@@ -605,7 +597,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Окно вокруг выхода с обновлением.</summary>
         private sealed class WindowExitHost(MainWindow window) : IExitHost
         {
             public bool OwnsApplication => window.OwnsApplication;

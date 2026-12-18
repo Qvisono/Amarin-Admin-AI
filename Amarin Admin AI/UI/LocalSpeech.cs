@@ -42,7 +42,6 @@ internal static class LocalSpeech
         }
     }
 
-    /// <summary>Текст из WAV. Для рабочего потока: распознаватель работает синхронно.</summary>
     public static Task<string> RecognizeAsync(byte[] wav, RecognizerInfo recognizer, CancellationToken cancellationToken) =>
         Task.Run(() =>
         {

@@ -31,13 +31,11 @@ internal static class FileBlocks
     /// <summary>Сколько знаков подставлять: подсветка кода идёт на потоке окна.</summary>
     internal const int MaxChars = 100_000;
 
-    /// <summary>Инструменты, вызов которых в истории значит, что модель этот файл видела.</summary>
     private static readonly HashSet<string> FileTools = new(StringComparer.OrdinalIgnoreCase)
     {
         "read_file", "write_file", "edit_file"
     };
 
-    /// <summary>Что модель попросила показать: файл и, если нужна часть, строки.</summary>
     private sealed record FileRequest(string Path, int? First, int? Last);
 
     /// <summary>Текст ответа с подставленными файлами. Без блоков возвращается как есть.</summary>

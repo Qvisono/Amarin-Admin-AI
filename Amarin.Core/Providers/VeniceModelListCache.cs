@@ -3,9 +3,6 @@ namespace Amarin.Core;
 /// <summary>Итог загрузки каталога: список моделей либо понятная строка, почему его нет.</summary>
 internal readonly record struct CatalogLoad(IReadOnlyList<VeniceModelInfo>? Models, string? Error);
 
-/// <summary>
-/// Списки моделей — по одному на провайдера.
-/// </summary>
 /// <remarks>
 /// До версии 1.23.0 список был один: активный ключ задавал провайдера всем слотам сразу, и
 /// показывать было нечего, кроме моделей этого ключа. Теперь слот выбирается из моделей любого
@@ -64,7 +61,6 @@ internal sealed class VeniceModelListCache
     /// </remarks>
     private LlmProvider Default => _keys?.CurrentProvider ?? LlmProvider.Venice;
 
-    /// <summary>Список провайдера выбранного ключа, если он уже загружен.</summary>
     public IReadOnlyList<VeniceModelInfo>? Cached => CachedFor(Default);
 
     /// <summary>Загруженный список провайдера. <c>null</c> — удачной загрузки ещё не было.</summary>
@@ -225,7 +221,6 @@ internal sealed class VeniceModelListCache
         }
     }
 
-    /// <summary>Один список со своим замком: провайдеры грузятся независимо.</summary>
     private sealed class Entry
     {
         public Lock Gate { get; } = new();

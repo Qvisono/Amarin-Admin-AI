@@ -26,9 +26,6 @@ namespace Amarin.UI;
 /// </remarks>
 public partial class GuideShot : UserControl
 {
-    /// <summary>
-    /// Путь к папке с картинками гайда.
-    /// </summary>
     /// <remarks>
     /// Адрес обязан быть квалифицирован именем сборки: голый <c>/Assets/...</c> резолвится
     /// относительно <see cref="Application.ResourceAssembly"/>, а под тестовым раннером и в

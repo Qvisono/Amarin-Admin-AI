@@ -7,9 +7,6 @@ using static Amarin.Computer.ComputerNative;
 
 namespace Amarin.Computer;
 
-/// <summary>
-/// Экран, окна, мышь и клавиатура этого ПК для агента (<see cref="IComputer"/>).
-/// </summary>
 /// <remarks>
 /// <para>
 /// Только исполняет: что можно трогать, решает ядро (<see cref="ComputerSafety"/>). Здесь —
@@ -27,7 +24,6 @@ internal sealed class WindowsComputer : IComputer
     /// <summary>Сколько ждать UI Automation: зависшая программа не должна держать агента вечно.</summary>
     private static readonly TimeSpan AutomationTimeout = TimeSpan.FromSeconds(8);
 
-    /// <summary>Пауза между событиями ввода: программам нужно время разобрать нажатие.</summary>
     private static readonly TimeSpan InputGap = TimeSpan.FromMilliseconds(40);
 
     /// <summary>Сколько знаков уходит одним вызовом <c>SendInput</c>.</summary>
@@ -304,9 +300,6 @@ internal sealed class WindowsComputer : IComputer
 
     public IDisposable Hold() => new AwakeRequest();
 
-    // ───────────────────────── окна ─────────────────────────
-
-    /// <summary>Окно, которое человек видит отдельным окном, — как его показывает Alt+Tab.</summary>
     private static bool Listed(IntPtr hwnd)
     {
         if (!IsWindowVisible(hwnd) || Cloaked(hwnd))
@@ -355,7 +348,6 @@ internal sealed class WindowsComputer : IComputer
             hwnd == foreground);
     }
 
-    /// <summary>Что это за окно — для правил ядра: консоль, «Выполнить», Проводник, выбор файла.</summary>
     internal static ComputerWindowKind KindOf(IntPtr hwnd, string className, string process)
     {
         if (className is "ConsoleWindowClass" or "CASCADIA_HOSTING_WINDOW_CLASS" or "PseudoConsoleWindow" or "mintty" ||
@@ -569,8 +561,6 @@ internal sealed class WindowsComputer : IComputer
         }
     }
 
-    // ───────────────────────── ввод ─────────────────────────
-
     private static async Task MoveAsync(ScreenPoint point, CancellationToken cancellationToken)
     {
         Send(Absolute(point));
@@ -585,7 +575,6 @@ internal sealed class WindowsComputer : IComputer
         await Task.Delay(InputGap, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Абсолютное перемещение по всему виртуальному столу — на любой монитор.</summary>
     internal static Input Absolute(ScreenPoint point)
     {
         var left = GetSystemMetrics(SmXVirtualScreen);

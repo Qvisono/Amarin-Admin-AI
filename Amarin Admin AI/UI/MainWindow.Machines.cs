@@ -56,7 +56,6 @@ namespace Amarin.UI
             AutomationPage.ShowMachinesTab();
         }
 
-        /// <summary>Список машин изменился — выбор в чате перечитывает его.</summary>
         private void OnMachinesChanged() => RefreshTargetPicker();
     }
 }

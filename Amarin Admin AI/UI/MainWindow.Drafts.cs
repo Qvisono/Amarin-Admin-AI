@@ -53,7 +53,6 @@ namespace Amarin.UI
         private ChatDraftContent CaptureDraft() =>
             new(MessageTextBox.Text, [.. _pendingQuotes], [.. _pendingImages], [.. _pendingFiles]);
 
-        /// <summary>Записывает черновик чата в фоне, в очередь за прежними записями.</summary>
         private void SaveDraft(ChatSession session)
         {
             if (_services is null)
@@ -97,7 +96,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Открыли чат: возвращаем его черновик, если он есть.</summary>
         private void RestoreDraft(ChatSession session)
         {
             if (_services is null)

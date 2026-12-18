@@ -13,7 +13,6 @@ public class ChatStoreBenchmarks
     private Fixture? _fixture;
     private int _tick;
 
-    /// <summary>Вопросов и ответов в переписке.</summary>
     [Params(60)]
     public int Turns { get; set; }
 
@@ -29,7 +28,6 @@ public class ChatStoreBenchmarks
         Fixtures.Delete(Ready.Root);
     }
 
-    /// <summary>Синхронная часть сохранения — то, что ждёт поток окна.</summary>
     [Benchmark]
     public void SaveOnUiThread()
     {
@@ -56,7 +54,6 @@ public class ChatStoreBenchmarks
     [Benchmark]
     public int Load() => Ready.Store.TryLoad(Ready.Session.Id)?.Messages.Count ?? 0;
 
-    /// <summary>Хранилище с описью на полтысячи чатов и большая переписка, которую дописывает ход.</summary>
     private sealed class Fixture
     {
         private readonly string[] _answers;
@@ -87,7 +84,6 @@ public class ChatStoreBenchmarks
 
         public ChatSession Session { get; }
 
-        /// <summary>Ход дописал ответ: время и текст последнего сообщения поменялись.</summary>
         public void Touch(int tick)
         {
             Session.UpdatedAt = Session.UpdatedAt.AddSeconds(1);

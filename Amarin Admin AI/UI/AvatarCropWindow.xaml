@@ -22,7 +22,6 @@
         </ResourceDictionary>
     </Window.Resources>
 
-    <!-- Outer margin leaves room for the drop shadow. -->
     <Grid Margin="24">
         <Border x:Name="Card" Background="{DynamicResource Bg.Panel}"
                 BorderBrush="{DynamicResource Border.Default}" BorderThickness="1"

@@ -2,10 +2,8 @@ using System.Text.Json;
 
 namespace Amarin.Core;
 
-/// <summary>Чем кончилась отправка одной переписки в другой профиль.</summary>
 internal enum ChatTransferResult
 {
-    /// <summary>Переписка легла в профиль, и он её видит в своём списке.</summary>
     Sent,
 
     /// <summary>Профиля больше нет (удалили, пока было открыто меню).</summary>
@@ -18,7 +16,6 @@ internal enum ChatTransferResult
     Failed
 }
 
-/// <summary>Итог по одной переписке: откуда она и под каким идентификатором легла там.</summary>
 internal readonly record struct ChatTransferOutcome(string SourceId, ChatTransferResult Result, string? ChatId)
 {
     public bool Sent => Result == ChatTransferResult.Sent;

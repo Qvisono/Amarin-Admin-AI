@@ -20,7 +20,6 @@ public enum McpTransportKind
     Http
 }
 
-/// <summary>Сервер MCP из «Подключений».</summary>
 public sealed class McpServerConfig
 {
     public string Id { get; set; } = "";
@@ -47,7 +46,6 @@ public sealed class McpServerConfig
     public List<string> ReadOnlyTools { get; set; } = [];
 }
 
-/// <summary>Инструмент, который объявил сервер.</summary>
 public sealed record McpToolInfo(string Name, string Description, JsonElement InputSchema);
 
 /// <summary>Ошибка разговора с сервером — текстом, который можно показать человеку.</summary>
@@ -56,7 +54,6 @@ public sealed class McpException(string message) : Exception(message);
 /// <summary>Способ доставки сообщений JSON-RPC.</summary>
 internal interface IMcpTransport : IAsyncDisposable
 {
-    /// <summary>Отправляет запрос и ждёт ответ с тем же id.</summary>
     Task<JsonElement> RequestAsync(JsonObject message, int id, CancellationToken cancellationToken);
 
     /// <summary>Отправляет уведомление — ответа на него не бывает.</summary>
@@ -73,7 +70,6 @@ internal interface IMcpTransport : IAsyncDisposable
 /// </summary>
 internal sealed class McpSession : IAsyncDisposable
 {
-    /// <summary>Версии, которые мы знаем; первая — та, что предлагаем.</summary>
     internal static readonly string[] KnownVersions = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
     private readonly IMcpTransport _transport;
@@ -164,7 +160,6 @@ internal sealed class McpSession : IAsyncDisposable
 /// <summary>Разбор ответов JSON-RPC и MCP — чистые функции, их проверяют тесты без сервера.</summary>
 internal static partial class McpProtocol
 {
-    /// <summary>Сколько текста ответа отдавать модели.</summary>
     public const int ResultLimit = 20_000;
 
     public static JsonElement ResultOf(JsonElement response)
@@ -744,7 +739,6 @@ internal sealed class McpHost : IAsyncDisposable
         return tools;
     }
 
-    /// <summary>«Проверить связь»: поднимает сессию заново и записывает список инструментов.</summary>
     public async Task<IReadOnlyList<McpToolInfo>> ProbeAsync(McpServerConfig server, CancellationToken cancellationToken)
     {
         await StopAsync(server.Id).ConfigureAwait(false);

@@ -21,17 +21,14 @@ internal static partial class FoxMemory
     /// </summary>
     public const int MaxExchanges = 50;
 
-    /// <summary>Сколько последних разговоров уходит модели в новом разговоре.</summary>
     public const int ExchangesInTalk = 6;
 
-    /// <summary>Сколько заметок о человеке помнит.</summary>
     public const int MaxNotes = 24;
 
     public const int HumanLimit = 300;
     public const int RosaLimit = 200;
     public const int NoteLimit = 120;
 
-    /// <summary>Разговор состоялся: слова человека и ответ Розы. Старые вытесняются.</summary>
     public static void AddExchange(FoxState state, string human, string rosa, DateTime now)
     {
         human = Cut(human.Trim(), HumanLimit);

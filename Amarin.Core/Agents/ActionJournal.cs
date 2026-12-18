@@ -40,7 +40,6 @@ public sealed record JournalEntry(
 /// </remarks>
 internal static class ActionJournal
 {
-    /// <summary>Actions of one loaded session, newest first.</summary>
     public static IReadOnlyList<JournalEntry> FromSession(ChatSession? session)
     {
         var entries = new List<JournalEntry>();

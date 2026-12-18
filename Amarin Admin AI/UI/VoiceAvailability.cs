@@ -9,7 +9,6 @@ internal enum VoiceRoute
     /// <summary>Распознаватель Windows для языка речи.</summary>
     Local,
 
-    /// <summary>Облачная модель, для провайдера которой есть ключ.</summary>
     Cloud,
 
     /// <summary>Выбрано «На этом ПК», а распознавателя для языка в Windows нет.</summary>

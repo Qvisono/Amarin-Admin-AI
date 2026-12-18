@@ -220,7 +220,6 @@ public sealed class CustomizePageTests
         Assert.NotNull(names.Agent);
     }
 
-    /// <summary>Рамка-карточка, в которой лежит элемент.</summary>
     private static Border Frame(FrameworkElement element)
     {
         DependencyObject? node = element;
@@ -236,13 +235,8 @@ public sealed class CustomizePageTests
         throw new InvalidOperationException($"у {element.GetType().Name} нет рамки-карточки");
     }
 
-    /// <summary>
-    /// Столбец страницы настроек — содержимое её прокрутки.
-    /// </summary>
-    /// <remarks>
-    /// От прокрутки, а не от родителя поля: поля лежат внутри карточек, и их прямой родитель —
-    /// уже не страница.
-    /// </remarks>
+    // От прокрутки, а не от родителя поля: поля лежат внутри карточек, и их прямой родитель —
+    // уже не страница.
     private static Panel Page(MainWindow window, string scroll)
     {
         // Страница с подстраницами — хост SettingsDrill: её строки лежат в первом ребёнке, корне.

@@ -19,7 +19,6 @@ internal interface IDeferredHost
     /// </summary>
     Task<DeferredOutcome?> RunAsync(DeferredTask task, TimeSpan? late, CancellationToken cancellationToken);
 
-    /// <summary>Задача закончилась: карточка с мелодией.</summary>
     void Completed(DeferredTask task, DeferredOutcome outcome);
 }
 
@@ -121,16 +120,12 @@ internal sealed class DeferredRunner : IDisposable
         Poke();
     }
 
-    // ───────────────────────── действия человека ─────────────────────────
-
-    /// <summary>«Готово» на карточке напоминания.</summary>
     public void Acknowledge(string id) => _book.Update(id, task =>
     {
         task.AwaitingAckSinceUtc = null;
         task.MissedWhileUnacked = 0;
     });
 
-    /// <summary>«Отложить»: этот срок переносится, следующий регулярный — по-прежнему.</summary>
     public void Snooze(string id, DateTime untilUtc) => _book.Update(id, task =>
     {
         task.AwaitingAckSinceUtc = null;
@@ -178,8 +173,6 @@ internal sealed class DeferredRunner : IDisposable
         }
     });
 
-    // ───────────────────────── проверка ─────────────────────────
-
     private async Task TickQuietlyAsync()
     {
         try
@@ -197,7 +190,6 @@ internal sealed class DeferredRunner : IDisposable
         }
     }
 
-    /// <summary>Одна проверка: поднять прерванное, выполнить наступившее, проверить условия.</summary>
     internal async Task TickAsync()
     {
         if (!await _busy.WaitAsync(0).ConfigureAwait(false))

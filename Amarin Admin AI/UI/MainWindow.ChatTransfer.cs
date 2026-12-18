@@ -65,7 +65,6 @@ namespace Amarin.UI
             return _transferring || ids.Any(Turns.IsBusy) ? "S.ChatList.TransferBusy" : null;
         }
 
-        /// <summary>Второе меню на том же месте — профили, куда отправить или перенести.</summary>
         private void OpenTransferMenu(
             FrameworkElement anchor,
             IReadOnlyList<string> ids,
@@ -87,9 +86,6 @@ namespace Amarin.UI
 
         private List<UserProfile> TransferTargets() => _services?.ProfileRegistry.Others() ?? [];
 
-        /// <summary>
-        /// Отправляет копии выбранных чатов в профиль или переносит их туда.
-        /// </summary>
         /// <remarks>
         /// Чтение, копирование и запись — в фоне, одним пакетом (<see cref="ChatTransfer.Send"/>).
         /// Перенос — копия и удаление здесь тем же путём, что и «Удалить», но без вопроса: переписка

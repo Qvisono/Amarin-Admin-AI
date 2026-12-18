@@ -176,7 +176,6 @@ public sealed class ReflectionNameGuardTests
         return false;
     }
 
-    /// <summary>Тип программы, прочитанный из метаданных: имя, имена членов и имя предка.</summary>
     private sealed record ProgramType(string Name, string FullName, HashSet<string> Members, string? BaseType);
 
     /// <summary>

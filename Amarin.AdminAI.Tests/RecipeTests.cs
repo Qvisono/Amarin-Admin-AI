@@ -31,8 +31,6 @@ public sealed class RecipeTests : IDisposable
     private static Dictionary<string, string> Values(params (string Name, string Value)[] pairs) =>
         pairs.ToDictionary(pair => pair.Name, pair => pair.Value, StringComparer.Ordinal);
 
-    // ───────────────────────── шаблон ─────────────────────────
-
     [Fact]
     public void Placeholders_are_listed_once_in_order_of_appearance()
     {
@@ -87,8 +85,6 @@ public sealed class RecipeTests : IDisposable
         Assert.Equal([new RecipeParameter("keep", "old"), new RecipeParameter("added", "")], parameters);
     }
 
-    // ───────────────────────── правила ─────────────────────────
-
     [Theory]
     [InlineData("web_search", false)]
     [InlineData("init_agent", false)]
@@ -114,8 +110,6 @@ public sealed class RecipeTests : IDisposable
     [Fact]
     public void A_call_with_unreadable_arguments_becomes_an_empty_recipe_to_fix() =>
         Assert.Equal("{}", RecipeRules.FromCall("registry", "not json at all", "x").Arguments);
-
-    // ───────────────────────── библиотека ─────────────────────────
 
     [Fact]
     public void Recipes_are_saved_one_file_each_and_read_back_by_name()
@@ -179,8 +173,6 @@ public sealed class RecipeTests : IDisposable
         Assert.Equal(DataCategory.Settings, DataBundle.CategoryOf("recipes/abc.json"));
         Assert.Contains(RecipeLibrary.FolderName, ProfileDataWiper.DefaultProfileFolders);
     }
-
-    // ───────────────────────── запуск ─────────────────────────
 
     private static RecipeRunner Runner(ApprovalMode mode, List<JsonElement> ran, AuditLog? audit = null)
     {
@@ -249,8 +241,6 @@ public sealed class RecipeTests : IDisposable
         Assert.Equal("write_file", entry.Tool);
         Assert.Equal(Loc.Format("S.Recipe.Origin", "Заметка"), entry.Agent);
     }
-
-    // ───────────────────────── страница без окна ─────────────────────────
 
     [Fact]
     public void A_draft_needs_a_name_a_known_runnable_tool_and_an_object()

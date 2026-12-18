@@ -7,7 +7,6 @@ namespace Amarin.Core;
 /// <param name="AtShutdown">Записано в момент выключения Windows, а не периодически.</param>
 internal sealed record SessionSnapshotFile(DateTime TakenUtc, bool AtShutdown, IReadOnlyList<OpenProgram> Programs);
 
-/// <summary>Чем кончился возврат программ.</summary>
 internal sealed record RestoreResult(IReadOnlyList<string> Opened, IReadOnlyList<string> Failed, bool NothingToDo);
 
 /// <summary>

@@ -146,14 +146,9 @@ public sealed partial class VeniceClient
         return result.Data;
     }
 
-    /// <summary>
-    /// Каталог OpenRouter, приведённый к тому же виду, что и каталог Venice.
-    /// </summary>
-    /// <remarks>
-    /// Каталог общий для всех слотов: фильтр tools исключил бы Decisions, которые нужны
-    /// маршрутизатору и SynGuard. Без output_modalities OpenRouter возвращает только текстовые
-    /// модели, поэтому обе выходные модальности запрашиваем явно.
-    /// </remarks>
+    // Каталог общий для всех слотов: фильтр tools исключил бы Decisions, которые нужны
+    // маршрутизатору и SynGuard. Без output_modalities OpenRouter возвращает только текстовые
+    // модели, поэтому обе выходные модальности запрашиваем явно.
     private async Task<IReadOnlyList<VeniceModelInfo>> ListOpenRouterModelsAsync(
         ApiCredential credential,
         CancellationToken cancellationToken)

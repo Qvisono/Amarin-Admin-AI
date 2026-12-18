@@ -41,8 +41,6 @@ namespace Amarin.UI
 
         private string ActiveProfileId => _services?.ProfileRegistry.ActiveProfileId ?? "";
 
-        // ───────────────────────── экспорт ─────────────────────────
-
         private void DataExportButton_Click(object sender, RoutedEventArgs e) => Detached.Run(OpenExportAsync(), "open_export");
 
         private async Task OpenExportAsync()
@@ -219,15 +217,29 @@ namespace Amarin.UI
                 // Экспорт читает чаты прямо с диска, а хранилище пишет их в фоне: без этого
                 // в архив попала бы переписка без последнего ответа. Журнал трат так же копит
                 // списания в памяти.
-                _services.ChatStore.Flush();
-                _services.Ledger.Flush();
+                if (chosen.HasFlag(DataCategory.Chats))
+                {
+                    FlushPendingPersists();
+                }
+
+                if ((chosen.HasFlag(DataCategory.Chats) && !_services.ChatStore.TryFlush()) ||
+                    (chosen.HasFlag(DataCategory.Settings) && !_services.Ledger.TryFlush()))
+                {
+                    throw new IOException(Loc.Get("S.Profile.FlushFailed"));
+                }
+
                 await Task.Run(() => WriteExport(root, profileId, path, chosen, password));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or
                                            System.Security.Cryptography.CryptographicException)
             {
                 // Человеку — что делать дальше, а не текст исключения.
-                ExportErrorText.Text = Loc.Get("S.Bundle.Export.Failed");
+                ExportErrorText.Text = Loc.Get(ex switch
+                {
+                    DataBundleExportException { Error: DataBundleError.EmptyArchive } => "S.Bundle.Export.Empty",
+                    DataBundleExportException failure => DataBundle.ErrorKey(failure.Error),
+                    _ => "S.Bundle.Export.Failed"
+                });
                 ExportErrorText.Visibility = Visibility.Visible;
                 UpdateExportSummary();
                 return;
@@ -312,8 +324,6 @@ namespace Amarin.UI
                 e.Handled = true;
             }
         }
-
-        // ───────────────────────── импорт ─────────────────────────
 
         private void DataImportButton_Click(object sender, RoutedEventArgs e) => Detached.Run(OpenImportAsync(), "open_import");
 
@@ -406,7 +416,6 @@ namespace Amarin.UI
             DataImportApplyButton.IsEnabled = true;
         }
 
-        /// <summary>Человеческое число в строке категории: чатов, профилей, языков.</summary>
         private static string CountLabel(DataBundleCategoryInfo info) => info.Category switch
         {
             DataCategory.Chats => Loc.Format("S.Bundle.Import.ChatsCount", info.Items),
@@ -461,6 +470,13 @@ namespace Amarin.UI
                 return;
             }
 
+            if (!TryPauseSchedule(out var pause))
+            {
+                ShowImportError("S.Schedule.Busy");
+                return;
+            }
+
+            using var schedulePause = pause;
             var mode = ImportReplaceChoice.IsChecked == true ? DataImportMode.Replace : DataImportMode.Merge;
             var archive = _importArchive;
             var root = AppPaths.Root;
@@ -468,6 +484,12 @@ namespace Amarin.UI
 
             // Открытый чат ещё не на диске, а замена вот-вот снесёт папку чатов.
             PersistCurrent();
+            FlushPendingPersists();
+            if (!_services.ChatStore.TryFlush() || !_services.Ledger.TryFlush())
+            {
+                ShowImportError("S.Profile.FlushFailed");
+                return;
+            }
 
             _bundleBusy = true;
             DataImportApplyButton.IsEnabled = false;
@@ -486,7 +508,6 @@ namespace Amarin.UI
                 // Раскладка подменяет файлы чатов мимо хранилища. Отложенная запись, застигнутая
                 // ею врасплох, легла бы поверх только что импортированного. Память Розы — так же.
                 _fox?.BeginImport();
-                _services.ChatStore.Flush();
                 var ledger = _services.Ledger;
                 var audit = _services.Audit;
                 result = await Task.Run(() =>
@@ -529,6 +550,10 @@ namespace Amarin.UI
             if (chats > 0)
             {
                 parts.Add(Loc.Format("S.Bundle.Import.ChatsCount", chats));
+            }
+            else if (result.LayoutChanged)
+            {
+                parts.Add(Loc.Get("S.Bundle.Import.Layout"));
             }
 
             if (result.ProfilesAdded > 0)
@@ -619,7 +644,6 @@ namespace Amarin.UI
             ForgetImportPlainCopy();
         }
 
-        /// <summary>Удаляет расшифрованную копию архива, если она есть.</summary>
         private void ForgetImportPlainCopy()
         {
             TryDeleteFile(_importPlainCopy);
@@ -737,8 +761,6 @@ namespace Amarin.UI
             DataImportApplyButton.Visibility = Visibility.Collapsed;
             DataImportCancelButton.SetResourceReference(ContentControl.ContentProperty, "S.Common.Close");
         }
-
-        // ───────────────────────── общее ─────────────────────────
 
         /// <summary>
         /// Строка категории с галочкой.

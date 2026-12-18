@@ -9,7 +9,6 @@ namespace Amarin.Core;
 /// </summary>
 internal sealed partial class ChatEngine
 {
-    /// <summary>Portrait — an infographic is read top to bottom.</summary>
     private const string InfographicRatio = "3:4";
 
     private const string BriefSystemPrompt = """

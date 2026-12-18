@@ -66,7 +66,6 @@ public static class PasswordEnvelope
     private static readonly int HeaderBytes = Magic.Length + 1 + 4 + SaltBytes + PrefixBytes + CheckBytes;
     private static readonly byte[] CheckLabel = "Amarin envelope password check"u8.ToArray();
 
-    /// <summary>Файл начинается с метки конверта.</summary>
     public static bool IsSealed(string path)
     {
         try

@@ -24,14 +24,12 @@ public enum HealthArea
     Updates
 }
 
-/// <summary>Одна карточка панели: итог и факты, по которым он выставлен.</summary>
 public sealed class HealthCard
 {
     public HealthArea Area { get; set; }
 
     public HealthStatus Status { get; set; }
 
-    /// <summary>Факты целыми фразами — из них собирается просьба «Разобраться».</summary>
     public List<string> Facts { get; set; } = [];
 
     /// <summary>
@@ -370,7 +368,6 @@ internal static class HealthRules
             ? card.Ask
             : Request(Loc.Format("S.Health.Ask.FallbackIntro", Loc.Get(TitleKey(card.Area))), card.Facts, "S.Health.AskOutro", introIsText: true);
 
-    /// <summary>Вступление, факты строками «- …», просьба.</summary>
     private static string Request(string intro, IEnumerable<string> facts, string taskKey, bool introIsText = false)
     {
         var text = new StringBuilder();

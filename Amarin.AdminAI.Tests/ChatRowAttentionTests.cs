@@ -28,13 +28,11 @@ public sealed class ChatRowAttentionTests
     private const double RowWidth = 184;
     private const double RowHeight = 32;
 
-    /// <summary>Пик вспышки — то же значение, что стоит в анимации шаблона.</summary>
     private const double FlashPeak = 0.22;
 
     private static MainWindow Window() =>
         Application.Current.Windows.OfType<MainWindow>().Single();
 
-    /// <summary>Строка списка вне панели: стиль лежит в ресурсах боковой колонки.</summary>
     private static (Border Host, Button Row) BuildRow()
     {
         var panel = (Panel)Window().FindName("ChatListPanel")!;

@@ -3,7 +3,6 @@ using Amarin.Core;
 
 namespace Amarin.UI;
 
-/// <summary>Играет мелодии отложенных задач (<see cref="ChimeSynth"/>).</summary>
 /// <remarks>
 /// Байты мелодии собираются при первом звуке и запоминаются: запуску программы синтез не нужен.
 /// Проигрыватель живёт, пока звучит: <see cref="SoundPlayer.Play"/> играет в фоне, и собранный

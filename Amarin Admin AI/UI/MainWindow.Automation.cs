@@ -3,7 +3,6 @@ using Amarin.Core;
 
 namespace Amarin.UI
 {
-    /// <summary>Мост между страницей «Автоматизация» (рецепты) и главным окном.</summary>
     public partial class MainWindow
     {
         private void NavAutomation_Checked(object sender, RoutedEventArgs e)

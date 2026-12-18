@@ -114,7 +114,6 @@ public sealed class ChatZoomSurvivalTests
     [Fact]
     public void Opening_settings_keeps_the_zoom()
     {
-        // Настройки лежат поверх ленты, и возвращаются из них к тому же чату.
         var scale = WithChat(window =>
         {
             var layer = (ChatZoomHost)window.FindName("ChatZoomLayer")!;

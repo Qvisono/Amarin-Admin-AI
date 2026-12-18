@@ -30,7 +30,6 @@ internal sealed record AppConfiguration(
             .AddEnvironmentVariables()
             .Build());
 
-    /// <summary>Разбор уже собранной конфигурации. Отдельно от чтения — его зовут тесты.</summary>
     public static AppConfiguration From(IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);

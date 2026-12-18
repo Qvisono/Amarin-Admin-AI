@@ -70,13 +70,11 @@ internal static class FoxWill
         return options[^1].Activity;
     }
 
-    /// <summary>Ниже этих сил Роза устал: лежит и засыпает охотнее, чем бегает.</summary>
     public const double Tired = 30;
 
     /// <summary>Выше этих сил Роза бодр: игры весят больше.</summary>
     public const double Lively = 70;
 
-    /// <summary>Сколько сил забирает занятие; отрицательное — отдых.</summary>
     public static double Cost(string activity) => activity switch
     {
         Chase or Catch or Fetch => 12,

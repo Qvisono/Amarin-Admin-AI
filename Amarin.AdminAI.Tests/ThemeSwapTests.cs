@@ -37,7 +37,6 @@ public sealed class ThemeSwapTests
         Status = AssistantStatus.Complete
     };
 
-    /// <summary>Любая другая палитра: <see cref="ThemeManager.Apply"/> на своей же выходит сразу.</summary>
     private static AppTheme Other(AppTheme current) =>
         ThemeCatalog.Presets.First(preset => preset.Theme != current).Theme;
 

@@ -10,7 +10,7 @@
     </UserControl.Resources>
 
     <Grid>
-        <!-- ═══════════ СПИСОК ═══════════ -->
+
         <Grid x:Name="ListPane">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -69,7 +69,6 @@
             </ScrollViewer>
         </Grid>
 
-        <!-- ═══════════ РЕДАКТОР ═══════════ -->
         <Grid x:Name="EditorPane" Visibility="Collapsed">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>

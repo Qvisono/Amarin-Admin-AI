@@ -122,7 +122,6 @@ internal static class CodeHighlighterFixes
         return any ? new PatchedLanguage(language, rules) : null;
     }
 
-    /// <summary>Встроенный язык с исправленными правилами; остальное — от него самого.</summary>
     private sealed class PatchedLanguage(ILanguage inner, IList<LanguageRule> rules) : ILanguage
     {
         public string Id => inner.Id;

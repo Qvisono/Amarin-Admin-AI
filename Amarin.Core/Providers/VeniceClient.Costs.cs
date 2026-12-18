@@ -156,13 +156,8 @@ public sealed partial class VeniceClient
     /// </summary>
     private ApiCredential VeniceCredential() => _options.VeniceCredential;
 
-    /// <summary>
-    /// Отказ, который читает модель.
-    /// </summary>
-    /// <remarks>
-    /// Пишем ей, что делать дальше, а не только что пошло не так: иначе она повторяет вызов
-    /// раунд за раундом, пока не кончатся попытки, и человек платит за каждый.
-    /// </remarks>
+    // Пишем ей, что делать дальше, а не только что пошло не так: иначе она повторяет вызов
+    // раунд за раундом, пока не кончатся попытки, и человек платит за каждый.
     private static ApiCredential RequireVenice(ApiCredential credential, string what)
     {
         if (credential.IsEmpty)

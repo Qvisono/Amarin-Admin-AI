@@ -13,7 +13,6 @@ namespace Amarin.Tools;
 /// <param name="InheritOnly">Только для наследников: к самому объекту не относится.</param>
 internal sealed record AceView(SecurityIdentifier Sid, string Who, int Rights, bool Allow, bool Inherited, bool InheritOnly);
 
-/// <summary>Чем кончилось пробное открытие объекта.</summary>
 internal enum ProbeResult
 {
     Ok,

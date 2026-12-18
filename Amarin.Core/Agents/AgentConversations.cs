@@ -104,7 +104,6 @@ internal sealed class AgentConversations
         Changed?.Invoke();
     }
 
-    /// <summary>Агент ответил ещё раз: уровень и переписка — свежие.</summary>
     public void Update(AgentConversation conversation, string tier, IReadOnlyList<ChatMessage> history)
     {
         conversation.Tier = tier;

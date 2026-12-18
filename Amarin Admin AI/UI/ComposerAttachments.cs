@@ -5,7 +5,6 @@ using Microsoft.Win32;
 
 namespace Amarin.UI;
 
-/// <summary>Выбор и проверка изображений и документов для полей ввода чата.</summary>
 internal static class ComposerAttachments
 {
     private const int MaxImages = 10;

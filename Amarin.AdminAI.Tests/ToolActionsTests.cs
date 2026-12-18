@@ -12,8 +12,6 @@ public sealed class ToolActionsTests
 {
     private static JsonElement Args(object value) => JsonSerializer.SerializeToElement(value);
 
-    // ───────────────────────── классификация ─────────────────────────
-
     [Theory]
     [InlineData("windows_service", "set_start_type")]
     [InlineData("startup_programs", "disable")]
@@ -105,8 +103,6 @@ public sealed class ToolActionsTests
         Assert.False(ProtectedSystemTargets.TryGetServiceBlock(arguments, out _, _ => "WinDefend"));
     }
 
-    // ───────────────────────── службы ─────────────────────────
-
     [Theory]
     [InlineData("automatic", "auto")]
     [InlineData("automatic_delayed", "delayed-auto")]
@@ -125,8 +121,6 @@ public sealed class ToolActionsTests
     [InlineData("")]
     public void Unknown_start_types_are_refused(string given) =>
         Assert.False(ServiceCommands.TryStartType(given, out _));
-
-    // ───────────────────────── автозагрузка ─────────────────────────
 
     [Fact]
     public void A_disabled_mark_is_odd_and_carries_the_time()
@@ -155,8 +149,6 @@ public sealed class ToolActionsTests
     [InlineData("", false)]
     public void Only_known_startup_locations_are_accepted(string location, bool known) =>
         Assert.Equal(known, StartupApproval.TryLocation(location, out _));
-
-    // ───────────────────────── Центр обновления ─────────────────────────
 
     [Fact]
     public void Kb_numbers_are_normalised_and_checked()
@@ -190,8 +182,6 @@ public sealed class ToolActionsTests
         Assert.Contains("2026-11-04T08:00:00Z", script, StringComparison.Ordinal);
         Assert.Contains("PauseUpdatesExpiryTime", script, StringComparison.Ordinal);
     }
-
-    // ───────────────────────── сеть и DNS ─────────────────────────
 
     [Fact]
     public void Dns_servers_must_be_addresses_and_are_quoted()
@@ -264,8 +254,6 @@ public sealed class ToolActionsTests
         Assert.True(NetworkCommands.TracertTimeoutSeconds(30) >= 30 * 3);
     }
 
-    // ───────────────────────── устройства, RDP, Защитник ─────────────────────────
-
     [Theory]
     [InlineData(@"USB\VID_046D&PID_C52B\5&1A2B3C4D&0&2", true)]
     [InlineData(@"PCI\VEN_8086*", false)]
@@ -302,8 +290,6 @@ public sealed class ToolActionsTests
         Assert.Contains("fDenyTSConnections -Value 1", off, StringComparison.Ordinal);
         Assert.Contains("Disable-NetFirewallRule", off, StringComparison.Ordinal);
     }
-
-    // ───────────────────────── обратные шаги ─────────────────────────
 
     [Fact]
     public void Undo_restores_static_dns_or_dhcp()
@@ -368,8 +354,6 @@ public sealed class ToolActionsTests
         Assert.True(first.SameTargetAs(second));
     }
 
-    // ───────────────────────── буфер обмена ─────────────────────────
-
     [Theory]
     [InlineData("123456-123456-123456-123456-123456-123456-123456-123456", "BitLocker")]
     [InlineData("Password: hunter2", "password")]
@@ -395,8 +379,6 @@ public sealed class ToolActionsTests
     [InlineData("Сброс пароля делается в «Параметрах»")]
     public void Ordinary_text_is_allowed(string text) =>
         Assert.Null(ClipboardWriteTool.SecretReason(text, []));
-
-    // ───────────────────────── поиск файлов ─────────────────────────
 
     [Fact]
     public void Search_filters_by_size_and_date_and_stops_at_the_limit()
@@ -437,8 +419,6 @@ public sealed class ToolActionsTests
         Assert.ThrowsAny<OperationCanceledException>(() => FileSearch.Run(
             new FileSearchQuery(Path.GetTempPath(), "*", null, null, null, null, 10, 0), cts.Token));
     }
-
-    // ───────────────────────── Планировщик и аудит через COM и WMI ─────────────────────────
 
     /// <summary>Оба входа, что ждут службу Windows без своего срока: Планировщик и аудит автозапуска.</summary>
     public static TheoryData<string> BoundedReads => ["scheduled_task", "startup_programs"];

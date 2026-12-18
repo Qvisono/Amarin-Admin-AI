@@ -127,7 +127,6 @@ internal static class ChatSessionEdit
         }
     }
 
-    /// <summary>Index of every turn start in the wire history — one per message of the person.</summary>
     /// <remarks>
     /// Картинки инструментов тоже лежат там с ролью <c>user</c>, но ходом не являются: считать
     /// их значило бы резать историю не там — после скриншота в первом ходе перегенерация

@@ -95,7 +95,6 @@ public sealed class ExcelCalcTests
     }
 }
 
-/// <summary>Заполнение диапазона, как протяжка в Excel.</summary>
 public sealed class ExcelFillTests
 {
     [Theory]

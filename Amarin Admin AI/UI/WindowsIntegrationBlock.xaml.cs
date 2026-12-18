@@ -20,10 +20,8 @@ public partial class WindowsIntegrationBlock : UserControl
 
     public WindowsIntegrationBlock() => InitializeComponent();
 
-    /// <summary>Привести интеграцию к настройке — ставит окно.</summary>
     internal Action? Applied { get; set; }
 
-    /// <summary>Что-то поменялось — строка-ссылка на странице перечитывает своё значение.</summary>
     internal event Action? Changed;
 
     internal void Load(AppServices services)
@@ -44,7 +42,6 @@ public partial class WindowsIntegrationBlock : UserControl
         }
     }
 
-    /// <summary>Значение строки-ссылки: что включено, коротко.</summary>
     internal static string Summary(WindowsIntegrationSettings? settings)
     {
         settings ??= new WindowsIntegrationSettings();

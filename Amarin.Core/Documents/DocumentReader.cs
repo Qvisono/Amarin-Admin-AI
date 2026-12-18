@@ -35,7 +35,6 @@ internal static class DocumentReader
         }
     }
 
-    /// <summary>Отказ для двоичного файла: что это за файл и как с ним быть.</summary>
     public static string BinaryRefusal(string path) => Path.GetExtension(path).ToLowerInvariant() switch
     {
         ".doc" or ".xls" or ".ppt" =>

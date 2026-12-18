@@ -57,7 +57,7 @@
                PopupAnimation="Fade"
                Opened="PickerPopup_Opened"
                IsOpen="{Binding IsChecked, ElementName=OpenButton, Mode=TwoWay}">
-            <!-- Плашку (ModelPickerPanel) кладёт код при первом открытии — см. ModelPickerField.Panel. -->
+
         </Popup>
     </Grid>
 </UserControl>

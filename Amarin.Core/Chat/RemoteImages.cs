@@ -11,7 +11,6 @@ namespace Amarin.Core;
 /// </summary>
 internal static partial class RemoteImages
 {
-    /// <summary>Потолок скачиваемой картинки — тот же, что у ленты чата.</summary>
     public const int MaxBytes = 12 * 1024 * 1024;
 
     /// <summary>Сколько HTML-страницы читается в поисках тега og:image.</summary>

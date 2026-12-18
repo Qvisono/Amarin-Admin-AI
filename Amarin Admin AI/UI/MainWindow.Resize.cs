@@ -32,7 +32,6 @@ namespace Amarin.UI
         /// </summary>
         private int _reflowGestures;
 
-        /// <summary>Ширина ленты меняется — между началом и концом жеста.</summary>
         private bool TranscriptReflowing => _reflowGestures > 0;
 
         /// <summary>
@@ -41,7 +40,6 @@ namespace Amarin.UI
         /// </summary>
         private bool _sidebarGripReflow;
 
-        /// <summary>Замороженные сообщения, которые осталось отпустить, в порядке отпускания.</summary>
         private readonly List<ChatMessageHost> _thawQueue = [];
 
         private int _thawCursor;
@@ -112,8 +110,6 @@ namespace Amarin.UI
         private void EndTranscriptReflowLater() =>
             Dispatcher.BeginInvoke(EndTranscriptReflow, DispatcherPriority.ContextIdle);
 
-        // ───────────────────────── край и сворачивание боковой панели ─────────────────────────
-
         /// <remarks>
         /// Высота видимой области за этот жест не меняется — живой полосе хватает обычного запаса
         /// достройки, а не высоты всех экранов, как у окна.
@@ -127,7 +123,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Ручку отпустили (или жест сорвался): ширина запоминается, лента отпускается.</summary>
         private void SidebarGrip_DragCompleted(object sender, DragCompletedEventArgs e)
         {
             if (_sidebarGripReflow)
@@ -184,7 +179,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Номера сообщений в живой полосе (см. <see cref="TranscriptReflow.LiveBand"/>).</summary>
         private (int First, int Last) LiveRange(double reach)
         {
             var (from, to) = TranscriptReflow.LiveBand(DocOffset(), DocViewportHeight(), reach, _stickToBottom);

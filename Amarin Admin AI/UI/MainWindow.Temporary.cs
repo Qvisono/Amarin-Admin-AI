@@ -123,7 +123,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Временный чат уходит насовсем: ход, вопросы, метка, агенты и черновик — с ним.</summary>
         private void DiscardTemporary(string id)
         {
             if (_services is null)

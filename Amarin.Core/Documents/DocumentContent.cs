@@ -87,7 +87,6 @@ internal sealed class UnitBudget(DocumentWindow window)
     private int _left = Math.Max(500, window.Budget);
     private int _taken;
 
-    /// <summary>Окно исчерпано: набран <see cref="DocumentWindow.Limit"/> или кончился бюджет.</summary>
     public bool Full { get; private set; }
 
     /// <summary>Была единица, которую окно не взяло, — значит, дальше есть что читать.</summary>

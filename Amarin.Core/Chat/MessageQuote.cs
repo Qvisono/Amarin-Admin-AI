@@ -27,7 +27,6 @@ public sealed class MessageQuote
     /// </summary>
     public int Number { get; set; }
 
-    /// <summary><see cref="ChatDisplayMessage.Id"/> ответа, из которого взят фрагмент.</summary>
     public string SourceMessageId { get; set; } = "";
 
     /// <summary>Сам фрагмент — уже приведённый <see cref="ChatQuotes.Normalize"/> и обрезанный.</summary>

@@ -2,14 +2,9 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Остатки нескольких ключей и сумма по ним.
-/// </summary>
-/// <remarks>
-/// До версии 1.23.0 платил один ключ, и остаток был один: Venice называл его на заголовках
-/// ответа. Теперь платят несколько, и одно число перестало отвечать на вопрос «сколько
-/// у меня осталось» — а у ключа OpenRouter такого числа не было вовсе, заголовков он не шлёт.
-/// </remarks>
+// До версии 1.23.0 платил один ключ, и остаток был один: Venice называл его на заголовках
+// ответа. Теперь платят несколько, и одно число перестало отвечать на вопрос «сколько
+// у меня осталось» — а у ключа OpenRouter такого числа не было вовсе, заголовков он не шлёт.
 public sealed class BalanceBookTests
 {
     private const string VeniceSecret = "vk-first-secret";
@@ -152,7 +147,6 @@ public sealed class BalanceBookTests
         Assert.Empty(book.Stale(Keys()));
     }
 
-    /// <summary>Сохранённое между запусками возвращается на место по отпечатку.</summary>
     [Fact]
     public void A_restored_book_answers_for_the_same_keys()
     {

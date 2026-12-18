@@ -163,7 +163,6 @@ internal static class CommandLinePath
         return null;
     }
 
-    /// <summary>Аргументы с учётом кавычек.</summary>
     private static IEnumerable<string> Tokens(string text)
     {
         var current = new System.Text.StringBuilder();

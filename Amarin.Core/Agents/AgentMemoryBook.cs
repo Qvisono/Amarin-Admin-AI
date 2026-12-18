@@ -18,7 +18,6 @@ internal sealed class AgentMemoryBook
 {
     private readonly ConcurrentDictionary<string, AgentConversations> _chats = new(StringComparer.Ordinal);
 
-    /// <summary>Агенты для нового хода в этом чате.</summary>
     public AgentConversations For(ChatSession session, AgentMemory mode)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -53,7 +52,6 @@ internal sealed class AgentMemoryBook
         }
     }
 
-    /// <summary>Другой профиль — другие чаты.</summary>
     public void Clear() => _chats.Clear();
 
     private static AgentConversations Restore(ChatSession session)

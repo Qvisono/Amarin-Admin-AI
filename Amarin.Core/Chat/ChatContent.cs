@@ -25,7 +25,6 @@ internal static class ChatContent
     /// </remarks>
     public const string ToolImagePrefix = "Результат инструмента ";
 
-    /// <summary>Картинки, которые вернул инструмент, в виде сообщения для модели.</summary>
     public static JsonElement ToolImages(
         string toolName,
         string placement,

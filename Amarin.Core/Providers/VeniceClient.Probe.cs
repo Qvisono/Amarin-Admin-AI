@@ -2,7 +2,6 @@ using System.Text;
 
 namespace Amarin.Core;
 
-/// <summary>Чем кончилась проверка своего сервера.</summary>
 internal enum ServerProbeFailure
 {
     None,

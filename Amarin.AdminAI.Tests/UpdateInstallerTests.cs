@@ -241,8 +241,6 @@ public sealed class UpdateInstallerTests : IDisposable
         Assert.True(File.Exists(exe));
     }
 
-    // ── вспомогательное ──────────────────────────────────────────────────────────
-
     private string ExeIn(string name, string content = "программа")
     {
         var path = Path.Combine(_root, name);

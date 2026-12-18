@@ -6,7 +6,6 @@ using System.Runtime.Versioning;
 
 namespace Amarin.Tools;
 
-/// <summary>Что происходит с альфа-каналом растра.</summary>
 internal enum AlphaState
 {
     /// <summary>Формата с альфой нет — 24bpp, Format32bppRgb, индексированные. Чинить нечего.</summary>
@@ -15,7 +14,6 @@ internal enum AlphaState
     /// <summary>Канал есть, и он весь по 255: прозрачности нет.</summary>
     Opaque,
 
-    /// <summary>Канал есть, и он весь по нулю — мусор из CF_DIB.</summary>
     Dead,
 
     /// <summary>Настоящая прозрачность: значения разные.</summary>

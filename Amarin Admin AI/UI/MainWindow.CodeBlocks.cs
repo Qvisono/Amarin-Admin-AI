@@ -5,7 +5,6 @@ using Amarin.Tools;
 
 namespace Amarin.UI
 {
-    /// <summary>Кнопки блоков кода, которым нужно окно (D13).</summary>
     public partial class MainWindow
     {
         private void WireCodeBlocks()

@@ -19,8 +19,6 @@
         </DrawingImage.Drawing>
     </DrawingImage>
 
-    
-
     <DrawingImage x:Key="Grok">
         <DrawingImage.Drawing>
             <DrawingGroup ClipGeometry="M0,0 V24 H24 V0 H0 Z">
@@ -29,10 +27,6 @@
         </DrawingImage.Drawing>
     </DrawingImage>
 
-    
-
-    
-
     <DrawingImage x:Key="Anthropic">
         <DrawingImage.Drawing>
             <DrawingGroup ClipGeometry="M0,0 V24 H24 V0 H0 Z">
@@ -40,16 +34,6 @@
             </DrawingGroup>
         </DrawingImage.Drawing>
     </DrawingImage>
-
-    
-
-    
-
-    
-
-    
-
-    
 
     <DrawingImage x:Key="Flux">
         <DrawingImage.Drawing>
@@ -60,16 +44,6 @@
         </DrawingImage.Drawing>
     </DrawingImage>
 
-    
-
-    
-
-    
-
-    
-
-    
-
     <DrawingImage x:Key="Inception">
         <DrawingImage.Drawing>
             <DrawingGroup ClipGeometry="M0,0 V24 H24 V0 H0 Z">
@@ -77,18 +51,6 @@
             </DrawingGroup>
         </DrawingImage.Drawing>
     </DrawingImage>
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
 
     <DrawingImage x:Key="Moonshot">
         <DrawingImage.Drawing>
@@ -101,8 +63,6 @@
         </DrawingImage.Drawing>
     </DrawingImage>
 
-    
-
     <DrawingImage x:Key="OpenAI">
         <DrawingImage.Drawing>
             <DrawingGroup ClipGeometry="M0,0 V24 H24 V0 H0 Z">
@@ -114,8 +74,6 @@
         </DrawingImage.Drawing>
     </DrawingImage>
 
-    
-
     <DrawingImage x:Key="Pika">
         <DrawingImage.Drawing>
             <DrawingGroup ClipGeometry="M0,0 V24 H24 V0 H0 Z">
@@ -126,8 +84,6 @@
             </DrawingGroup>
         </DrawingImage.Drawing>
     </DrawingImage>
-
-    
 
     <DrawingImage x:Key="Qwen">
         <DrawingImage.Drawing>
@@ -148,15 +104,8 @@
         </DrawingImage.Drawing>
     </DrawingImage>
 
-    
-
-    
-
-    
-
     <!-- Vendor logos are white in the dark set (see the shared chip note above); this one
          shipped as solid black — invisible on the dark AiLogoBorder chip — until now. -->
-    
 
     <!-- Буквы вырезает EvenOdd: OpacityMask в WPF читает альфу, поэтому чёрная кисть не создаёт отверстие. -->
     <DrawingImage x:Key="MiMo">
@@ -178,7 +127,6 @@
         </DrawingImage.Drawing>
     </DrawingImage>
 
-    <!-- BEGIN GENERATED MODEL LOGOS (tools/model-logos/import.ps1) -->
     <DrawingImage xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Key="Ai2">
       <DrawingImage.Drawing>
         <DrawingGroup>
@@ -3744,5 +3692,5 @@
         </DrawingGroup>
       </DrawingImage.Drawing>
     </DrawingImage>
-    <!-- END GENERATED MODEL LOGOS -->
+
 </ResourceDictionary>

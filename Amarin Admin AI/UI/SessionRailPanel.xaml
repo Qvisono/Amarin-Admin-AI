@@ -109,7 +109,6 @@
         </StackPanel></Border>
     </StackPanel>
 
-    <!-- Экран сжатия встаёт на место карточек в той же колонке; «Назад» и Esc возвращают их. -->
     <Border x:Name="CompactView" Style="{StaticResource RailCard}" Margin="0" Padding="12,8,12,12" VerticalAlignment="Top" Visibility="Collapsed">
         <StackPanel>
             <Grid Margin="-6,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>

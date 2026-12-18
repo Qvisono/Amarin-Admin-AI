@@ -27,7 +27,6 @@ namespace Amarin.UI;
 /// </remarks>
 internal sealed class ChatListDrag
 {
-    /// <summary>Полоса у края колонки, в которой список листается сам.</summary>
     private const double EdgeZone = 28;
 
     /// <summary>Скорость автопрокрутки у самого края, точек в секунду.</summary>
@@ -92,7 +91,6 @@ internal sealed class ChatListDrag
 
     public bool IsDragging => _dragging;
 
-    /// <summary>Список просили пересобрать посреди жеста — это случится, когда жест кончится.</summary>
     public bool RefreshPending { get; set; }
 
     /// <summary>Жест кончился — броском или отменой.</summary>
@@ -128,8 +126,6 @@ internal sealed class ChatListDrag
         return true;
     }
 
-    // ───────────────────────── жест (точки — в координатах списка) ─────────────────────────
-
     internal void Press(Button row, Point at)
     {
         _pressRow = row;
@@ -158,7 +154,6 @@ internal sealed class ChatListDrag
         Track(at);
     }
 
-    /// <summary>Отпускание: бросок, если жест шёл. Возвращает, был ли жест.</summary>
     internal bool Release()
     {
         _pressRow = null;
@@ -253,8 +248,6 @@ internal sealed class ChatListDrag
         return null;
     }
 
-    // ───────────────────────── начало и конец ─────────────────────────
-
     private void Begin()
     {
         Starting?.Invoke();
@@ -339,8 +332,6 @@ internal sealed class ChatListDrag
             _rows.Add(new RowExtent(top, bottom, child.ActualHeight, ChatRowState.GetDropTarget(child)));
         }
     }
-
-    // ───────────────────────── слежение ─────────────────────────
 
     private void Track(Point listPoint)
     {
@@ -454,8 +445,6 @@ internal sealed class ChatListDrag
             Track(Mouse.GetPosition(_list));
         }
     }
-
-    // ───────────────────────── отрисовка ─────────────────────────
 
     private double PinZoneBottom => Canvas.GetTop(_pinZone) + _pinZone.Height;
 

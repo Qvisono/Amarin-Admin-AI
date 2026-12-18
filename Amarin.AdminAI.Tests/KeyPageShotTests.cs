@@ -106,7 +106,6 @@ public sealed class KeyPageShotTests
         new("k3", "Старый", null, ApiKeySource.Stored, false)
     ];
 
-    /// <summary>Убранный ключ окружения: строка под списком с предложением вернуть его.</summary>
     private static IReadOnlyList<ApiKeyEntry> Removed() =>
     [
         new("environment-openrouter", "OPENROUTER_API_KEY", "sk-or-abcdef",

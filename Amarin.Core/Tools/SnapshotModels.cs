@@ -15,7 +15,6 @@ internal sealed class ScheduledTaskSnapshotEntry
     public string TaskName { get; set; } = string.Empty;
     public string TaskPath { get; set; } = string.Empty;
 
-    /// <summary>Ready, Running, Queued, Disabled, Unknown.</summary>
     [JsonConverter(typeof(TaskStateConverter))]
     public string State { get; set; } = string.Empty;
 }

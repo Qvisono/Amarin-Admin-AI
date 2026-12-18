@@ -48,7 +48,6 @@ namespace Amarin.UI
             InstructionsPage.OpenInstruction(id);
         }
 
-        /// <summary>Есть ли у инструкции файл — для отметки в чате, ведущей к удалённой.</summary>
         internal bool InstructionExists(string id) =>
             _services?.Instructions.Find(id) is { } found &&
             string.Equals(found.Id, id, StringComparison.OrdinalIgnoreCase);

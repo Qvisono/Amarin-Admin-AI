@@ -53,7 +53,6 @@ public enum WindowCorners
     /// <summary>Обычное скругление окон Windows 11.</summary>
     Round,
 
-    /// <summary>Прямые углы.</summary>
     Square
 }
 
@@ -266,7 +265,6 @@ public sealed class AppSettings : IJsonOnDeserializing
     /// </remarks>
     public Dictionary<string, string>? ModelKeys { get; set; }
 
-    /// <summary>Избранные модели профиля с указанием провайдера и варианта каталога.</summary>
     public List<string> FavoriteModelIds { get; set; } = [];
 
     /// <summary>
@@ -705,13 +703,10 @@ public sealed class AppSettings : IJsonOnDeserializing
     /// <summary>Номера строк у блоков кода в ленте (D13). Заводское — без них, как было.</summary>
     public bool CodeLineNumbers { get; set; }
 
-    /// <summary>Выгрузка чата (D6) кладёт раунды инструментов: вызовы, аргументы и итоги.</summary>
     public bool ExportIncludeTools { get; set; }
 
-    /// <summary>Выгрузка чата (D6) показывает цену каждого ответа и итог.</summary>
     public bool ExportIncludeCosts { get; set; }
 
-    /// <summary>Боковая панель свёрнута в полоску — запоминается между запусками (D5).</summary>
     public bool SidebarCollapsed { get; set; }
 
     /// <summary>Необязательный характер. Пусто — чат работает только на техпромпте.</summary>
@@ -758,7 +753,6 @@ public sealed class AppSettings : IJsonOnDeserializing
     /// </summary>
     public string? LastSeenVersion { get; set; }
 
-    /// <summary>Открывать окно того же размера, каким его закрыли в прошлый раз.</summary>
     public bool RememberWindowSize { get; set; } = true;
 
     /// <summary>
@@ -775,7 +769,6 @@ public sealed class AppSettings : IJsonOnDeserializing
     /// <inheritdoc cref="WindowPixelWidth"/>
     public int WindowPixelHeight { get; set; }
 
-    /// <summary>Окно было закрыто развёрнутым.</summary>
     public bool WindowMaximized { get; set; }
 
     /// <summary>

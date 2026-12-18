@@ -4,9 +4,6 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Запрос слота уходит на сервер своего провайдера и со своим ключом.
-/// </summary>
 /// <remarks>
 /// До версии 1.23.0 форма тела запроса выбиралась по идентификатору модели, а адрес и
 /// <c>Authorization</c> — по одному активному ключу на всю программу. Слот с моделью OpenRouter
@@ -189,9 +186,6 @@ public sealed class SlotCredentialRoutingTests
         Assert.Null(client.LastBalance);
     }
 
-    /// <summary>
-    /// Поиск в сети идёт к тому же провайдеру, что и модель хода, и его же ключом.
-    /// </summary>
     /// <remarks>
     /// Поиск оплачивается токенами модели, которая его ведёт: у Venice это
     /// <c>venice_parameters</c>, у OpenRouter — плагин, и уйти они обязаны каждый на свой

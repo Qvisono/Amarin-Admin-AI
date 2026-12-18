@@ -552,7 +552,6 @@ public sealed class FoxWindowTests : IDisposable
         Assert.DoesNotContain(hooks.GetMethods(), method =>
             FromFox(method.ReturnType) || method.GetParameters().Any(parameter => FromFox(parameter.ParameterType)));
 
-        // В исходниках приложения Розу знают только переходник и одна строка фабрики.
         var app = SourceTree.ProjectDirectory;
         foreach (var file in Directory.EnumerateFiles(app, "*.cs", SearchOption.AllDirectories)
                      .Where(path => !path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar) &&
@@ -614,7 +613,6 @@ public sealed class FoxWindowTests : IDisposable
     private static AppServices Services(MainWindow window) =>
         (AppServices)typeof(MainWindow).GetField("_services", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(window)!;
 
-    /// <summary>Весь текст элемента подряд — сверять, что показано.</summary>
     private static string Texts(DependencyObject root)
     {
         var text = new System.Text.StringBuilder();

@@ -50,7 +50,6 @@ public sealed class ImageGenerateRequestTests
     [Fact]
     public void The_default_image_model_is_nano_banana()
     {
-        // The infographic and the chat tool both lean on this constant.
         Assert.Equal("nano-banana-pro", VeniceClient.DefaultImageModel);
     }
 

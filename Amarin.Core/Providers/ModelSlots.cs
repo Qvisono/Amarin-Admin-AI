@@ -33,7 +33,6 @@ public enum ModelSlot
     /// </summary>
     Fast,
 
-    /// <summary>Модель временного чата для быстрого вопроса Win+Shift+Q.</summary>
     QuickAsk
 }
 
@@ -108,7 +107,6 @@ public static class ModelSlots
         keys[name] = keyId;
     }
 
-    /// <summary>Модель слота вместе с её ключом.</summary>
     public static ModelBinding Binding(AppSettings settings, ModelSlot slot)
     {
         var read = All.First(entry => entry.Slot == slot).Read;
@@ -148,7 +146,6 @@ public static class ModelSlots
         return new WebSearchPlan(new ModelBinding(model, settings.WebSearchKeyId), engine, mode);
     }
 
-    /// <summary>Записывает и модель, и ключ разом: порознь их забывают записать по одному.</summary>
     public static void WriteBinding(AppSettings settings, ModelSlot slot, ModelBinding binding)
     {
         All.First(entry => entry.Slot == slot).Write(settings, binding.ModelId ?? "");

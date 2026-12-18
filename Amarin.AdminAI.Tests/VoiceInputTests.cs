@@ -5,7 +5,6 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>Голосовой ввод (D14): WAV, громкость, запрос распознавания и разбор ответа.</summary>
 public sealed class VoiceInputTests
 {
     [Fact]

@@ -18,7 +18,6 @@ public sealed record DangerousActionInfo(
     string ChangeSummary,
     string Details,
     DangerousRiskLevel RiskLevel,
-    /// <summary>Plain-language explanation from the model (shown as «Объяснение»).</summary>
     string Explanation = "",
     /// <summary>
     /// Everything that will actually run or be written: the script, the file's contents, the
@@ -35,7 +34,6 @@ public sealed record DangerousActionInfo(
     /// reasoning that keeps the download allowlist asking.
     /// </summary>
     bool AlwaysAsk = false,
-    /// <summary>Аргументы вызова — для пробного прогона (<see cref="WhatIfProbe"/>).</summary>
     JsonElement? Arguments = null,
     /// <summary>
     /// Удалённая машина, на которой исполнится вызов; null — этот ПК. Окно подтверждения
@@ -474,9 +472,6 @@ internal static partial class DangerousActionGuard
         return changeSummary;
     }
 
-    /// <summary>
-    /// Pulls out the body the tool is about to run or write.
-    /// </summary>
     /// <remarks>
     /// Deliberately separate from <see cref="BuildChangeSummary"/> and the details block, both of
     /// which truncate: a summary is meant to be short, but the thing being approved is not. Before
@@ -936,7 +931,6 @@ internal static partial class DangerousActionGuard
             ? Math.Clamp(value, 1, UpdateCommands.MaxPauseDays)
             : 7;
 
-    /// <summary>Список строк от модели одной строкой: «KB1, KB2».</summary>
     private static string FormatList(JsonElement arguments, string field, string prefix = "", string empty = "")
     {
         if (!arguments.TryGetProperty(field, out var value))

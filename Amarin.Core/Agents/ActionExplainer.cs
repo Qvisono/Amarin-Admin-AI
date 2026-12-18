@@ -39,7 +39,6 @@ internal static class ActionExplainer
     public static bool IsWorthExplaining(DangerousActionInfo info) =>
         info is not null && !info.GuardWarning && !string.IsNullOrWhiteSpace(info.CodeText);
 
-    /// <summary>Вопрос со скриптом внутри. Открыт для тестов.</summary>
     internal static string BuildPrompt(DangerousActionInfo info)
     {
         ArgumentNullException.ThrowIfNull(info);

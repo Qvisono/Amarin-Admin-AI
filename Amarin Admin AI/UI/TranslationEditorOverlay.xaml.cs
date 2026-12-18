@@ -6,7 +6,6 @@ using Amarin.Core;
 
 namespace Amarin.UI;
 
-/// <summary>Строка редактора: перевод правится на месте, пометки обновляются привязкой.</summary>
 internal sealed class TranslationItem(TranslationRow row) : INotifyPropertyChanged
 {
     private string _translation = row.Translation;
@@ -20,7 +19,6 @@ internal sealed class TranslationItem(TranslationRow row) : INotifyPropertyChang
     /// <summary>Перевод на момент открытия: по нему видно, что правили.</summary>
     public string Initial { get; private set; } = row.Translation;
 
-    /// <summary>Перевод пришёл от модели заново: пометку «правлено руками» надо снять.</summary>
     public bool Retranslated { get; private set; }
 
     public string Translation
@@ -98,7 +96,6 @@ public partial class TranslationEditorOverlay : UserControl
     /// <summary>Перевести одну строку заново: оригинал → перевод или null. Ставит окно.</summary>
     internal Func<string, string, Task<string?>>? Retranslate { get; set; }
 
-    /// <summary>Файл языка сохранён — окно перечитывает словарь.</summary>
     internal event Action<string>? Saved;
 
     internal void Show(string code, string languageName)

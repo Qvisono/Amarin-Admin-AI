@@ -9,10 +9,8 @@ public enum ApprovalSource
     /// <summary>Спрашивать не требовалось: чтение или запись, которую правила пропускают молча.</summary>
     NotRequired,
 
-    /// <summary>Человек ответил в окне.</summary>
     Human,
 
-    /// <summary>Режим «подтверждать всё автоматически».</summary>
     Auto,
 
     /// <summary>Человек разрешил этот инструмент до конца хода.</summary>
@@ -24,7 +22,6 @@ public enum ApprovalSource
     /// <summary>Человек разрешил вызов в вопросе SynGuard, который счёл его атакой.</summary>
     SynGuardHuman,
 
-    /// <summary>Вызов — шаг плана, который человек одобрил целиком (<see cref="AgentPlans"/>).</summary>
     Plan,
 
     /// <summary>Отложенная команда: человек одобрил её, когда её ставили, — выполняется без вопроса.</summary>
@@ -191,7 +188,6 @@ internal sealed class ConfirmationQueue
         }
     }
 
-    /// <summary>Сколько вопросов ждут ответа — для значка в трее и его меню (G1).</summary>
     public int PendingCount
     {
         get
@@ -206,7 +202,6 @@ internal sealed class ConfirmationQueue
     /// <summary>Вопрос, который показывает окно программы: первый ждущий, кроме вопросов плашки.</summary>
     public bool TryPeek([NotNullWhen(true)] out ConfirmationRequest? request) => TryPeek(forPanel: false, out request);
 
-    /// <summary>Вопрос для плашки управления компьютером (<see cref="ConfirmationRequest.ForPanel"/>).</summary>
     public bool TryPeekPanel([NotNullWhen(true)] out ConfirmationRequest? request) => TryPeek(forPanel: true, out request);
 
     private bool TryPeek(bool forPanel, [NotNullWhen(true)] out ConfirmationRequest? request)

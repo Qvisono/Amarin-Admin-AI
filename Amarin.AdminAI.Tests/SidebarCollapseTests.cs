@@ -19,7 +19,6 @@ public sealed class SidebarCollapseTests
 
     public SidebarCollapseTests(WpfFixture wpf) => _wpf = wpf;
 
-    /// <summary>Drives the real collapse path, then restores the sidebar however the assert goes.</summary>
     private T WithCollapsedSidebar<T>(Func<MainWindow, T> read)
     {
         return _wpf.Ui.Invoke(() =>
@@ -79,7 +78,6 @@ public sealed class SidebarCollapseTests
             var rail = (FrameworkElement)window.FindName("SideBarScrollViewer");
             var origin = button.TransformToAncestor(rail).Transform(new Point(0, 0));
 
-            // Two pixels inside the far corner, clear of the corner radius.
             var probe = new Point(
                 origin.X + button.ActualWidth - 2,
                 origin.Y + (button.ActualHeight / 2));

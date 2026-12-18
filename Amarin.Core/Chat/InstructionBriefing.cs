@@ -2,9 +2,6 @@ using System.Text;
 
 namespace Amarin.Core;
 
-/// <summary>
-/// Оглавление инструкций пользователя для системного промпта чата.
-/// </summary>
 /// <remarks>
 /// Дописывается в <c>ChatEngine.BuildSystemPrompt</c> отдельным блоком, а не живёт внутри
 /// <c>DefaultTechPrompt</c>: у тех, кто однажды сохранил свой технический промпт, лежит его

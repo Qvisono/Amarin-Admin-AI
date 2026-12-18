@@ -22,7 +22,6 @@ namespace Amarin.UI
         /// <summary>Значения, с которыми модалку открыли: к ним возвращает «Сбросить».</summary>
         private (string Name, string Text) _editingOriginal;
 
-        /// <summary>Что сделать по «Да». Одно поле на оба вопроса — применить и удалить.</summary>
         private Action? _promptApplyCommit;
 
         private void LoadPromptLibrary()
@@ -125,8 +124,6 @@ namespace Amarin.UI
             card.Click += (_, _) => AskApplyPreset(preset);
             return card;
         }
-
-        // ───────────────────────── модалка правки ─────────────────────────
 
         private void PromptCreateButton_Click(object sender, RoutedEventArgs e) => OpenPromptEditor(null);
 
@@ -233,8 +230,6 @@ namespace Amarin.UI
                 AskDeletePreset(preset);
             }
         }
-
-        // ───────────────────────── подтверждение ─────────────────────────
 
         private void AskApplyPreset(PromptPreset preset) =>
             AskPrompt(

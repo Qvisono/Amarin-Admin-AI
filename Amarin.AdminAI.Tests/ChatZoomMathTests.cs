@@ -13,7 +13,6 @@ namespace Amarin.AdminAI.Tests;
 /// </remarks>
 public sealed class ChatZoomMathTests
 {
-    /// <summary>Лента 900x4000 в окне 900x600 — обычный длинный чат.</summary>
     private const double DocumentHeight = 4000;
     private const double ViewportWidth = 900;
     private const double ViewportHeight = 600;

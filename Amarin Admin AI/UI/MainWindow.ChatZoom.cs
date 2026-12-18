@@ -28,14 +28,9 @@ namespace Amarin.UI
                 ChatCoveredByOverlay,
                 OnChatZoomSettled);
 
-        /// <summary>
-        /// Жест лупы кончился: прокрутка снова наша.
-        /// </summary>
-        /// <remarks>
-        /// Во время наезда матрица ленты показывает промежуточный масштаб, а положение в
-        /// прокрутке обновляется при завершении. Прежде чем достраивать сообщения, нужно
-        /// проверить, где лента стоит в новом масштабе.
-        /// </remarks>
+        // Во время наезда матрица ленты показывает промежуточный масштаб, а положение в
+        // прокрутке обновляется при завершении. Прежде чем достраивать сообщения, нужно
+        // проверить, где лента стоит в новом масштабе.
         private void OnChatZoomSettled()
         {
             ChatScrollViewer.UpdateLayout();
@@ -68,7 +63,6 @@ namespace Amarin.UI
             WhatsNewHost.Visibility == Visibility.Visible ||
             IsLocked;
 
-        /// <summary>Возвращает ленте обычный вид.</summary>
         private void ResetChatZoom() => _chatZoom?.Reset();
     }
 }

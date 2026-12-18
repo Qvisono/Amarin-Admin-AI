@@ -1,6 +1,5 @@
 namespace Amarin.Core;
 
-/// <summary>Что рисуется за всем окном, под полупрозрачными панелями.</summary>
 public enum BackdropMode
 {
     /// <summary>Ничего: <c>Bg.Window</c> палитры остаётся непрозрачным. Дешевле всего, по умолчанию.</summary>
@@ -14,23 +13,18 @@ public enum BackdropMotion
 {
     None,
 
-    /// <summary>Ось градиента медленно вращается.</summary>
     Drift,
 
-    /// <summary>Цвета скользят вдоль оси, как свет по стеклу.</summary>
     Aurora,
 
-    /// <summary>Весь фон «дышит» между двумя уровнями яркости.</summary>
     Pulse
 }
 
-/// <summary>How a background image is fitted to the window.</summary>
 public enum BackdropFit
 {
     /// <summary>Заполнить окно, обрезав лишнее. Почти всегда это и нужно.</summary>
     Fill,
 
-    /// <summary>Вписать картинку целиком, оставив поля.</summary>
     Fit,
 
     /// <summary>Repeat the picture at its own size.</summary>
@@ -55,8 +49,6 @@ public sealed class AppearanceSettings
 
     public BackdropMode BackdropMode { get; set; } = BackdropMode.None;
 
-    // ───────────────────────── Градиент ─────────────────────────
-
     /// <summary>От двух до пяти цветов <c>#RRGGBB</c> по порядку вдоль оси.</summary>
     public List<string> GradientColors { get; set; } = ["#1B2735", "#2C5364", "#0F2027"];
 
@@ -67,8 +59,6 @@ public sealed class AppearanceSettings
 
     /// <summary>Множитель скорости движения, 0.25..3. При 1.0 полный цикл — 40 с.</summary>
     public double MotionSpeed { get; set; } = 1.0;
-
-    // ───────────────────────── Изображение ─────────────────────────
 
     /// <summary>Путь к картинке. Нет файла — рисуется градиент.</summary>
     public string BackgroundImagePath { get; set; } = "";
@@ -93,8 +83,6 @@ public sealed class AppearanceSettings
     /// <summary>Радиус размытия в независимых пикселях, 0..80 — «толщина» стекла.</summary>
     public double ImageBlur { get; set; } = 14;
 
-    // ───────────────────────── Стекло ─────────────────────────
-
     /// <summary>
     /// Насколько плотны панели над фоном, 0.15..1. Меньше — больше картинки видно; 1 не отличить
     /// от окна без фона.
@@ -104,13 +92,10 @@ public sealed class AppearanceSettings
     /// <summary>Дополнительная матовость поверх фона, 0..0.6. Смягчает пёстрые картинки.</summary>
     public double GlassFrost { get; set; } = 0.12;
 
-    /// <summary>Диагональный отблеск по фону — блик «стекла».</summary>
     public bool GlassSheen { get; set; } = true;
 
     /// <summary>Затемнять края окна, чтобы текст чата не терял контраст.</summary>
     public bool Vignette { get; set; } = true;
-
-    // ───────────────────────── Компоновка ─────────────────────────
 
     /// <summary>Радиус углов поля ввода, 0..20. 6 — заводской вид.</summary>
     public double CornerRadius { get; set; } = 6;
@@ -139,8 +124,6 @@ public sealed class AppearanceSettings
 
     /// <summary>Выключено — фон не движется, поле ввода сворачивается без анимации.</summary>
     public bool AnimationsEnabled { get; set; } = true;
-
-    // ───────────────────────── Компактный ввод ─────────────────────────
 
     /// <summary>Сворачивать пустое и оставленное поле ввода в полоску.</summary>
     public bool CompactComposer { get; set; }

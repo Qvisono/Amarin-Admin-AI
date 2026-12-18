@@ -2,7 +2,6 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>Хранение чатов и очистка места (F3).</summary>
 public sealed class DataCleanupTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "amarin-care-" + Guid.NewGuid().ToString("N"));

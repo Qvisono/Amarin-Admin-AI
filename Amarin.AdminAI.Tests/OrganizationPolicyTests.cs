@@ -290,7 +290,6 @@ public sealed class OrganizationPolicyTests : IDisposable
             lists);
         Assert.All(admx.Descendants(ns + "list"), list => Assert.Equal("", (string?)list.Attribute("valuePrefix")));
 
-        // Каждая строка и каждое представление шаблона есть в обоих языках.
         var strings = admx.Descendants().Attributes()
             .Select(attribute => attribute.Value)
             .Where(value => value.StartsWith("$(string.", StringComparison.Ordinal))

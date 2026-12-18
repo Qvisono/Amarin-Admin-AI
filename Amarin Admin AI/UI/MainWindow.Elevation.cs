@@ -90,7 +90,6 @@ namespace Amarin.UI
             RequestExit();
         }
 
-        /// <summary>Аргументы преемника: дождаться этого процесса, открыть чат, вернуть набранное.</summary>
         internal static IReadOnlyList<string> ElevationArguments(int pid, string? chatId, string? promptFile)
         {
             var arguments = new List<string> { "--await-exit", pid.ToString(CultureInfo.InvariantCulture) };

@@ -27,7 +27,6 @@ namespace Amarin.UI
         // перестройка FlowDocument десятки раз в секунду съела бы UI-поток.
         private readonly DispatcherTimer _streamRender = new() { Interval = StreamRenderMin };
 
-        /// <summary>Шаг живого рендера в лучшем случае — на коротком ответе он таким и остаётся.</summary>
         private static readonly TimeSpan StreamRenderMin = TimeSpan.FromMilliseconds(80);
 
         /// <summary>Потолок шага: реже человек уже читает текст рывками, а не по мере набора.</summary>
@@ -39,7 +38,6 @@ namespace Amarin.UI
         /// кадрам, прокрутке и вводу.
         /// </summary>
         private const double StreamRenderShare = 3.0;
-        /// <summary>Место каждого сообщения в ленте, по его идентификатору.</summary>
         private readonly Dictionary<string, ChatMessageHost> _messageViews = [];
 
         /// <summary>
@@ -50,7 +48,6 @@ namespace Amarin.UI
 
         private NotificationToast? _toast;
 
-        /// <summary>Карточка «ответ готов» на экране, если есть. Для тестов.</summary>
         internal NotificationToast? CurrentToast => _toast;
         private DateTime _workingStarted;
         private Image? _logoImage;
@@ -284,15 +281,10 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>
-        /// Пускает разовый перенос старых цен в журнал трат.
-        /// </summary>
-        /// <remarks>
-        /// На запуске, а не по заходу на страницу трат: до правки чат, удалённый раньше первого
-        /// захода туда, уносил свои деньги с графика навсегда. Фоном и брошенной задачей — обход
-        /// файлов чатов не должен задерживать окно, а его неудача не повод ничего показывать:
-        /// страница трат попробует ещё раз.
-        /// </remarks>
+        // На запуске, а не по заходу на страницу трат: до правки чат, удалённый раньше первого
+        // захода туда, уносил свои деньги с графика навсегда. Фоном и брошенной задачей — обход
+        // файлов чатов не должен задерживать окно, а его неудача не повод ничего показывать:
+        // страница трат попробует ещё раз.
         private void StartSpendBackfill()
         {
             if (_services is { } services)
@@ -647,8 +639,6 @@ namespace Amarin.UI
             _fox?.ThemeChanged();
         }
 
-        // ───────────────────────── Уведомление о завершении ответа ─────────────────────────
-
         private void NotifyOnCompleteToggle_Changed(object sender, RoutedEventArgs e)
         {
             if (_settingsUiLoading || _services is null)
@@ -795,7 +785,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Смотрит ли человек сейчас именно на это окно.</summary>
         private bool IsForeground()
         {
             var own = OwnHandle();
@@ -831,7 +820,6 @@ namespace Amarin.UI
             return line.Length <= 160 ? line : line[..160] + "…";
         }
 
-        /// <summary>Подпись под текстом в карточке уведомления: модель и сколько шёл ответ.</summary>
         /// <remarks>
         /// Длительность берётся тем же <see cref="ChatFormat.Duration"/>, что и шапка ответа:
         /// «4s», «1m5s». Прежде здесь стояли русские «с» и «мин» литералами — на другом языке
@@ -866,8 +854,6 @@ namespace Amarin.UI
             Dispatcher.BeginInvoke(host.BringIntoView, DispatcherPriority.Loaded);
         }
 
-        // ───────────────────────── Белый список загрузок ─────────────────────────
-
         private List<string> AllowedDomains
         {
             get
@@ -881,7 +867,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Список живёт на подстранице «Безопасность › Источники загрузки».</summary>
         private void RefreshAllowedDomainsUi() => BuiltPage<SettingsSecurityPage>()?.ShowDomains(AllowedDomains);
 
         private void SaveAllowedDomains()
@@ -979,8 +964,6 @@ namespace Amarin.UI
 
         private void DomainInput_TextChanged(object sender, TextChangedEventArgs e) =>
             DomainError.Visibility = Visibility.Collapsed;
-
-        // ───────────────────────── Запрос разрешения на загрузку ─────────────────────────
 
         private sealed class DomainRequest
         {
@@ -1330,9 +1313,6 @@ namespace Amarin.UI
             Detached.Run(LoadModelCatalogAsync(), "load_model_catalog");
         }
 
-        /// <summary>
-        /// Раздаёт плашкам список ключей: из него собирается правый столбец выбора.
-        /// </summary>
         /// <remarks>
         /// Плашки о хранилище ключей не знают намеренно — они живут в разметке и обязаны
         /// собираться в тестах без профиля и без ключей вовсе.
@@ -1366,9 +1346,6 @@ namespace Amarin.UI
             PushFavoriteModels();
         }
 
-        /// <summary>
-        /// Подвозит каталоги всех провайдеров, у которых есть чем платить.
-        /// </summary>
         /// <remarks>
         /// Всех, а не одного: слоты теперь стоят у разных провайдеров, и лечение выбора обязано
         /// сверяться с каталогом того провайдера, которому слот принадлежит. Провайдера без
@@ -1804,13 +1781,8 @@ namespace Amarin.UI
 
         private void CollapseSidebarButton_Click(object sender, RoutedEventArgs e) => SetSidebarCollapsed(true);
 
-        /// <summary>
-        /// Свёрнутую колонку логотип разворачивает, раскрытой — заводит новый чат.
-        /// </summary>
-        /// <remarks>
-        /// В раскрытой колонке кнопка прежде не делала ничего: на логотип нажимают по привычке
-        /// веб-клиентов, где он ведёт «на главную», а главная у чата — пустой разговор.
-        /// </remarks>
+        // В раскрытой колонке кнопка прежде не делала ничего: на логотип нажимают по привычке
+        // веб-клиентов, где он ведёт «на главную», а главная у чата — пустой разговор.
         private void SidebarLogoButton_Click(object sender, RoutedEventArgs e)
         {
             if (_sidebarCollapsed)
@@ -1828,7 +1800,6 @@ namespace Amarin.UI
 
         private void NewChatButton_Click(object sender, RoutedEventArgs e) => StartNewChatFromUi();
 
-        /// <summary>Заводит новый чат: кнопкой в колонке или горячей клавишей.</summary>
         internal void StartNewChatFromUi()
         {
             if (_services is null)
@@ -2677,11 +2648,8 @@ namespace Amarin.UI
             RefreshChatList();
         }
 
-        /// <summary>Развилка сделана: лента показывает новый хвост, чат сохраняется сразу.</summary>
-        /// <remarks>
-        /// Сохранение — сразу, а не по таймеру: на диске до этой строки лежит прежний вариант
-        /// без спрятанного хвоста, и сбой до первого планового сохранения потерял бы его.
-        /// </remarks>
+        // Сохранение — сразу, а не по таймеру: на диске до этой строки лежит прежний вариант
+        // без спрятанного хвоста, и сбой до первого планового сохранения потерял бы его.
         private void ShowForkedTail(ChatSession chat)
         {
             if (ReferenceEquals(chat, _session))
@@ -2957,7 +2925,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Слепок списка, по которому видно, изменилось ли в нём хоть что-нибудь.</summary>
         /// <remarks>
         /// Два буфера, которые меняются местами, а не строка на каждый вызов: список обновляют по
         /// несколько раз в секунду во время ответа, и на тысяче чатов слепок — это сотня килобайт
@@ -3102,9 +3069,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>
-        /// Как назвать чат в интерфейсе.
-        /// </summary>
         /// <remarks>
         /// На диске заголовок нового чата — постоянная <see cref="ChatTitle.Default"/>, и она же
         /// служит признаком «заголовок ещё не придуман». Переводить её нельзя: после смены языка
@@ -3113,9 +3077,6 @@ namespace Amarin.UI
         internal static string DisplayTitle(string? title) =>
             ChatTitle.IsDefault(title) ? Loc.Get("S.ChatList.NewChat") : title!;
 
-        /// <summary>
-        /// Признаки строки: открыт ли этот чат, идёт ли в нём ход, ждёт ли он внимания.
-        /// </summary>
         /// <remarks>
         /// Всё три — присоединённые свойства, которые ловит шаблон. Прежде «открыт» был вторым
         /// стилем, а «думает» доставалось прямым обращением в шаблон через <c>ApplyTemplate</c>:
@@ -3212,7 +3173,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Сворачивает или разворачивает боковую панель; лента перекладывается по видимому.</summary>
         private void SetSidebarCollapsed(bool collapsed) => ReflowTranscriptOnce(() => ApplySidebarCollapsed(collapsed));
 
         private void ApplySidebarCollapsed(bool collapsed)
@@ -3483,11 +3443,6 @@ namespace Amarin.UI
             Dispatcher.InvokeAsync(action);
         }
 
-        // ───────────────────────── Сообщения хода ─────────────────────────
-        // Ходов может идти несколько, поэтому каждый метод первым делом решает, его ли это чат
-        // на экране. Раньше окно само было наблюдателем и всё делало по полю «текущий чат» —
-        // ответ фонового хода записался бы не туда.
-
         void IChatTurnUi.TurnUserAppended(RunningTurn turn, ChatDisplayMessage user) => Ui(() =>
         {
             if (!IsVisibleTurn(turn))
@@ -3562,13 +3517,10 @@ namespace Amarin.UI
             _streamRender.Start();
         }
 
-        /// <summary>Показать накопленный кусок ответа, если он изменился с прошлого тика.</summary>
-        /// <remarks>
-        /// Пересборка документа идёт с нуля и дорожает вместе с длиной ответа, поэтому шаг
-        /// подстраивается под её же стоимость: на коротком ответе он остаётся прежними 80 мс,
-        /// а на длинном разъезжается, оставляя потоку диспетчера время на кадры. Без этого
-        /// к концу большого ответа UI-поток был занят перерисовкой почти целиком.
-        /// </remarks>
+        // Пересборка документа идёт с нуля и дорожает вместе с длиной ответа, поэтому шаг
+        // подстраивается под её же стоимость: на коротком ответе он остаётся прежними 80 мс,
+        // а на длинном разъезжается, оставляя потоку диспетчера время на кадры. Без этого
+        // к концу большого ответа UI-поток был занят перерисовкой почти целиком.
         private void FlushStreamText()
         {
             var turn = FindTurn(_session.Id);

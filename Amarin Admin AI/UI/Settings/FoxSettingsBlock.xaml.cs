@@ -21,7 +21,6 @@ public partial class FoxSettingsBlock : UserControl
 
     public FoxSettingsBlock() => InitializeComponent();
 
-    /// <summary>Что-то поменялось — строка-ссылка на странице перечитывает своё значение.</summary>
     internal event Action? Changed;
 
     internal void Load(MainWindow window, AppServices services)
@@ -47,7 +46,6 @@ public partial class FoxSettingsBlock : UserControl
         }
     }
 
-    /// <summary>Значение строки-ссылки: показан Роза или выключен.</summary>
     internal static string Summary(AppSettings settings) =>
         Loc.Get(settings.Fox.Enabled ? "S.FoxSettings.On" : "S.FoxSettings.Off");
 

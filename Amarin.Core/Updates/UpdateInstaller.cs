@@ -68,7 +68,6 @@ public sealed record UpdateStepResult(bool Ok, string? Error = null)
 /// </remarks>
 public static class UpdateInstaller
 {
-    /// <summary>Подпапка для скачивания рядом с программой.</summary>
     public const string WorkFolderName = ".update";
 
     /// <summary>

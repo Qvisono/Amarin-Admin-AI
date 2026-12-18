@@ -4,7 +4,6 @@ using System.Text.RegularExpressions;
 
 namespace Amarin.Core;
 
-/// <summary>Откуда взята цитата — относительно сообщения, которое на неё отвечает.</summary>
 public enum QuoteSourceKind
 {
     /// <summary>Последний законченный ответ перед этим сообщением.</summary>
@@ -198,7 +197,6 @@ public static partial class ChatQuotes
     public static int NextNumber(IReadOnlyList<MessageQuote> pending) =>
         pending.Count == 0 ? 1 : pending.Max(quote => quote.Number) + 1;
 
-    /// <summary>Тот же фрагмент того же ответа уже прикреплён.</summary>
     public static bool IsDuplicate(IReadOnlyList<MessageQuote> pending, string sourceId, string text) =>
         pending.Any(quote =>
             string.Equals(quote.SourceMessageId, sourceId, StringComparison.Ordinal) &&

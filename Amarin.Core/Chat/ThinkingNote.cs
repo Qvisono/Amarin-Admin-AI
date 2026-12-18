@@ -34,7 +34,6 @@ internal static class ThinkingNote
         return note.Length <= MaxChars ? note : Clip(note);
     }
 
-    /// <summary>Переносы и отступы — в пробелы: список из реплики всё равно превращается в строку.</summary>
     private static string Collapse(string text)
     {
         var builder = new StringBuilder(text.Length);

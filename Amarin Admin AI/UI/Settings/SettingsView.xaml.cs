@@ -55,16 +55,13 @@ public sealed partial class SettingsView : UserControl
     /// <summary>Страница создана и положена в хост — окно подписывает её контролы.</summary>
     internal event Action<FrameworkElement>? PageCreated;
 
-    /// <summary>Страницу показали пунктом навигации — окно освежает её, если она устарела.</summary>
     internal event Action<FrameworkElement>? PageShown;
 
-    /// <summary>Пункт навигации, с которого настройки открываются впервые.</summary>
     internal RadioButton DefaultNav => NavGeneral;
 
     /// <summary>Пункты навигации в их порядке — палитре команд (1.37.0) нужны и несозданные страницы.</summary>
     internal IEnumerable<RadioButton> Navs => _registry.Select(entry => entry.Nav);
 
-    /// <summary>Уже созданные страницы, в порядке навигации.</summary>
     internal IEnumerable<FrameworkElement> BuiltPages =>
         _registry.Where(entry => _pages.ContainsKey(entry.Type)).Select(entry => _pages[entry.Type]);
 
@@ -82,10 +79,8 @@ public sealed partial class SettingsView : UserControl
     internal T? Built<T>() where T : FrameworkElement =>
         _pages.TryGetValue(typeof(T), out var page) ? (T)page : null;
 
-    /// <summary>Создана ли уже каждая страница.</summary>
     internal bool AllBuilt => _pages.Count == _registry.Length;
 
-    /// <summary>Пункт навигации страницы.</summary>
     internal RadioButton NavOf(FrameworkElement page) => _registry.First(entry => entry.Type == page.GetType()).Nav;
 
     /// <summary>Создаёт следующую ещё не созданную страницу; <c>false</c> — созданы все.</summary>

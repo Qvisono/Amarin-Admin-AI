@@ -16,7 +16,6 @@ namespace Amarin.Fox;
 /// </remarks>
 internal sealed partial class FoxStage
 {
-    /// <summary>Сколько раз выглядывает в прятках.</summary>
     private const int SeekRounds = 3;
 
     /// <summary>Сколько ждёт, что мячик бросят, прежде чем обидеться.</summary>
@@ -37,10 +36,8 @@ internal sealed partial class FoxStage
     private readonly List<(DateTime At, int Direction)> _wiggles = [];
     private double _lastWiggleX;
 
-    /// <summary>Идущая игра — тестам.</summary>
     internal string? Game => _game;
 
-    /// <summary>Нынешняя анимация — тестам.</summary>
     internal string Anim => _anim;
 
     /// <summary>Курсор над Розой без нажатия — тестам, без настоящей мыши.</summary>
@@ -53,7 +50,6 @@ internal sealed partial class FoxStage
     /// </summary>
     public bool Playing => _game is not null || _laser is not null || _ball is not null;
 
-    /// <summary>Принесённый мячик лежит и ждёт броска — тестам.</summary>
     internal bool BallWaiting => _ballWaiting;
 
     /// <summary>Щелчок по точке рисунка без мыши — тестам.</summary>
@@ -177,7 +173,6 @@ internal sealed partial class FoxStage
         RemoveBall();
     }
 
-    /// <summary>Игра кончилась: время вышло, Esc, взяли на руки, окно свернули.</summary>
     private void StopGame()
     {
         if (_game == FoxWill.Fetch)
@@ -189,11 +184,8 @@ internal sealed partial class FoxStage
         _ballWaiting = false;
     }
 
-    /// <summary>Мордочка, значок и поза эмоции — той же таблицей, что у мозга.</summary>
     private void Feel(string emotion, int ms) =>
         Apply(FoxEmotions.Feel(emotion, ms, pose: false));
-
-    // ---------------- занятия ----------------
 
     /// <summary>
     /// Сменить место: другая точка той же кромки, пол между кнопками, край колонки или любимое
@@ -284,7 +276,6 @@ internal sealed partial class FoxStage
         }
     }
 
-    /// <summary>Дразнит: поворачивается задом к курсору, виляет и оглядывается с языком.</summary>
     private void Tease()
     {
         var center = _move.X + (_sprite.Side / 2);
@@ -354,9 +345,6 @@ internal sealed partial class FoxStage
         }
     }
 
-    // ---------------- игры ----------------
-
-    /// <summary>Сам приносит мячик, кладёт у курсора и просит бросить.</summary>
     private void StartFetch()
     {
         if (!_host.Motion())
@@ -407,7 +395,6 @@ internal sealed partial class FoxStage
         });
     }
 
-    /// <summary>Мячик бросили: летит прочь от Розы, а тот бежит за ним, как за брошенным из меню.</summary>
     private void KickBall(object sender, MouseButtonEventArgs e)
     {
         e.Handled = true;
@@ -426,7 +413,6 @@ internal sealed partial class FoxStage
         StartRendering();
     }
 
-    /// <summary>Прятки: прячется за поле ввода и выглядывает в разных местах; щелчок — нашёл.</summary>
     private void StartHideSeek()
     {
         if (_spot != FoxSpot.Home)
@@ -499,7 +485,6 @@ internal sealed partial class FoxStage
         }
     }
 
-    /// <summary>Догонялки: курсор ближе полутора кадров — удирает к дальнему концу кромки.</summary>
     private void RunFromPointer(Point pointer)
     {
         if (_mode != FoxMode.Idle)

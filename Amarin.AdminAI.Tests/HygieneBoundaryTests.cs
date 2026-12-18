@@ -24,7 +24,6 @@ public sealed class HygieneBoundaryTests
 
     private static readonly string LongRead = string.Concat(Enumerable.Repeat("строка файла\n", 100));
 
-    /// <summary>Настоящие часы со сдвигом: ответы движок помечает настоящим временем.</summary>
     private sealed class ShiftedTime : TimeProvider
     {
         public TimeSpan Shift { get; set; }
@@ -113,7 +112,6 @@ public sealed class HygieneBoundaryTests
 
         public ChatSession Session { get; } = new() { Id = Key, SelectedModelId = "grok-4-6" };
 
-        /// <summary>Новый вопрос и сообщения запроса, с которым он ушёл.</summary>
         public async Task<List<string>> AskAsync(string text)
         {
             Session.Messages.Add(new ChatDisplayMessage { Role = "user", Id = Guid.NewGuid().ToString("N"), Text = text, CreatedAt = DateTime.Now });

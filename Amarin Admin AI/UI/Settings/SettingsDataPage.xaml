@@ -14,7 +14,6 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <!-- ═══════════ ДАННЫЕ ═══════════ -->
     <!--
         Чаты, перенос и копии, в конце отдельно — необратимое. Разбивка «Занято на диске» —
         наверху «Хранения и очистки»: место смотрят там, где его освобождают. Обновления —
@@ -153,7 +152,7 @@
 
         <StackPanel x:Name="DataCareSub" Margin="20,14,20,16" Visibility="Collapsed">
             <Button Style="{StaticResource SubPageBack}" Content="{DynamicResource S.Care.Title}"/>
-            <!-- Занято на диске — своей группой: заголовок, разбивка, сама программа. -->
+
             <Border Style="{StaticResource SettingsGroup}" Padding="16,12">
                 <StackPanel>
                     <Grid>

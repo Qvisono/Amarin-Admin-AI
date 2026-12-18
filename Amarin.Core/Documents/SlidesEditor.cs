@@ -275,7 +275,6 @@ internal static class SlideList
         }
     }
 
-    /// <summary>Убирает слайд из списка, разделов и показов и удаляет его часть из пакета.</summary>
     public static void Remove(PresentationPart presentation, SlidePart slide)
     {
         var root = presentation.Presentation ?? throw new DocumentException("The PowerPoint file has no presentation part.");

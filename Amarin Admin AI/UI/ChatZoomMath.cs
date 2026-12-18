@@ -28,7 +28,6 @@ namespace Amarin.UI
         /// </remarks>
         public const double WheelBase = 1.2;
 
-        /// <summary>Скорость, с которой нарисованный масштаб догоняет заданный колесом.</summary>
         public const double ZoomFollow = 18.0;
 
         /// <summary>Трение горизонтального броска. Как у <see cref="SmoothScroll"/> — чтобы обе оси ощущались одинаково.</summary>
@@ -46,11 +45,9 @@ namespace Amarin.UI
         /// <summary>Ближе этого к цели масштаб можно защёлкнуть: разницы уже не видно.</summary>
         public const double SettleScale = 0.0005;
 
-        /// <summary>Зажимает шаг времени между кадрами.</summary>
         public static double StepTime(double seconds) =>
             seconds < MinDt ? MinDt : seconds > MaxDt ? MaxDt : seconds;
 
-        /// <summary>Куда колесо двигает заданный масштаб.</summary>
         public static double StepScale(double target, int delta) =>
             Math.Clamp(target * Math.Pow(WheelBase, delta / 120.0), MinScale, ChatZoomHost.MaxScale);
 
@@ -71,7 +68,6 @@ namespace Amarin.UI
             return max > 0 ? max : 0;
         }
 
-        /// <summary>Какая точка ленты сейчас под курсором.</summary>
         public static double DocumentY(double offsetY, double cursorY, double scale) =>
             (offsetY + cursorY) / scale;
 
@@ -114,7 +110,6 @@ namespace Amarin.UI
             return Math.Clamp(panX, min, 0);
         }
 
-        /// <summary>Один кадр горизонтального броска. Отдаёт новую скорость.</summary>
         public static double FollowVelocity(double velocity, double dt) => velocity * Math.Exp(-Friction * dt);
 
         /// <summary>

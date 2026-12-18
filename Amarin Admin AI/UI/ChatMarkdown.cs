@@ -97,7 +97,6 @@ internal static class ChatMarkdown
     /// </remarks>
     internal static ParsedMarkdown Parse(string? text) => ParsedMarkdown.Of(text);
 
-    /// <summary>Разобранная разметка одного сообщения.</summary>
     internal sealed class ParsedMarkdown
     {
         private string? _flat;
@@ -303,8 +302,6 @@ internal static class ChatMarkdown
             }
         }
     }
-
-    // ───────────────────────── Блоки ─────────────────────────
 
     private static void AddBlocks(
         BlockCollection target,
@@ -585,7 +582,6 @@ internal static class ChatMarkdown
     private static SavedFile? SavedFileOf(CodeInline code, RenderContext context) =>
         ChatMessageViews.MatchSavedFile(code.Content, context.Files);
 
-    /// <summary>Назван ли в абзаце путь к файлу, который этот ответ положил на диск.</summary>
     private static bool HasSavedFile(ContainerInline inline, RenderContext context)
     {
         if (context.Files.Count == 0)
@@ -678,7 +674,6 @@ internal static class ChatMarkdown
         }
     }
 
-    /// <summary>Срезает переносы и пробельные куски с обоих концов куска текста.</summary>
     private static List<MdInline> TrimBlank(List<MdInline> inlines)
     {
         static bool Blank(MdInline inline) => inline switch
@@ -938,8 +933,6 @@ internal static class ChatMarkdown
         return paragraph;
     }
 
-    // ───────────────────────── Inline ─────────────────────────
-
     private static void AddInlines(InlineCollection target, ContainerInline? inline, RenderContext context)
     {
         if (inline is null)
@@ -1185,8 +1178,6 @@ internal static class ChatMarkdown
 
     private static int ParseStart(string? orderedStart) =>
         int.TryParse(orderedStart, out var value) && value > 0 ? value : 1;
-
-    // ───────────────────────── Предпросмотр в списке чатов ─────────────────────────
 
     private static void AppendPreview(List<string> lines, MdBlock block)
     {

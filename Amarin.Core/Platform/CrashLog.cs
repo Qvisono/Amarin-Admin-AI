@@ -81,7 +81,6 @@ internal static class CrashLog
 
     public static void Write(string report) => Default.Write(report);
 
-    /// <summary>Тот же корень, что у <see cref="PerfLog"/> — вся диагностика в одном месте.</summary>
     internal static string DefaultDirectory() => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "AmarinAdminAI");

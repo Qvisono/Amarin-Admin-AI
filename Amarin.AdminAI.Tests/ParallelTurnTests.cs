@@ -22,8 +22,6 @@ public sealed class ParallelTurnTests
         MaxToolRounds = 2
     };
 
-    // ───────────────────────── клиент ─────────────────────────
-
     [Fact]
     public async Task Two_turns_on_one_client_keep_separate_bills()
     {
@@ -202,8 +200,6 @@ public sealed class ParallelTurnTests
         Assert.Equal(0m, outer.Total.Usd);
     }
 
-    // ───────────────────────── движок ─────────────────────────
-
     [Fact]
     public async Task Two_chats_stream_at_once_each_on_its_own_model()
     {
@@ -326,8 +322,6 @@ public sealed class ParallelTurnTests
         Assert.Equal(0.04m, assistant.ModelCost!.Usd);
         Assert.Equal(0.34m, assistant.Cost!.Usd);
     }
-
-    // ───────────────────────── оснастка ─────────────────────────
 
     private static (ChatEngine Engine, VeniceClient Client) Engine(HttpMessageHandler handler)
     {

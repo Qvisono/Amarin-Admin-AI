@@ -3,25 +3,19 @@ namespace Amarin.Core;
 /// <summary>Что за файл — от этого зависит, как его читать и чем править.</summary>
 internal enum DocumentKind
 {
-    /// <summary>Текст и код: читается строками с номерами, правится точной заменой.</summary>
     Text,
 
-    /// <summary>Word (.docx): абзацы и таблицы.</summary>
     Word,
 
-    /// <summary>Excel (.xlsx): листы, строки и адреса ячеек.</summary>
     Excel,
 
-    /// <summary>PowerPoint (.pptx): слайды и заметки к ним.</summary>
     Slides,
 
-    /// <summary>PDF: страницы текста.</summary>
     Pdf,
 
     /// <summary>Картинка: её показывают модели, а не читают.</summary>
     Image,
 
-    /// <summary>Двоичный файл, который прочитать нечем: программа, архив, старый .doc.</summary>
     Binary
 }
 
@@ -92,7 +86,6 @@ internal static class DocumentKinds
     /// <summary>Пишется ли этот вид текстом: такие файлы создаёт и правит <c>write_file</c>.</summary>
     public static bool IsPlainText(string path) => Of(path) == DocumentKind.Text;
 
-    /// <summary>Как назвать вид человеку и модели в заголовке чтения.</summary>
     public static string Label(DocumentKind kind) => kind switch
     {
         DocumentKind.Word => "Word",

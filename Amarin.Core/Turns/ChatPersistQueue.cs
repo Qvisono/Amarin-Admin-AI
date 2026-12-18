@@ -44,7 +44,6 @@ internal sealed class ChatPersistQueue : IDisposable
             Timeout.InfiniteTimeSpan);
     }
 
-    /// <summary>Ждёт ли чат отложенной записи.</summary>
     public bool IsPending(string sessionId) => _dirty.ContainsKey(sessionId);
 
     /// <summary>

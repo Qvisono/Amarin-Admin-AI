@@ -55,7 +55,6 @@ internal sealed class MessageActions
     /// <summary>False прячет оба пункта выше (Настройки → Данные).</summary>
     public Func<bool>? SharingEnabled;
 
-    /// <summary>Кнопка «добавить в белый список» под загрузкой, которую не пустил список доменов.</summary>
     public Action<string>? AddDownloadDomain;
 
     /// <summary>
@@ -64,13 +63,11 @@ internal sealed class MessageActions
     /// </summary>
     public Func<IReadOnlyList<ChatDisplayMessage>>? Transcript;
 
-    /// <summary>Показать в ленте место, откуда взята цитата.</summary>
     public Action<MessageQuote>? ShowQuoteSource;
 
     /// <summary>Формат даты — для подписи источника цитаты из другого дня.</summary>
     public Func<DateFormat>? CurrentDateFormat;
 
-    /// <summary>Открыть в настройках инструкцию, по которой модель отвечала.</summary>
     public Action<string>? OpenInstruction;
 
     /// <summary>
@@ -78,7 +75,6 @@ internal sealed class MessageActions
     /// </summary>
     public Func<string, bool>? InstructionExists;
 
-    /// <summary>Открыть вкладку «Отложенные» — с отметки задачи в ленте.</summary>
     public Action? OpenDeferred;
 
     /// <summary>
@@ -96,10 +92,8 @@ internal sealed class UserMessageView
     public required Border Bubble { get; init; }
     public required RichTextBox Display { get; init; }
 
-    /// <summary>Строка под пузырём: время и действия. Сюда лента ставит значок сжатого сообщения.</summary>
     public required Panel Meta { get; init; }
 
-    /// <summary>Ячейка пузыря, в которой текст сообщения меняется на поле правки.</summary>
     public required Grid EditHost { get; init; }
 
     /// <summary>Собирает поле правки. Зовётся при первой правке, а не при постройке ленты.</summary>
@@ -160,7 +154,6 @@ internal sealed class AssistantMessageView
     public required TextBlock ModelName { get; init; }
     public required TextBlock Clock { get; init; }
 
-    /// <summary>Прозрачная обёртка часов — она же цель наведения для подсказки с полной датой.</summary>
     public required Border ClockChip { get; init; }
     public required TextBlock Duration { get; init; }
     public required TextBlock Cost { get; init; }
@@ -181,33 +174,26 @@ internal sealed class AssistantMessageView
     public required StackPanel ToolsHost { get; init; }
     public TextBlock? ResearchPlanBlock { get; init; }
 
-    /// <summary>Полоса карточек файлов, которые инструменты этого ответа положили на диск.</summary>
     public required StackPanel FilesHost { get; init; }
 
-    /// <summary>Отметки «по инструкции» — какие инструкции пользователя модель прочла.</summary>
     public required StackPanel InstructionsHost { get; init; }
 
-    /// <summary>Отметки отложенных задач, которые этот ответ поставил.</summary>
     public required StackPanel DeferredHost { get; init; }
 
     public required FrameworkElement Host { get; init; }
 
-    /// <summary>Обработчики окна; нужны кнопке под отклонённой загрузкой.</summary>
     public MessageActions? Callbacks { get; set; }
 
     private Storyboard? _pulse;
     private Expander? _toolsExpander;
     private readonly Dictionary<string, bool> _nestedExpanded = new();
 
-    /// <summary>Все файлы, которые инструменты этого ответа положили на диск.</summary>
     private IReadOnlyList<Tools.SavedFile> _files = [];
 
-    /// <summary>Те из них, чья карточка уже стоит в тексте ответа, на месте названного пути.</summary>
     private IReadOnlyList<Tools.SavedFile> _placedInText = [];
 
     public AssistantMessageView(FrameworkElement root) => Root = root;
 
-    /// <summary>Модель, под которую уже подогнаны имя и логотип.</summary>
     private string? _brandedAs;
 
     /// <summary>
@@ -408,7 +394,6 @@ internal sealed class AssistantMessageView
         InstructionsHost.Children.Add(ChatMessageViews.CreateInstructionStrip(Host, used, Callbacks));
     }
 
-    /// <summary>Сообщение, по которому наполнится разбивка счёта, когда её наведут.</summary>
     private ChatDisplayMessage? _costSource;
 
     private void FillCostBreakdown(object sender, ToolTipEventArgs e)
@@ -419,7 +404,6 @@ internal sealed class AssistantMessageView
         }
     }
 
-    /// <summary>Сообщение, по которому построится содержимое списка, когда его развернут.</summary>
     private ChatDisplayMessage? _toolsSource;
 
     /// <summary>Сообщение, под которое уже подогнан список вызовов. Для окна, чтобы не строить дважды.</summary>
@@ -441,7 +425,6 @@ internal sealed class AssistantMessageView
     /// <summary>Какие задачи уже нарисованы отметками — по той же причине, что и <see cref="_shownInstructions"/>.</summary>
     private string _shownDeferred = "";
 
-    /// <summary>Перерисовывает отметки отложенных задач под ответом.</summary>
     public void UpdateDeferred(ChatDisplayMessage message)
     {
         var tasks = ChatMessageViews.CollectDeferred(message);
@@ -1173,10 +1156,7 @@ internal sealed class AssistantMessageView
 
 internal static class ChatMessageViews
 {
-    /// <summary>Период пульса «идёт работа»: и у часов ответа, и у строки агента.</summary>
-    /// <remarks>
-    /// Быстрее — мельтешит на краю зрения, медленнее — перестаёт читаться как «идёт сейчас».
-    /// </remarks>
+    // Быстрее — мельтешит на краю зрения, медленнее — перестаёт читаться как «идёт сейчас».
     internal static readonly Duration WorkingPulse = new(TimeSpan.FromSeconds(0.7));
     // Ключи палитры, а не Color: тело сообщения обязано перекрашиваться вместе с темой.
     private const string UserForeground = "Text.Body";
@@ -1384,7 +1364,6 @@ internal static class ChatMessageViews
         return new ModelLogo(logoBorder, logoImage, logoLetter, logoLightning);
     }
 
-    /// <summary>Ряд кнопок под ответом. Наружу отдаются те, чью видимость меняют по ходу.</summary>
     private sealed record AssistantActions(StackPanel Row, Button Cancel, Button Resume);
 
     private static AssistantActions BuildAssistantActions(
@@ -1803,13 +1782,8 @@ internal static class ChatMessageViews
         return strip;
     }
 
-    /// <summary>
-    /// Три строки внутри карточки файла: метка расширения, имя, размер.
-    /// </summary>
-    /// <remarks>
-    /// Общая для карточки вложения в композере и карточки файла в ответе: выглядеть они обязаны
-    /// одинаково, а лежали двумя копиями с одними и теми же кеглями, полями и ключами палитры.
-    /// </remarks>
+    // Общая для карточки вложения в композере и карточки файла в ответе: выглядеть они обязаны
+    // одинаково, а лежали двумя копиями с одними и теми же кеглями, полями и ключами палитры.
     internal static StackPanel FileCardRows(string fileName, long sizeBytes)
     {
         var kind = new TextBlock
@@ -1920,7 +1894,6 @@ internal static class ChatMessageViews
         return used;
     }
 
-    /// <summary>Ряд отметок «по инструкции» над ответом.</summary>
     internal static FrameworkElement CreateInstructionStrip(
         FrameworkElement host,
         IReadOnlyList<Tools.InstructionRef> instructions,
@@ -2015,7 +1988,6 @@ internal static class ChatMessageViews
         return chip;
     }
 
-    /// <summary>Часы на отметках отложенных задач — тот же знак, что у задачи в списке.</summary>
     private const string DeferredClockGlyph =
         "M24,24z M0,0z M3.5,12 A8.5,8.5 0 1 0 20.5,12 A8.5,8.5 0 1 0 3.5,12 M12,7.5 L12,12 L15,14";
 
@@ -2034,7 +2006,6 @@ internal static class ChatMessageViews
         return tasks;
     }
 
-    /// <summary>Ряд отметок «отложено» под ответом: что поставлено и где оно сейчас.</summary>
     internal static FrameworkElement CreateDeferredStrip(
         FrameworkElement host,
         IReadOnlyList<DeferredRef> tasks,
@@ -2365,7 +2336,6 @@ internal static class ChatMessageViews
         element.Visibility = Visibility.Collapsed;
     }
 
-    /// <summary>Имя переключателя вариантов — по нему его находят тесты.</summary>
     internal const string VariantSwitcherName = "VariantSwitcher";
 
     /// <summary>

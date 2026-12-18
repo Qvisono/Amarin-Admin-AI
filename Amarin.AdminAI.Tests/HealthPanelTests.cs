@@ -192,7 +192,6 @@ public sealed class HealthRulesTests
         Assert.Equal(("0", HealthStatus.Ok), (critical.Value, critical.Status));
     }
 
-    /// <summary>Диск — буква, полоска занятого и «свободно из», как в Проводнике.</summary>
     [Fact]
     public void A_drive_row_has_a_bar_and_explorer_style_sizes()
     {
@@ -228,12 +227,9 @@ public sealed class HealthRulesTests
         Assert.All(row.Items, item => Assert.Equal(3, item.LabelSpan));
     }
 
-    // ───────────────────────── разбор ответов PowerShell ─────────────────────────
-
     [Fact]
     public void A_single_disk_comes_back_as_an_object_and_is_still_a_list()
     {
-        // ConvertTo-Json в 5.1 разворачивает массив из одного элемента в объект.
         var one = HealthProbes.ParsePhysicalDisks("""{"FriendlyName":"SSD","HealthStatus":"Healthy","OperationalStatus":"OK"}""");
         var two = HealthProbes.ParsePhysicalDisks("""[{"FriendlyName":"A","HealthStatus":"Healthy"},{"FriendlyName":"B","HealthStatus":"Unhealthy"}]""");
 
@@ -267,8 +263,6 @@ public sealed class HealthRulesTests
         Assert.Equal(new EventHealth(1, 7, 2), HealthProbes.ParseEvents("""{"Critical":1,"Errors":7,"AppCrashes":2}"""));
         Assert.Null(HealthProbes.ParseEvents(""));
     }
-
-    // ───────────────────────── сбор ─────────────────────────
 
     [Fact]
     public async Task A_failing_probe_leaves_its_card_unchecked_and_the_rest_are_filled()

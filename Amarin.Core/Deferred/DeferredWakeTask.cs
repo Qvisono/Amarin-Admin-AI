@@ -30,7 +30,6 @@ namespace Amarin.Core;
 /// </remarks>
 internal static class DeferredWakeTask
 {
-    /// <summary>Аргумент, с которым Планировщик запускает программу.</summary>
     public const string WakeArgument = "--wake";
 
     /// <summary>Имя задачи: одна на пользователя Windows, у каждого — свой SID в имени.</summary>

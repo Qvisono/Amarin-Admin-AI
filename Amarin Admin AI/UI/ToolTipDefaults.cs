@@ -3,9 +3,6 @@ using System.Windows.Controls;
 
 namespace Amarin.UI;
 
-/// <summary>
-/// Общие для всей программы задержка и время показа подсказок.
-/// </summary>
 /// <remarks>
 /// Стилем это не задать: и <see cref="ToolTipService.InitialShowDelayProperty"/>, и
 /// <see cref="ToolTipService.ShowDurationProperty"/> — вложенные свойства, которые читаются

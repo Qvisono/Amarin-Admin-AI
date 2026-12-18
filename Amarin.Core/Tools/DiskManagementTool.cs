@@ -10,7 +10,6 @@ namespace Amarin.Tools;
 [SupportedOSPlatform("windows")]
 public sealed class DiskManagementTool : ITool
 {
-    /// <summary>Сколько ждать chkdsk: на большом томе он идёт дольше десяти минут.</summary>
     internal const int ChkdskSeconds = 3600;
 
     private static readonly Regex DriveLetterPattern = new(@"^[A-Za-z]$", RegexOptions.Compiled);

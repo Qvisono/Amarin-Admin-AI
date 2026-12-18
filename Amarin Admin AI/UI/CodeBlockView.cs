@@ -486,7 +486,6 @@ internal static class CodeBlockView
         return button;
     }
 
-    /// <summary>«Сохранить»: диалог с расширением по языку блока.</summary>
     private static void SaveToFile(Button anchor, string code, string? language)
     {
         var extension = CodeLanguages.Extension(language);

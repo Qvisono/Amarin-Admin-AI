@@ -17,7 +17,6 @@ namespace Amarin.UI
     [SupportedOSPlatform("windows")]
     public partial class MainWindow
     {
-        /// <summary>Строит строки раздела «Hotkeys» и наполняет их из настроек.</summary>
         private void LoadHotkeysUi(AppSettings settings)
         {
             if (GeneralPage.HotkeyList.Children.Count == 0)

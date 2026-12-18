@@ -27,7 +27,6 @@ internal static partial class VirtualizationCommands
     public static bool IsVmName(string? name) =>
         !string.IsNullOrWhiteSpace(name) && name.Length <= 100 && VmName().IsMatch(name);
 
-    /// <summary>Имя или идентификатор контейнера в правилах самого docker.</summary>
     public static bool IsContainerName(string? name) =>
         !string.IsNullOrWhiteSpace(name) && name.Length <= 128 && ContainerName().IsMatch(name);
 

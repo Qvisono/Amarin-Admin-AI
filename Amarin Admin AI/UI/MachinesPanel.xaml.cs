@@ -25,10 +25,8 @@ public partial class MachinesPanel : UserControl
         InitializeComponent();
     }
 
-    /// <summary>Список машин изменился — выбор цели в чате перечитывает его.</summary>
     internal event Action? MachinesChanged;
 
-    /// <summary>Открыт или закрыт редактор — страница прячет над ним свой заголовок и вкладки.</summary>
     internal event Action<bool>? EditingChanged;
 
     internal void Attach(AppServices services) => _services = services;
@@ -106,8 +104,6 @@ public partial class MachinesPanel : UserControl
             ?? text.Trim();
         return line.Length <= 200 ? line : line[..200] + "…";
     }
-
-    // ───────────────────────── редактор ─────────────────────────
 
     private void OpenEditor(RemoteMachine machine)
     {
@@ -270,7 +266,6 @@ public partial class MachinesPanel : UserControl
     }
 }
 
-/// <summary>Карточка машины.</summary>
 internal sealed class MachineRow(RemoteMachine machine, string? probe)
 {
     public string Id { get; } = machine.Id;

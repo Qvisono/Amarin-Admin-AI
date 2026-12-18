@@ -17,7 +17,6 @@ internal static class ClipboardNative
     /// <summary>BITMAPV5HEADER: только он обещает, что старший байт пикселя — прозрачность.</summary>
     private const int HeaderV5Size = 124;
 
-    /// <summary>bV5AlphaMask идёт четвёртой маской, сразу за красной, зелёной и синей.</summary>
     private const int AlphaMaskOffset = 52;
 
     private const uint BiBitfields = 3;

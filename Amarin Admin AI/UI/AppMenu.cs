@@ -17,7 +17,6 @@ namespace Amarin.UI;
 /// </remarks>
 internal static class AppMenu
 {
-    /// <summary>Меню у элемента: под ним (<see cref="PlacementMode.Bottom"/>) или у курсора.</summary>
     public static ContextMenu At(FrameworkElement anchor, PlacementMode placement = PlacementMode.Bottom) => new()
     {
         PlacementTarget = anchor,

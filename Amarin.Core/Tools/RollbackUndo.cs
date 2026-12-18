@@ -16,16 +16,12 @@ internal enum UndoKind
     /// <summary>Файл hosts — копией, снятой до первой правки.</summary>
     HostsFile,
 
-    /// <summary>Сетевой адаптер включён или выключен, как был.</summary>
     Adapter,
 
-    /// <summary>Устройство включено или отключено, как было.</summary>
     Device,
 
-    /// <summary>Правила брандмауэра — прежнее «включено» у каждого.</summary>
     FirewallRules,
 
-    /// <summary>Забытый профиль Wi-Fi — заново из экспорта.</summary>
     WifiProfile,
 
     /// <summary>Владелец и права файла, папки или раздела реестра — из файла SDDL в снимке.</summary>
@@ -46,7 +42,6 @@ internal sealed class UndoStep
 {
     public UndoKind Kind { get; set; }
 
-    /// <summary>Имя адаптера, идентификатор устройства, имя профиля Wi-Fi.</summary>
     public string Target { get; set; } = "";
 
     /// <summary>Адреса DNS; имена правил брандмауэра.</summary>
@@ -58,7 +53,6 @@ internal sealed class UndoStep
     /// <summary>Было ли включено (адаптер, устройство); у DNS — брались ли адреса от DHCP.</summary>
     public bool Enabled { get; set; }
 
-    /// <summary>Имя файла в папке снимка: копия hosts, экспорт профиля Wi-Fi.</summary>
     public string? File { get; set; }
 
     /// <summary>Шаг с тем же видом и целью: второй такой не пишется — прежнее состояние у первого.</summary>
@@ -132,7 +126,6 @@ internal static partial class UndoCommands
             ? NetworkCommands.WifiAddProfileArguments(xml)
             : null;
 
-    /// <summary>Строка плана — на языке интерфейса.</summary>
     public static string Describe(UndoStep step) => step.Kind switch
     {
         UndoKind.Dns when step.Enabled || step.Values.Count == 0 => Loc.Format("S.Rollback.Undo.DnsDhcp", step.Target),

@@ -6,13 +6,8 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Страница «Info» и плашка версии с ссылкой на репозиторий внизу навигации настроек.
-/// </summary>
-/// <remarks>
-/// Всё меряется на живом окне и без его показа: запускать программу ради проверки вредно —
-/// окно вылезет поверх работы человека.
-/// </remarks>
+// Всё меряется на живом окне и без его показа: запускать программу ради проверки вредно —
+// окно вылезет поверх работы человека.
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class SettingsInfoPageTests

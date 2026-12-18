@@ -191,8 +191,6 @@ public sealed class AgentMemoryTests
         Assert.DoesNotContain(new MessageAgentTool(new AgentSlotLimiter(), null!).Description, "until your answer", StringComparison.Ordinal);
     }
 
-    // ───────────────────────── обвязка ─────────────────────────
-
     private static AgentConversation Conversation(string id) => new()
     {
         Id = id,

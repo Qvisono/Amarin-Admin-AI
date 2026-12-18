@@ -18,7 +18,6 @@ internal static class Fixtures
         "ошибкой 0x80070643. Это обычно значит, что повреждён компонент .NET или переполнен раздел " +
         "восстановления. Ниже — команды для проверки и порядок действий, если ошибка повторится. ";
 
-    /// <summary>Временная папка данных профиля; удаляется в конце замера.</summary>
     public static string NewRoot()
     {
         var root = Path.Combine(Path.GetTempPath(), "amarin-bench-" + Guid.NewGuid().ToString("N"));

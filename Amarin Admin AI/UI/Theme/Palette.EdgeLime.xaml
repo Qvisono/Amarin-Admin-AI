@@ -17,7 +17,6 @@
     Отличается от соседей по семейству ровно акцентом.
     -->
 
-    <!-- Поверхности -->
     <SolidColorBrush x:Key="Bg.Window"   Color="#FF0F0F10"/>
     <SolidColorBrush x:Key="Bg.Sidebar"  Color="#FF0B0B0C"/>
     <SolidColorBrush x:Key="Bg.Panel"    Color="#FF151517"/>
@@ -38,7 +37,6 @@
     <SolidColorBrush x:Key="Border.Default" Color="#FF4A4A55"/>
     <SolidColorBrush x:Key="Border.Strong"  Color="#FF6E6E7C"/>
 
-    <!-- Текст и иконки -->
     <SolidColorBrush x:Key="Text.Primary"            Color="#FFFFFFFF"/>
     <SolidColorBrush x:Key="Text.Bright"             Color="#FFEDEDEF"/>
     <SolidColorBrush x:Key="Text.Body"               Color="#FFE2E2E5"/>
@@ -55,7 +53,6 @@
     <SolidColorBrush x:Key="Accent.FillHover"   Color="#FFC7EF52"/>
     <SolidColorBrush x:Key="Accent.FillPressed" Color="#FF9CC61E"/>
 
-    <!-- Статусы -->
     <SolidColorBrush x:Key="Status.Success"        Color="#FF3FB950"/>
     <SolidColorBrush x:Key="Status.SuccessSoft"    Color="#FF3D8F52"/>
     <SolidColorBrush x:Key="Status.Danger"         Color="#FFF85149"/>
@@ -64,11 +61,9 @@
     <SolidColorBrush x:Key="Status.WarningBorder"  Color="#FF3A2E12"/>
     <SolidColorBrush x:Key="Status.WarningSurface" Color="#FF251E0C"/>
 
-    <!-- Оверлеи и прочее -->
     <SolidColorBrush x:Key="Overlay.Scrim" Color="#B00B0B0C"/>
     <SolidColorBrush x:Key="Overlay.Glass" Color="#3AFFFFFF"/>
 
-    <!-- Подложка логотипов: одинакова в обеих темах, логотипы вендоров белые -->
     <SolidColorBrush x:Key="Brand.LogoChip" Color="#FF1A1A1D"/>
 
     <!-- Подсветка кода и ссылки в markdown: плотная и контрастная, не припылённая -->

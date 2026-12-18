@@ -82,8 +82,6 @@ public sealed class QuoteUiTests
         element.UpdateLayout();
     }
 
-    // ───────────────────────── Выделение → текст ─────────────────────────
-
     [Fact]
     public void Code_and_formulas_survive_the_selection()
     {
@@ -174,8 +172,6 @@ public sealed class QuoteUiTests
 
         Assert.Equal("остановите службу, потом удалите", found);
     }
-
-    // ───────────────────────── Меню ленты ─────────────────────────
 
     [Fact]
     public void Chat_boxes_step_aside_from_the_system_menu_and_the_journal_keeps_it()
@@ -282,8 +278,6 @@ public sealed class QuoteUiTests
         Assert.False(error);
         Assert.False(own);
     }
-
-    // ───────────────────────── Поле ввода ─────────────────────────
 
     [Fact]
     public void An_attached_quote_shows_above_the_field_and_changes_the_placeholder()
@@ -466,8 +460,6 @@ public sealed class QuoteUiTests
 
         Assert.False(opened);
     }
-
-    // ───────────────────────── Пузырь сообщения ─────────────────────────
 
     [Fact]
     public void The_bubble_shows_its_quotes_and_lights_up_their_references()

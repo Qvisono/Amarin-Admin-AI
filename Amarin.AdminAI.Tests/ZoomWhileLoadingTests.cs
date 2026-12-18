@@ -147,8 +147,6 @@ public sealed class ZoomWhileLoadingTests : IDisposable
         Assert.False(atEnd, "приближенную ленту увело в конец");
     }
 
-    // ───────────────────────── помощники ─────────────────────────
-
     private async Task<(MainWindow Window, ScrollViewer Viewer)> OpenBigChat()
     {
         var services = UiServices.Build(Path.Combine(_root, Guid.NewGuid().ToString("N")), "k", new HttpClientHandler());

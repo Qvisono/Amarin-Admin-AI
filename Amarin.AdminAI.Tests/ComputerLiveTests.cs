@@ -60,7 +60,6 @@ public sealed class ComputerLiveTests
             Assert.True(chat is not null, "ChatGPT app window not found; open the app first.");
             var id = chat.Id;
 
-            // 2. Выводим его вперёд (свёрнутое разворачивается).
             var focus = await tool.ExecuteAsync(Args(new { action = "focus", window = id, explanation = "bring ChatGPT to front" }));
             log.Add("focus -> " + Short(focus));
             Assert.True(focus.Success, focus.Output);

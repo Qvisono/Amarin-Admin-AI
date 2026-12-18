@@ -222,7 +222,6 @@ public static class PendingWipe
     /// <summary>Сколько просьба ждёт преемника: перезапуск занимает секунды.</summary>
     public static readonly TimeSpan MaxAge = TimeSpan.FromMinutes(5);
 
-    /// <summary>Оставляет просьбу и отдаёт метку для командной строки преемника.</summary>
     public static string Request(string appRoot, string profileId, bool includeAudit)
     {
         var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));

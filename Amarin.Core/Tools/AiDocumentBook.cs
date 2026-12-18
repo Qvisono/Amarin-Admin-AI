@@ -63,7 +63,6 @@ internal sealed class AiDocumentBook
         }
     }
 
-    /// <summary>ИИ записал этот документ: запомнить его или обновить отметку.</summary>
     public void Note(string path)
     {
         if (Created(path) is not { } created)

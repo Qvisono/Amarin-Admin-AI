@@ -202,7 +202,6 @@ public sealed class ChatSession
     /// </summary>
     public string? CompactFingerprint { get; set; }
 
-    /// <summary>Последнее сообщение ленты, которое сводка покрывает, — под ним стоит отметка.</summary>
     public string? CompactedAfterMessageId { get; set; }
 
     /// <summary>
@@ -255,7 +254,6 @@ public sealed class ChatSession
 /// </remarks>
 public readonly record struct ChatSessionAccess(bool CanControlComputer, bool CanUseAgentBrowser)
 {
-    /// <summary>Сводит настройки профиля, политику организации и выбор одного чата.</summary>
     public static ChatSessionAccess For(ChatSession? session, AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
@@ -404,18 +402,15 @@ public sealed class ChatDisplayMessage
     public int VariantCount => (Variants?.Count ?? 0) + 1;
 }
 
-/// <summary>Спрятанный вариант продолжения: сообщения ленты и история модели с этого места.</summary>
 public sealed class ChatBranch
 {
     public List<ChatDisplayMessage> Messages { get; set; } = [];
 
     public List<ChatMessage> ApiMessages { get; set; } = [];
 
-    /// <summary>Замер контекста, если он был сделан на этом варианте.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int LastPromptTokens { get; set; }
 
-    /// <summary>Где был замер — от начала этого варианта в истории модели.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int LastPromptTokensApiOffset { get; set; }
 }
@@ -587,7 +582,6 @@ public sealed class ChatIndexEntry
     /// <summary>Когда чат начат — для сортировки «по созданию». У описи прежних версий пусто.</summary>
     public DateTime CreatedAt { get; set; }
 
-    /// <summary>Во что обошёлся чат целиком, со всеми вариантами (<see cref="ChatCost.Total"/>).</summary>
     public decimal TotalCost { get; set; }
 
     /// <summary>

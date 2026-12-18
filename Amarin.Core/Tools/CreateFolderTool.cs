@@ -2,7 +2,6 @@ using System.Text.Json;
 
 namespace Amarin.Tools;
 
-/// <summary>Создаёт папку со всеми промежуточными — и отдаёт модели её полный путь.</summary>
 public sealed class CreateFolderTool : ITool
 {
     public string Name => "create_folder";

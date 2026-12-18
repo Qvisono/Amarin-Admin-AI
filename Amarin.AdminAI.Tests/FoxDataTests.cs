@@ -93,7 +93,6 @@ public sealed class FoxDataTests : IDisposable
         Assert.Equal(1, plan.ByCategory.Single(info => info.Category == DataCategory.Chats).Items);
     }
 
-    /// <summary>На новой машине Роза приезжает целиком: тот же характер, тот же дневник.</summary>
     [Fact]
     public void Import_into_a_profile_without_rosa_brings_her_whole()
     {

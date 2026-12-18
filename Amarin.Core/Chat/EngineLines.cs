@@ -29,7 +29,6 @@ internal static partial class EngineLines
     public const string AgentDone = "Агент завершил работу - готовлю отчёт";
     public const string Cancelled = "отменено";
 
-    /// <summary>Строка шага агента: те же слова с номером шага.</summary>
     public static string ToolsDoneStep(int step) =>
         string.Create(CultureInfo.InvariantCulture, $"{ToolsDone} (шаг {step})…");
 

@@ -28,8 +28,6 @@ public sealed class FoxActsTests
     private static List<FoxAction> Tick(FoxState state, FoxSituation situation, DateTime at) =>
         FoxBrain.Next(state, new FoxSignal(FoxSignalKind.Tick, Value: 10), situation, at, new Random(1));
 
-    // ---------------- желания ----------------
-
     [Fact]
     public void Mischief_is_done_only_where_instinct_would_allow_it_and_turns_into_a_sulk_elsewhere()
     {
@@ -77,8 +75,6 @@ public sealed class FoxActsTests
         Assert.Empty(Act(Known(), "delete-chats"));
         Assert.Empty(Act(Known(), FoxActs.Cuddle, Calm with { Away = true }));
     }
-
-    // ---------------- слова и дела (1.36.0) ----------------
 
     /// <summary>
     /// Модели предлагают ровно то, что мозг исполнит: желание из списка случается, вне списка — нет.
@@ -154,8 +150,6 @@ public sealed class FoxActsTests
             action => action.Kind == FoxActionKind.AskMind);
         Assert.Empty(later.Acts!);
     }
-
-    // ---------------- мысли ----------------
 
     [Fact]
     public void A_thought_comes_on_a_quiet_tick_and_then_not_for_twenty_minutes()

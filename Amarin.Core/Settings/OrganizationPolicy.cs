@@ -63,7 +63,6 @@ public sealed record OrganizationPolicy
         ReadOnly || DisableComputerControl || WindowsEventLog ||
         DisabledTools.Count > 0 || AllowedProviders.Count > 0 || AllowedModels.Count > 0;
 
-    /// <summary>Выключила ли организация инструмент (по имени переключателя).</summary>
     public bool DisablesTool(string switchName) =>
         DisabledTools.Contains(switchName, StringComparer.OrdinalIgnoreCase);
 

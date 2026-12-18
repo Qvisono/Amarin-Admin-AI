@@ -19,17 +19,14 @@ public sealed class ChatTechPromptTests
     /// <summary>Правила прежнего текста, которые нигде больше модели не сообщаются.</summary>
     public static TheoryData<string> OwnRules => new()
     {
-        // Тон и язык.
         "casual, warm, a bit playful",
         "Short replies for small talk, thorough ones for real tasks",
         "Match the user's language and energy",
         "ASCII only",
         "at most one per reply",
-        // Вложения.
         "Attached pictures you simply see",
         "<document> block with numbered parts",
         "never guess what the unread rest says",
-        // Найти или нарисовать.
         "FIND whenever the user wants a picture and does not ask for a new one",
         "a drawing instead is a wrong answer",
         "Try at least three",
@@ -39,7 +36,6 @@ public sealed class ChatTechPromptTests
         "say so plainly first, and only then offer to draw one",
         "Never quietly substitute one for the other",
         "Do not refuse over copyright, licences, ratings or authorship",
-        // Показ картинок.
         "![short caption](handle)",
         "A handle you never write is never shown",
         "Never invent a handle",
@@ -50,7 +46,6 @@ public sealed class ChatTechPromptTests
         "One picture per request unless the user asked for several",
         "Do not redraw because you dislike the result",
         "near-duplicate second generate_image",
-        // Агент.
         "open URLs in the browser, scrape pages, run programs, inspect the disk, change Windows",
         "Call init_agent as a tool, never as chat text",
         "Nothing after }",
@@ -68,13 +63,11 @@ public sealed class ChatTechPromptTests
         "facts, numbers, names, statuses",
         "Never refuse, send the user elsewhere, or hand them steps to do by hand",
         "Conversation and answers from your own knowledge need no tools",
-        // Строка перед инструментом.
         "THINKING OUT LOUD",
         "Right before every tool call",
         "stays visible",
         "Never recap what already happened",
         "a line that only announces the call is not worth writing",
-        // Строка, набранная во время работы.
         "A LINE TYPED WHILE YOU WORK",
         "never ignore it or answer as if it had been there all",
         "reaches it at its next step without losing what it has found",

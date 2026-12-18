@@ -95,7 +95,6 @@ internal static class WhatIfProbe
         return Guard(names) + "$WhatIfPreference = $true\n" + script;
     }
 
-    /// <summary>Готовая команда инструмента, у которой -WhatIf уже стоит.</summary>
     private static string Checked(string command)
     {
         var first = command.Split(' ', 2)[0];
@@ -144,7 +143,6 @@ internal static class WhatIfProbe
         return Interpret(result);
     }
 
-    /// <summary>Из вывода прогона — то, что стоит показать человеку.</summary>
     internal static WhatIfOutcome? Interpret(ToolResult result)
     {
         // Без блока stdout вывода нет вовсе: ExtractStdout отдал бы тогда всю строку «Exit code: 1»,

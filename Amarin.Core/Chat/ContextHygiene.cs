@@ -36,10 +36,8 @@ namespace Amarin.Core;
 /// </remarks>
 internal static partial class ContextHygiene
 {
-    /// <summary>Строка аргумента длиннее этого в старом вызове сокращается.</summary>
     internal const int LongArgument = 1_500;
 
-    /// <summary>Сколько начала длинного аргумента оставить.</summary>
     internal const int ArgumentHead = 400;
 
     /// <summary>Результат чтения короче этого не заменяется: заглушка была бы не короче.</summary>
@@ -127,8 +125,6 @@ internal static partial class ContextHygiene
         return calls;
     }
 
-    // ───────────────────────── чтения, которые устарели ─────────────────────────
-
     private static void CollapseSupersededReads(List<ChatMessage> messages, Dictionary<string, CallInfo> calls, int firstProtected)
     {
         var ordered = calls.Values.OrderBy(call => call.Index).ToList();
@@ -160,7 +156,6 @@ internal static partial class ContextHygiene
         }
     }
 
-    /// <summary>Меняет ли вызов файл по этому пути — записью, правкой или результатом save_as.</summary>
     private static bool Changes(CallInfo call, string path) =>
         Writers.Contains(call.Name) &&
         (PathOf(call.Arguments, "path") == path || PathOf(call.Arguments, "save_as") == path);
@@ -189,8 +184,6 @@ internal static partial class ContextHygiene
             FileToolPaths.String(arguments, "sheet") ?? "",
             FileToolPaths.String(arguments, "range") ?? "",
             (FileToolPaths.Int(arguments, "part") ?? 1).ToString(CultureInfo.InvariantCulture));
-
-    // ───────────────────────── длинные аргументы старых вызовов ─────────────────────────
 
     private static void TrimLongArguments(List<ChatMessage> messages, int firstProtected)
     {
@@ -294,8 +287,6 @@ internal static partial class ContextHygiene
     private static string Shorten(string text) =>
         text[..ArgumentHead] + $"… [{(text.Length - ArgumentHead).ToString(CultureInfo.InvariantCulture)} more chars omitted from this old call; the text itself is in the file]";
 
-    // ───────────────────────── документы старых сообщений ─────────────────────────
-
     private static void CollapseOldDocuments(List<ChatMessage> messages, int firstProtected)
     {
         for (var i = 0; i < firstProtected; i++)
@@ -356,8 +347,6 @@ internal static partial class ContextHygiene
 
     [GeneratedRegex(@"<document (?<attributes>[^>\n]*)>.*?</document>", RegexOptions.Singleline)]
     private static partial Regex DocumentBlock();
-
-    // ───────────────────────── прежние версии блоков кода ─────────────────────────
 
     private static void CollapseOldCodeVersions(List<ChatMessage> messages, int firstProtected)
     {
@@ -435,8 +424,6 @@ internal static partial class ContextHygiene
 
     [GeneratedRegex(@"```(?<language>[^\n`]*)\n(?<body>.*?)```", RegexOptions.Singleline)]
     private static partial Regex CodeBlock();
-
-    // ───────────────────────── общее ─────────────────────────
 
     private static JsonElement ParseOrEmpty(string? arguments)
     {

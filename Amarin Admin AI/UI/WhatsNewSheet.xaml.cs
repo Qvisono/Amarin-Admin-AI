@@ -38,7 +38,6 @@ internal sealed record WhatsNewTranslation(
 /// </remarks>
 public partial class WhatsNewSheet : UserControl
 {
-    /// <summary>Длительность доезда к разделу по щелчку в колонке.</summary>
     private static readonly TimeSpan GlideTime = TimeSpan.FromMilliseconds(260);
 
     /// <summary>
@@ -108,7 +107,6 @@ public partial class WhatsNewSheet : UserControl
     /// <summary>Подсвеченный в колонке раздел; −1 — разделов нет.</summary>
     internal int HighlightedSection => _highlighted;
 
-    /// <summary>Лист в тёмной палитре.</summary>
     internal bool Dark => _dark == true;
 
     /// <param name="translation">Перевод на язык интерфейса; <c>null</c> — интерфейс по-английски, переключателя нет.</param>
@@ -249,8 +247,6 @@ public partial class WhatsNewSheet : UserControl
         _glideStart = DateTime.UtcNow;
         CompositionTarget.Rendering += Glide;
     }
-
-    // ---- Разделы ----
 
     private void Render(ReleaseNotesOutline outline)
     {
@@ -409,8 +405,6 @@ public partial class WhatsNewSheet : UserControl
         _glideTarget = -1;
     }
 
-    // ---- Появление ----
-
     /// <summary>
     /// Карточка проявляется и поднимается, пока расходятся кольца. В конце масштаб ровно 1 и сдвиг
     /// ровно 0: остаток плавающей точки сдвинул бы текст на долю точки экрана, и он размылся бы.
@@ -487,8 +481,6 @@ public partial class WhatsNewSheet : UserControl
     }
 
 
-
-    // ---- Язык заметок ----
 
     private void SetupLanguages()
     {
@@ -648,8 +640,6 @@ public partial class WhatsNewSheet : UserControl
         _translating = null;
         SetBusy(false);
     }
-
-    // ---- Закрытие ----
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 

@@ -2,7 +2,6 @@ using System.Text.Json;
 
 namespace Amarin.Core;
 
-/// <summary>Папка в списке чатов.</summary>
 public sealed class ChatFolder
 {
     public string Id { get; set; } = "";
@@ -22,7 +21,6 @@ public sealed class ChatTag
     public string Color { get; set; } = ChatOrganizer.TagColors[0];
 }
 
-/// <summary>Куда человек положил чат.</summary>
 public sealed class ChatPlacement
 {
     public string? FolderId { get; set; }
@@ -55,6 +53,13 @@ internal sealed class ChatOrganizer
 {
     internal const string FileName = "organize.json";
 
+    // У раскладки и фоновой смены формата разные владельцы. Они должны делить замок
+    // даже при смене профиля, когда экземпляр ChatStore уже другой.
+    internal static object DiskGate { get; } = new();
+
+    internal static bool IsLayout(string path) =>
+        string.Equals(Path.GetFileName(path), FileName, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>Кисти палитры, из которых выбирается цвет тега.</summary>
     /// <remarks>
     /// Синий, бирюзовый и фиолетовый — из подсветки кода: в каждой теме это разные оттенки.
@@ -65,14 +70,17 @@ internal sealed class ChatOrganizer
         ["Status.Danger", "Status.Warning", "Status.Success", "Code.Type", "Code.Keyword", "Code.Control", "Text.Muted"];
 
     private readonly Lock _gate = new();
+    private readonly Func<bool>? _encrypt;
     private string _path;
     private State _state;
+    private bool _unreadable;
     private int _version;
 
-    public ChatOrganizer(string root)
+    public ChatOrganizer(string root, Func<bool>? encrypt = null)
     {
+        _encrypt = encrypt;
         _path = Path.Combine(root, "chats", FileName);
-        _state = Read(_path);
+        _state = Load();
     }
 
     public sealed class State
@@ -97,7 +105,7 @@ internal sealed class ChatOrganizer
         lock (_gate)
         {
             _path = Path.Combine(root, "chats", FileName);
-            _state = Read(_path);
+            _state = Load();
             _version++;
         }
 
@@ -247,7 +255,6 @@ internal sealed class ChatOrganizer
             Prune(state);
         });
 
-    /// <summary>Чат удалён — его назначения тоже.</summary>
     public void Forget(string chatId) => Forget([chatId]);
 
     /// <summary>
@@ -298,11 +305,25 @@ internal sealed class ChatOrganizer
     {
         lock (_gate)
         {
+            // Не заменяем занятую или недоступную для DPAPI раскладку пустым снимком.
+            if (_unreadable)
+            {
+                _state = Load();
+                if (_unreadable)
+                {
+                    return;
+                }
+            }
+
             change(_state);
             _version++;
             try
             {
-                AppDataFile.WriteAtomic(_path, JsonSerializer.Serialize(_state, AppJson.Options));
+                lock (DiskGate)
+                {
+                    var encrypt = _encrypt?.Invoke() ?? (File.Exists(_path) && ChatStore.HasFormat(_path, encrypted: true));
+                    Write(_path, _state, encrypt);
+                }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -313,24 +334,140 @@ internal sealed class ChatOrganizer
         Changed?.Invoke();
     }
 
-    private static State Read(string path)
+    private State Load()
     {
         try
         {
-            return File.Exists(path)
-                ? JsonSerializer.Deserialize<State>(File.ReadAllText(path), AppJson.Options) ?? new State()
-                : new State();
+            lock (DiskGate)
+            {
+                var state = Read(_path);
+                _unreadable = false;
+                return state;
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
+            _unreadable = true;
             return new State();
+        }
+    }
+
+    private static State Read(string path)
+    {
+        if (!File.Exists(path))
+        {
+            return new State();
+        }
+
+        if (AtRestCipher.DecryptFile(File.ReadAllBytes(path)) is not { } text ||
+            JsonSerializer.Deserialize<State>(text, AppJson.Options) is not { } state || !IsValid(state))
+        {
+            throw new IOException(Loc.Get("S.Bundle.Error.Unreadable"));
+        }
+
+        return state;
+    }
+
+    internal static bool IsValid(State state)
+    {
+        // Список чатов строит словари по идентификаторам, дубликат сломал бы открытие окна.
+        var folders = new HashSet<string>(StringComparer.Ordinal);
+        var tags = new HashSet<string>(StringComparer.Ordinal);
+        return state.Folders is not null && state.Tags is not null && state.Chats is not null &&
+               state.Folders.All(folder => folder is not null && !string.IsNullOrWhiteSpace(folder.Id) &&
+                   folder.Name is not null && folders.Add(folder.Id)) &&
+               state.Tags.All(tag => tag is not null && !string.IsNullOrWhiteSpace(tag.Id) &&
+                   tag.Name is not null && tag.Color is not null && tags.Add(tag.Id)) &&
+               state.Chats.Values.All(placement => placement?.Tags is not null && placement.Tags.All(id => id is not null));
+    }
+
+    private static void Write(string path, State state, bool encrypt)
+    {
+        var json = JsonSerializer.Serialize(state, AppJson.Options);
+        if (encrypt)
+        {
+            var bytes = AtRestCipher.EncryptFile(json) ?? throw new IOException(Loc.Get("S.Bundle.Error.WriteFailed"));
+            AppDataFile.WriteAtomicBytes(path, bytes);
+        }
+        else
+        {
+            AppDataFile.WriteAtomic(path, json);
+        }
+    }
+
+    /// <summary>Переносит раскладку только для действительно импортированных чатов.</summary>
+    internal static bool Restore(
+        string root,
+        State incoming,
+        Dictionary<string, string> chatIds,
+        bool encrypt,
+        bool replace)
+    {
+        var path = Path.Combine(root, "chats", FileName);
+        lock (DiskGate)
+        {
+            State target;
+            try
+            {
+                target = replace ? new State() : Read(path);
+            }
+            catch (JsonException ex)
+            {
+                throw new IOException(Loc.Get("S.Bundle.Error.Unreadable"), ex);
+            }
+
+            // У копий одного профиля id общие, но человек мог переименовать папку или
+            // перекрасить тег. Свои назначения оставляем как есть, новым выдаём другой id.
+            var folders = target.Folders.ToDictionary(folder => folder.Id, StringComparer.Ordinal);
+            var folderIds = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var folder in incoming.Folders)
+            {
+                folders.TryGetValue(folder.Id, out var local);
+                var id = local is null || local.Name == folder.Name ? folder.Id : NewId();
+                folderIds.Add(folder.Id, id);
+                if (local is null || id != folder.Id)
+                {
+                    target.Folders.Add(new ChatFolder { Id = id, Name = folder.Name, Collapsed = folder.Collapsed });
+                }
+            }
+
+            var tags = target.Tags.ToDictionary(tag => tag.Id, StringComparer.Ordinal);
+            var tagIds = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var tag in incoming.Tags)
+            {
+                tags.TryGetValue(tag.Id, out var local);
+                var id = local is null || (local.Name == tag.Name && local.Color == tag.Color) ? tag.Id : NewId();
+                tagIds.Add(tag.Id, id);
+                if (local is null || id != tag.Id)
+                {
+                    target.Tags.Add(new ChatTag { Id = id, Name = tag.Name, Color = tag.Color });
+                }
+            }
+
+            foreach (var (archiveId, placement) in incoming.Chats)
+            {
+                if (!chatIds.TryGetValue(archiveId, out var id))
+                {
+                    continue;
+                }
+
+                target.Chats[id] = new ChatPlacement
+                {
+                    FolderId = placement.FolderId is { } folder ? folderIds.GetValueOrDefault(folder) : null,
+                    Tags = placement.Tags.Where(tagIds.ContainsKey).Select(key => tagIds[key]).Distinct(StringComparer.Ordinal).ToList(),
+                    Archived = placement.Archived
+                };
+            }
+
+            Prune(target);
+            Write(path, target, encrypt);
+            return target.Folders.Count > folders.Count || target.Tags.Count > tags.Count;
         }
     }
 
     private static string NewId() => Guid.NewGuid().ToString("N")[..10];
 }
 
-/// <summary>Строка раскладки списка чатов.</summary>
 internal abstract record ChatListNode;
 
 internal sealed record ChatListGroup(string TitleKey) : ChatListNode;
@@ -537,7 +674,6 @@ internal static class SidebarWidths
         width is { } value && double.IsFinite(value) ? Math.Clamp(value, Min, Max) : Default;
 }
 
-/// <summary>Цена чата целиком (E3): все ответы во всех вариантах и то, что уже удалено.</summary>
 internal static class ChatCost
 {
     /// <summary>

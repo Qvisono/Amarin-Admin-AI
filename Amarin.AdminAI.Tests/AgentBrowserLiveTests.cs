@@ -174,7 +174,6 @@ public sealed class AgentBrowserLiveTests
             page = await browser.ReadAsync(2000, 50, timeout.Token);
             Assert.Contains("prompt:null", page.Text, StringComparison.Ordinal);
 
-            // Страница держит «Уйти с сайта?», а агент уходит по другому адресу.
             var next = await browser.OpenAsync(new Uri("https://example.com/"), timeout.Token);
             Assert.Contains("Example Domain", next.Title, StringComparison.Ordinal);
             Assert.Contains(browser.TakeNotes(), note => note.Contains("leave", StringComparison.Ordinal));

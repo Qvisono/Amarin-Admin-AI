@@ -59,7 +59,6 @@ public sealed class ToastLifetimeTests
             var state = Probe(toast);
             var area = _wpf.Ui.Invoke(() => SystemParameters.WorkArea);
 
-            // Off the bottom or the right edge looks exactly like "it disappeared".
             Assert.InRange(state.Left, area.Left - 1, area.Right - state.Width + 1);
             Assert.InRange(state.Top, area.Top - 1, area.Bottom - state.Height + 1);
         }

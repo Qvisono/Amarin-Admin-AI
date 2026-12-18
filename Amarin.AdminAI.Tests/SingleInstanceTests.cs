@@ -282,7 +282,6 @@ public sealed class SingleInstanceWindowTests
     [Fact]
     public void A_handed_off_prompt_lands_in_the_composer()
     {
-        // Кладём текст туда, откуда его заберёт активация, и дёргаем её напрямую.
         var root = Amarin.Core.AppPaths.Root;
         var directory = SingleInstanceHandoff.DirectoryFor(root);
         var before = Directory.Exists(directory) ? Directory.GetFiles(directory) : [];

@@ -8,7 +8,6 @@
   -->
   <PropertyGroup>
     <AnalysisLevel>latest</AnalysisLevel>
-    <!-- Правила стиля (IDE…) из .editorconfig — и в сборке, а не только в редакторе. -->
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 

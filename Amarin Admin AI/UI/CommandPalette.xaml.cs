@@ -32,13 +32,10 @@ public partial class CommandPalette : UserControl
 
     public CommandPalette() => InitializeComponent();
 
-    /// <summary>Палитру закрыли — Esc, щелчок мимо или выбранный пункт.</summary>
     internal event Action? Closed;
 
-    /// <summary>Сколько строк выдачи сейчас на экране — для тестов.</summary>
     internal int ShownCount => _rows.Count;
 
-    /// <summary>Выбранная строка — для тестов.</summary>
     internal PaletteEntry? SelectedEntry => _selected >= 0 && _selected < _rows.Count ? _rows[_selected].Entry : null;
 
     internal void Open(IReadOnlyList<PaletteEntry> entries)
@@ -211,7 +208,6 @@ public partial class CommandPalette : UserControl
         title.Inlines.Add(new Run(text[(match.Start + match.Length)..]));
     }
 
-    /// <summary>Справа: сочетание действия плашкой или путь, дата, подсказка аргумента — тускло.</summary>
     private static FrameworkElement? Detail(PaletteEntry entry)
     {
         if (entry.Keys is { Length: > 0 } keys)

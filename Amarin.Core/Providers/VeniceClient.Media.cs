@@ -140,7 +140,6 @@ public sealed partial class VeniceClient
         return new SpeechAudio(audio, response.Content.Headers.ContentType?.ToString() ?? "audio/mpeg");
     }
 
-    /// <summary>Тело запроса распознавания по тому, как его ждёт провайдер.</summary>
     /// <remarks>
     /// Форму собирает не <c>MultipartFormDataContent.Add(…, имя, файл)</c>: он пишет имена без
     /// кавычек, добавляет <c>filename*</c>, которого RFC 7578 в форме не допускает, и берёт

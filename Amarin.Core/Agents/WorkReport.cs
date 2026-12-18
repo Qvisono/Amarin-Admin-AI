@@ -68,7 +68,6 @@ internal static class WorkReport
         }
     }
 
-    /// <summary>Первое сообщение человека — то, с чего работа началась.</summary>
     public static string Request(ChatSession session)
     {
         lock (session.Gate)
@@ -125,7 +124,6 @@ internal static class WorkReport
             approvals.TryGetValue(call.Id, out var source) ? source : null));
     }
 
-    /// <summary>Действие, аргументы для показа и признак «меняло систему».</summary>
     private static (string Action, string Arguments, bool Changes) Describe(ToolCallRecord call)
     {
         var root = ToolArguments.Parse(call.ArgumentsJson);
@@ -176,7 +174,6 @@ internal static class WorkReport
         _ => ""
     };
 
-    /// <summary>Разделы, которые собирает код: шапка, запрос, действия, снимки.</summary>
     public static string FactsMarkdown(
         string title,
         DateTime now,
@@ -298,7 +295,6 @@ internal static class WorkReport
         Use short bullet points. Refer to actions by their number.
         """;
 
-    /// <summary>Факты для модели — компактно, одним сообщением.</summary>
     internal static string UserPrompt(string request, IReadOnlyList<WorkFact> facts)
     {
         var builder = new StringBuilder();

@@ -241,10 +241,8 @@ internal static class ReasoningPolicy
             : choice with { DisableThinking = false, Effort = options.MinBy(EffortRank) };
     }
 
-    /// <summary>Уровни размышления по возрастанию — по этой шкале ищется ближайший.</summary>
     private static readonly string[] EffortScale = ["minimal", "low", "medium", "high", "xhigh", "max"];
 
-    /// <summary>Место уровня на шкале; незнакомый — в конце.</summary>
     public static int EffortRank(string? effort)
     {
         var index = Array.FindIndex(EffortScale, level => level.Equals(effort?.Trim(), StringComparison.OrdinalIgnoreCase));

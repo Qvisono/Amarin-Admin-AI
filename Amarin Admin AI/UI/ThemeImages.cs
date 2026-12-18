@@ -37,7 +37,6 @@ internal static class ThemeImages
 
     private static int _sinceSweep;
 
-    /// <summary>Ставит картинку и запоминает, из какого ключа она взята.</summary>
     public static void Assign(Image image, string key, ImageSource source)
     {
         ArgumentNullException.ThrowIfNull(image);

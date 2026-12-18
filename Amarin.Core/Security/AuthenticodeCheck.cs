@@ -116,8 +116,6 @@ public static class AuthenticodeCheck
             : Loc.Get("S.Updates.OtherPublisher");
     }
 
-    // ───────────────────────── WinVerifyTrust ─────────────────────────
-
     private static readonly Guid GenericVerifyV2 = new("00AAC56B-CD44-11d0-8CC2-00C04FC295EE");
 
     private const uint UiNone = 2;
@@ -168,8 +166,6 @@ public static class AuthenticodeCheck
 
     [DllImport("wintrust.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
     private static extern int WinVerifyTrust(IntPtr window, ref Guid action, ref WinTrustData data);
-
-    // ───────────────────────── каталоги ─────────────────────────
 
     /// <summary>Есть ли хеш файла в каталоге Windows: SHA-256, а у старых каталогов — SHA-1.</summary>
     private static bool InCatalog(string path)

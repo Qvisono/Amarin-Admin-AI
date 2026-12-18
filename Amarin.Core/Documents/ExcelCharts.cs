@@ -8,9 +8,6 @@ using Xdr = DocumentFormat.OpenXml.Drawing.Spreadsheet;
 
 namespace Amarin.Core;
 
-/// <summary>
-/// Настоящая диаграмма Excel на листе — столбцы, линия или круг по диапазону ячеек.
-/// </summary>
 /// <remarks>
 /// <para>
 /// Ряды ссылаются на ячейки, а не несут копию чисел: человек поправит таблицу — диаграмма
@@ -24,7 +21,6 @@ namespace Amarin.Core;
 /// </remarks>
 internal static class ExcelCharts
 {
-    /// <summary>Сколько столбцов и строк листа занимает диаграмма.</summary>
     private const int WidthColumns = 8;
 
     private const int HeightRows = 16;

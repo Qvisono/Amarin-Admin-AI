@@ -23,7 +23,6 @@
                 <TextBlock x:Name="PolicyNote" Style="{StaticResource GroupNote}" Visibility="Collapsed"
                            Text="{DynamicResource S.Security.PolicyNote}"/>
 
-                <!-- ═══════════ РЕЖИМ ДОСТУПА ═══════════ -->
                 <Border Style="{StaticResource SettingsGroup}">
                     <Grid Style="{StaticResource GroupRow}">
                         <Grid.ColumnDefinitions>
@@ -45,11 +44,6 @@
                     </Grid>
                 </Border>
 
-                <!--
-                    ═══════════ ЗАЩИТА: SYNGUARD ═══════════
-                    Переехал сюда с «Моделей»: это защита, а не выбор модели. События тумблера и пикеров
-                    подписывает главное окно (WireSecurityPage) — логика слотов моделей живёт там.
-                -->
                 <TextBlock Style="{StaticResource GroupLabel}" Text="{DynamicResource S.Customize.Protection}"/>
                 <Border Style="{StaticResource SettingsGroup}">
                     <StackPanel>
@@ -63,7 +57,7 @@
                                 <TextBlock Style="{StaticResource SettingTitle}" Text="SynGuard"/>
                                 <TextBlock Style="{StaticResource SettingDesc}"
                                            Text="{DynamicResource S.Customize.GuardDesc}"/>
-                                <!-- Модель защитника: голым ID и мелко — она нужна редко. -->
+
                                 <ToggleButton x:Name="SynGuardModelToggle" Style="{StaticResource InlineExpanderToggle}"
                                               HorizontalAlignment="Left" Margin="0,6,0,0">
                                     <TextBlock x:Name="SynGuardModelLabel" FontSize="11"
@@ -103,7 +97,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- ═══════════ ПЛАН ПЕРЕД ИЗМЕНЕНИЯМИ ═══════════ -->
                 <!-- Пояснение одно на группу — под её подписью, а не в каждой из трёх строк. -->
                 <TextBlock Style="{StaticResource GroupLabel}" Text="{DynamicResource S.Security.PlanLabel}"/>
                 <TextBlock Style="{StaticResource GroupNote}" Text="{DynamicResource S.Security.PlanDesc}"/>
@@ -135,11 +128,6 @@
                     </StackPanel>
                 </Border>
 
-                <!--
-                    ═══════════ УПРАВЛЕНИЕ КОМПЬЮТЕРОМ (1.36.0) ═══════════
-                    Здесь, а не в «Моделях»: это разрешение агенту трогать окна, а снимки экрана
-                    при нём уходят провайдеру модели. Включается без вопроса, с одним уведомлением.
-                -->
                 <TextBlock Style="{StaticResource GroupLabel}" Text="{DynamicResource S.Security.ComputerLabel}"/>
                 <Border Style="{StaticResource SettingsGroup}">
                     <StackPanel>
@@ -174,10 +162,6 @@
                     </StackPanel>
                 </Border>
 
-                <!--
-                    ═══════════ ИНСТРУМЕНТЫ И ИСТОЧНИКИ ЗАГРУЗКИ ═══════════
-                    Белый список загрузок — здесь, а не в «Данных»: он решает, откуда агенту качать файлы.
-                -->
                 <Border Style="{StaticResource SettingsGroup}">
                     <StackPanel>
                         <!-- Приватность (1.37.0): шифрование, провайдеры без хранения данных, временный чат. -->
@@ -211,8 +195,6 @@
                 </Border>
             </StackPanel>
 
-            <!-- ═══════════ ПОДСТРАНИЦА: ИНСТРУМЕНТЫ ═══════════ -->
-            <!-- Строки собирает код (AddRows) — черта между ними та же, что у групп. -->
             <StackPanel x:Name="ToolsSub" Margin="20,14,20,16" Visibility="Collapsed">
                 <Button Style="{StaticResource SubPageBack}" Content="{DynamicResource S.Security.ToolsLabel}"/>
                 <Grid Margin="4,0,0,4">
@@ -237,11 +219,6 @@
                 </Border>
             </StackPanel>
 
-            <!--
-                ═══════════ ПОДСТРАНИЦА: ИСТОЧНИКИ ЗАГРУЗКИ ═══════════
-                Своей прокрутки у списка нет: на подстранице ему некого теснить, а вложенный список
-                забирал бы колесо у страницы. Диалог добавления и запись — у главного окна.
-            -->
             <StackPanel x:Name="SourcesSub" Margin="20,14,20,16" Visibility="Collapsed">
                 <Button Style="{StaticResource SubPageBack}" Content="{DynamicResource S.Security.SourcesLabel}"/>
                 <!-- Белый список можно выключить (1.37.0): тогда список ниже приглушён, но не стирается. -->
@@ -287,7 +264,7 @@
                                   Checked="DownloadSizeLimitToggle_Changed" Unchecked="DownloadSizeLimitToggle_Changed"/>
                     </Grid>
                 </Border>
-                <!-- Разрешённые сайты: заголовок строкой группы, список — под чертой в ней же. -->
+
                 <Border x:Name="AllowlistGroup" Style="{StaticResource SettingsGroup}">
                     <StackPanel>
                         <Grid Style="{StaticResource GroupRow}">
@@ -330,7 +307,6 @@
                 </Border>
             </StackPanel>
 
-            <!-- ═══════════ ПОДСТРАНИЦА: ПРИВАТНОСТЬ (1.37.0) ═══════════ -->
             <StackPanel x:Name="PrivacySub" Margin="20,14,20,16" Visibility="Collapsed">
                 <Button Style="{StaticResource SubPageBack}" Content="{DynamicResource S.Security.DataLabel}"/>
                 <Border Style="{StaticResource SettingsGroup}">

@@ -24,6 +24,7 @@ public partial class SchedulePanel : UserControl
 
     private AppServices? _services;
     private ScheduledJob? _editing;
+    private ScheduleBook.Binding? _editorBinding;
 
     public SchedulePanel()
     {
@@ -37,10 +38,8 @@ public partial class SchedulePanel : UserControl
         }
     }
 
-    /// <summary>Открыть чат прогона — хозяин закрывает настройки и переходит в него.</summary>
     internal event Action<string>? OpenChatRequested;
 
-    /// <summary>«Запустить сейчас» — делает хозяин: таймер и агент живут в окне.</summary>
     internal Func<string, Task<bool>>? RunNow { get; set; }
 
     /// <summary>Часы для подписей; подменяются в тестах.</summary>
@@ -54,7 +53,6 @@ public partial class SchedulePanel : UserControl
         Refresh();
     }
 
-    /// <summary>Перечитывает задачи и последние прогоны.</summary>
     internal void Refresh()
     {
         if (_services is null)
@@ -80,13 +78,10 @@ public partial class SchedulePanel : UserControl
         EditingChanged?.Invoke(false);
     }
 
-    /// <summary>Открыт или закрыт редактор — страница прячет над ним свой заголовок и вкладки.</summary>
     internal event Action<bool>? EditingChanged;
 
     private ScheduledJob? JobOf(object sender) =>
         sender is FrameworkElement { Tag: string id } ? _services?.Schedule.Load().FirstOrDefault(job => job.Id == id) : null;
-
-    // ───────────────────────── список ─────────────────────────
 
     private void Card_Click(object sender, RoutedEventArgs e)
     {
@@ -146,11 +141,10 @@ public partial class SchedulePanel : UserControl
     private void Create_Click(object sender, RoutedEventArgs e) =>
         OpenEditor(new ScheduledJob { Created = Clock() });
 
-    // ───────────────────────── редактор ─────────────────────────
-
     private void OpenEditor(ScheduledJob job)
     {
         _editing = job;
+        _editorBinding = _services?.Schedule.Current;
         EditorTitle.SetResourceReference(TextBlock.TextProperty,
             string.IsNullOrEmpty(job.Id) ? "S.Schedule.NewTitle" : "S.Schedule.EditTitle");
         NameBox.Text = job.Name;
@@ -243,6 +237,12 @@ public partial class SchedulePanel : UserControl
             return;
         }
 
+        if (_editorBinding != _services.Schedule.Current)
+        {
+            Load();
+            return;
+        }
+
         var kind = SelectedKind;
         var days = DaysRow.Children.OfType<CheckBox>().Where(chip => chip.IsChecked == true).Select(chip => (DayOfWeek)chip.Tag).ToList();
         var problem = Validate(NameBox.Text, PromptBox.Text, kind, TimeBox.Text, HoursBox.Text, days.Count)
@@ -276,27 +276,13 @@ public partial class SchedulePanel : UserControl
             job.Computer = ComputerToggle.IsChecked == true;
         }
 
-        var jobs = _services.Schedule.Load();
-        if (string.IsNullOrEmpty(job.Id))
+        var creating = string.IsNullOrEmpty(job.Id);
+        if (creating)
         {
             job.Id = Guid.NewGuid().ToString("N")[..12];
             if (job.Created == default)
             {
                 job.Created = Clock();
-            }
-
-            jobs.Add(job);
-        }
-        else
-        {
-            var index = jobs.FindIndex(item => item.Id == job.Id);
-            if (index >= 0)
-            {
-                jobs[index] = job;
-            }
-            else
-            {
-                jobs.Add(job);
             }
         }
 
@@ -304,8 +290,13 @@ public partial class SchedulePanel : UserControl
         // руками в файле выключает мышь у этой задачи.
         job.ComputerSeal = job.Computer ? _services.Deferred.SealJob(job) : null;
 
-        if (!_services.Schedule.Save(jobs))
+        if (!_services.Schedule.SaveJob(job, creating))
         {
+            if (creating)
+            {
+                job.Id = "";
+            }
+
             ErrorText.Text = Loc.Get("S.Schedule.SaveFailed");
             ErrorText.Visibility = Visibility.Visible;
             return;
@@ -327,20 +318,22 @@ public partial class SchedulePanel : UserControl
             Loc.Get("S.Common.Delete"),
             Loc.Get("S.Common.Cancel"),
             NoticeTone.Danger);
-        if (!confirmed)
+        if (!confirmed || _editorBinding != _services.Schedule.Current || _editing != job)
         {
             return;
         }
 
-        var jobs = _services.Schedule.Load();
-        jobs.RemoveAll(item => item.Id == job.Id);
-        _services.Schedule.Save(jobs);
+        if (!_services.Schedule.Delete(job.Id))
+        {
+            ErrorText.Text = Loc.Get("S.Schedule.SaveFailed");
+            ErrorText.Visibility = Visibility.Visible;
+            return;
+        }
+
         Load();
     }
 
     private void Back_Click(object sender, RoutedEventArgs e) => ShowList();
-
-    // ───────────────────────── подписи ─────────────────────────
 
     internal static string DayKey(DayOfWeek day) => "S.Schedule.Day." + day;
 
@@ -368,7 +361,6 @@ public partial class SchedulePanel : UserControl
     });
 }
 
-/// <summary>Карточка задачи.</summary>
 internal sealed class ScheduleJobRow(ScheduledJob job, DateTime now, DateFormat format)
 {
     public string Id { get; } = job.Id;
@@ -394,7 +386,6 @@ internal sealed class ScheduleJobRow(ScheduledJob job, DateTime now, DateFormat 
     public string Tone { get; } = (job.LastStatus ?? ScheduleStatus.Unknown).ToString();
 }
 
-/// <summary>Строка «Последние прогоны».</summary>
 internal sealed class ScheduleRunRow(ScheduleRunEntry entry, DateFormat format)
 {
     public string Tone { get; } = entry.Status.ToString();

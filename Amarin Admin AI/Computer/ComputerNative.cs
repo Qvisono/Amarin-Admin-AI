@@ -127,7 +127,6 @@ internal static class ComputerNative
         public IntPtr ExtraInfo;
     }
 
-    /// <summary>Объединение INPUT: мышь — самое длинное из трёх, по ней и размер.</summary>
     [StructLayout(LayoutKind.Explicit)]
     public struct InputUnion
     {
@@ -145,7 +144,6 @@ internal static class ComputerNative
         public InputUnion Data;
     }
 
-    /// <summary>GUITHREADINFO: кто в потоке переднего окна держит фокус клавиатуры.</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct GuiThreadInfo
     {

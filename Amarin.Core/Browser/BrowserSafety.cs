@@ -17,7 +17,6 @@ namespace Amarin.Core;
 /// </remarks>
 internal static class BrowserSafety
 {
-    /// <summary>Клавиши, которые агент нажимает в странице.</summary>
     public static readonly FrozenSet<string> Keys = new[]
     {
         "enter", "tab", "escape", "backspace", "delete", "space",
@@ -47,7 +46,6 @@ internal static class BrowserSafety
         return true;
     }
 
-    /// <summary>Пускает ли окно переход, начатый страницей или человеком.</summary>
     public static bool AllowsNavigation(Uri uri) =>
         uri.Scheme is "about" or "data" or "blob" || RemoteImages.IsSafeTarget(uri);
 
@@ -76,11 +74,9 @@ internal static class BrowserSafety
         "Nobody is at the computer during this run, so nobody can sign in or press Done. Finish without this step " +
         "and say in your report what the person has to do in the agent browser.";
 
-    /// <summary>Человек закрыл окно браузера.</summary>
     public const string ClosedByHuman =
         "The person closed the agent browser window. Do not open it again in this run: report what is done and what is left.";
 
-    /// <summary>Браузер занят другим агентом.</summary>
     public const string Busy =
         "The agent browser is in use by another agent right now. Do the task without the browser or report that it has to wait.";
 }

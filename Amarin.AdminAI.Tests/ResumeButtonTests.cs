@@ -5,9 +5,6 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Кнопка «Продолжить» под прерванным ответом.
-/// </summary>
 /// <remarks>
 /// <see cref="AssistantStatus.Cancelled"/> лежал в переписке с самого начала, но интерфейс его
 /// не читал: прерванный ответ выглядел так же, как законченный, и продолжить его было нечем.
@@ -34,7 +31,6 @@ public sealed class ResumeButtonTests
         Status = status
     };
 
-    /// <summary>Видна ли кнопка продолжения у ответа, который окно считает продолжаемым.</summary>
     private bool Visible(ChatDisplayMessage message, bool canContinue) => _wpf.Ui.Invoke(() =>
     {
         var view = ChatMessageViews.CreateAssistant(Window(), message, new MessageActions

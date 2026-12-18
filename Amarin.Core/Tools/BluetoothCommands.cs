@@ -17,7 +17,6 @@ namespace Amarin.Tools;
 /// </remarks>
 internal static partial class BluetoothCommands
 {
-    /// <summary>Ключ свойства PnP «заряд батареи Bluetooth».</summary>
     internal const string BatteryProperty = "{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2";
 
     /// <summary>Общая часть: загрузка типов WinRT и ожидание их асинхронных операций.</summary>

@@ -23,7 +23,6 @@ public readonly record struct ModelBinding(string ModelId, string? KeyId)
     /// <summary>Модель без выбранного ключа — ключ подберётся по провайдеру.</summary>
     public static ModelBinding Of(string? modelId) => new(modelId ?? "", null);
 
-    /// <summary>Чьему серверу уйдёт запрос этой привязки.</summary>
     public LlmProvider Provider => ModelRef.Of(ModelId);
 }
 

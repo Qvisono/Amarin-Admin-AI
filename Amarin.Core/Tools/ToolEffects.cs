@@ -3,7 +3,6 @@ using System.Text.Json;
 
 namespace Amarin.Tools;
 
-/// <summary>Меняет ли вызов что-нибудь на машине.</summary>
 public enum ToolEffect
 {
     Read,
@@ -125,6 +124,5 @@ internal static class ToolEffects
             : ToolEffect.Write;
     }
 
-    /// <summary>Все инструменты, о которых таблица знает, — для проверки её полноты тестом.</summary>
     internal static IEnumerable<string> KnownTools => ActionlessReads.Concat(ActionlessWrites).Concat(ReadActions.Keys);
 }

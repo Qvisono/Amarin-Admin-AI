@@ -216,7 +216,6 @@ internal static class ThemeManager
         };
     }
 
-    /// <summary>Настройка «Следовать высокой контрастности» сменилась — перерисовать с ней.</summary>
     public static void Reapply() => Apply(_theme);
 
     private static void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)

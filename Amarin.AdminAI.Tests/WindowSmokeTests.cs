@@ -107,7 +107,6 @@ public sealed class WindowSmokeTests
     [Fact]
     public void Icons_used_by_message_buttons_exist_in_both_themes()
     {
-        // IconAction silently renders an empty button when a key is missing from a theme.
         var missing = _wpf.Ui.Invoke(() =>
         {
             var result = new List<string>();

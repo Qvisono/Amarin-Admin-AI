@@ -284,7 +284,6 @@ public sealed class AppearanceThemeTests
         Assert.True(bottomAligned, "ComposerBorder must be bottom-aligned");
         Assert.True(toolbarRowIsAuto, "the toolbar row must be Auto-sized");
     }
-    /// <summary>Насыщенность цвета: размах между самым ярким и самым тёмным каналом.</summary>
     private static int Chroma(System.Windows.Media.Color color) =>
         Math.Max(color.R, Math.Max(color.G, color.B)) - Math.Min(color.R, Math.Min(color.G, color.B));
 

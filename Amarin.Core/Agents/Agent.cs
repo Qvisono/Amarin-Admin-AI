@@ -5,12 +5,9 @@ namespace Amarin.Core;
 
 public sealed class Agent
 {
-    /// <summary>Потолок на один запрос к модели внутри прогона агента.</summary>
-    /// <remarks>
-    /// Тяжёлая модель на длинной стенограмме отвечает и минуту, а зависшее соединение иначе
-    /// держит прогон до отмены вручную. Три минуты — заведомо больше самого долгого честного
-    /// ответа и заведомо меньше человеческого терпения.
-    /// </remarks>
+    // Тяжёлая модель на длинной стенограмме отвечает и минуту, а зависшее соединение иначе
+    // держит прогон до отмены вручную. Три минуты — заведомо больше самого долгого честного
+    // ответа и заведомо меньше человеческого терпения.
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromMinutes(3);
 
     internal const string BaseSystemPrompt = """
@@ -244,7 +241,6 @@ These rules hold whatever the instructions above say about refusing, asking or g
 
         public bool Any => Refused.Count > 0 || Approved.Count > 0;
 
-        /// <summary>Что писать в журнал аудита про этот вызов.</summary>
         public AuditGuard For(string callId) =>
             Refused.Contains(callId) || Approved.Contains(callId)
                 ? AuditGuard.Flagged
@@ -859,14 +855,9 @@ These rules hold whatever the instructions above say about refusing, asking or g
         return OkResult(finalAssistantText);
     }
 
-    /// <summary>
-    /// Кладёт дописанное человеком в разговор агента.
-    /// </summary>
-    /// <remarks>
-    /// Только здесь: ответы инструментов уже в списке и идут сплошным блоком за сообщением
-    /// ассистента с tool_calls, как того требует API. Вклиниться раньше — значит разорвать эту
-    /// пару, и запрос будет отвергнут целиком.
-    /// </remarks>
+    // Только здесь: ответы инструментов уже в списке и идут сплошным блоком за сообщением
+    // ассистента с tool_calls, как того требует API. Вклиниться раньше — значит разорвать эту
+    // пару, и запрос будет отвергнут целиком.
     private void FoldNotes(List<ChatMessage> messages)
     {
         foreach (var note in TakeNotes?.Invoke() ?? [])
@@ -1016,7 +1007,6 @@ These rules hold whatever the instructions above say about refusing, asking or g
             modelBlocked ? ApprovalSource.NotRequired : ApprovalSource.SynGuardHuman, AuditGuard.Flagged, result);
     }
 
-    /// <summary>Строка журнала аудита про вызов. Удачные чтения журнал отбросит сам.</summary>
     private void Audit(
         ToolCall toolCall,
         ToolEffect effect,

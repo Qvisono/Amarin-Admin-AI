@@ -4,15 +4,10 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Разовый перенос цен из переписок в журнал трат.
-/// </summary>
-/// <remarks>
-/// Отметка о переносе стояла у ключа, а переписки принадлежат профилю: заведя второй ключ,
-/// человек получал на его графике всю историю чатов, оплаченную первым, — два ключа показывали
-/// одну и ту же сумму до цента. Какой ключ платил за переписку, в ней не записано, поэтому
-/// переносить её вообще можно только один раз на профиль.
-/// </remarks>
+// Отметка о переносе стояла у ключа, а переписки принадлежат профилю: заведя второй ключ,
+// человек получал на его графике всю историю чатов, оплаченную первым, — два ключа показывали
+// одну и ту же сумму до цента. Какой ключ платил за переписку, в ней не записано, поэтому
+// переносить её вообще можно только один раз на профиль.
 public sealed class SpendBackfillPerProfileTests : IDisposable
 {
     private const string KeyOne = "vk-first-0123456789";
@@ -87,7 +82,6 @@ public sealed class SpendBackfillPerProfileTests : IDisposable
         services.BackfillSpendLedger();
         Assert.Equal(0.4m, Total(services.Ledger, KeyOne));
 
-        // Человек добавил ключ другого провайдера и зашёл на страницу трат.
         services.KeyStore.Add("Роутер", KeyTwo, LlmProvider.OpenRouter);
         services.ApplyActiveKey();
         services.BackfillSpendLedger();

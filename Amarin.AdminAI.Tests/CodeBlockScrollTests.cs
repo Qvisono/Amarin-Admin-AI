@@ -99,8 +99,6 @@ public sealed class CodeBlockScrollTests : IDisposable
         Assert.Equal(0, reachedAnswer);
     }
 
-    // ───────────────────────── оснастка ─────────────────────────
-
     private T With<T>(int lines, Func<MainWindow, ScrollViewer, RichTextBox, T> body) => _wpf.Ui.Invoke(() =>
     {
         var services = UiServices.Build(Path.Combine(_root, Guid.NewGuid().ToString("N")[..8]), "k", new HttpClientHandler());

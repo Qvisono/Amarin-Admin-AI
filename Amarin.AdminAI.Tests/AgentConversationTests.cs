@@ -347,7 +347,6 @@ public sealed class AgentConversationTests
         };
     }
 
-    /// <summary>Вызов из ответа чата: своя строка инструмента, общие агенты ответа.</summary>
     private static async Task<ToolResult> InChat(
         AgentConversations agents,
         Func<Task<ToolResult>> run,

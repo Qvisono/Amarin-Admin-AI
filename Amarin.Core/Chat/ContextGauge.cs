@@ -22,7 +22,6 @@ public readonly record struct ContextUsage(int Used, int Max, bool IsEstimate, b
     public bool HasScale => Max > 0 && Used > 0;
 }
 
-/// <summary>Приблизительное распределение общего счёта между частями запроса.</summary>
 internal readonly record struct ContextCategoryUsage(
     ContextUsage Total, int Conversation, int Tools, int Files, int System, bool HasUnmeasuredAttachments);
 

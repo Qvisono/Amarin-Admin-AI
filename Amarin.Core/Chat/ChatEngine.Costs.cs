@@ -36,9 +36,6 @@ internal sealed partial class ChatEngine
         return total;
     }
 
-    /// <summary>
-    /// Записывает счёт сообщения и рядом его разбивку, которую читает подсказка цены.
-    /// </summary>
     /// <remarks>
     /// <paramref name="chatCost"/> — траты общего <see cref="VeniceClient"/>: разговор и инструменты,
     /// которые платят через него (рисование, чтение страниц), только для этого сообщения. Те же списания

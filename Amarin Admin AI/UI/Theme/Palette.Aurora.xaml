@@ -4,7 +4,6 @@
          Зелень держится в акценте и состояниях; уйдёт в панель и карточку — вернётся ровно то,
          на что жаловались в Forest. -->
 
-    <!-- Поверхности -->
     <SolidColorBrush x:Key="Bg.Window"    Color="#FF091311"/>
     <SolidColorBrush x:Key="Bg.Sidebar"   Color="#FF0B1715"/>
     <SolidColorBrush x:Key="Bg.Panel"     Color="#FF0F1E1B"/>
@@ -20,12 +19,10 @@
     <SolidColorBrush x:Key="Bg.Track"     Color="#FF2A4A41"/>
     <SolidColorBrush x:Key="Bg.Elevated"  Color="#FF385F54"/>
 
-    <!-- Рамки -->
     <SolidColorBrush x:Key="Border.Subtle"   Color="#FF142422"/>
     <SolidColorBrush x:Key="Border.Default"  Color="#FF1E332E"/>
     <SolidColorBrush x:Key="Border.Strong"   Color="#FF375C52"/>
 
-    <!-- Текст и иконки -->
     <SolidColorBrush x:Key="Text.Primary"             Color="#FFFFFFFF"/>
     <SolidColorBrush x:Key="Text.Bright"              Color="#FFE9F6F1"/>
     <SolidColorBrush x:Key="Text.Body"                Color="#FFDDEBE6"/>
@@ -37,12 +34,10 @@
     <SolidColorBrush x:Key="Text.OnAccent"            Color="#FF06180F"/>
     <SolidColorBrush x:Key="Text.PrimaryTranslucent"  Color="#E6FFFFFF"/>
 
-    <!-- Акцент (заливка основных кнопок) -->
     <SolidColorBrush x:Key="Accent.Fill"         Color="#FF7FE0B4"/>
     <SolidColorBrush x:Key="Accent.FillHover"    Color="#FF9BEAC6"/>
     <SolidColorBrush x:Key="Accent.FillPressed"  Color="#FF65B893"/>
 
-    <!-- Статусы -->
     <SolidColorBrush x:Key="Status.Success"         Color="#FF5FC08E"/>
     <SolidColorBrush x:Key="Status.SuccessSoft"     Color="#FF7AA391"/>
     <SolidColorBrush x:Key="Status.Danger"          Color="#FFFF7A7A"/>
@@ -51,15 +46,11 @@
     <SolidColorBrush x:Key="Status.WarningBorder"   Color="#FF32311E"/>
     <SolidColorBrush x:Key="Status.WarningSurface"  Color="#FF221F14"/>
 
-    <!-- Оверлеи и прочее -->
     <SolidColorBrush x:Key="Overlay.Scrim"  Color="#99030C09"/>
     <SolidColorBrush x:Key="Overlay.Glass"  Color="#48FFFFFF"/>
 
-    <!-- Подложка логотипов: одинакова в обеих темах, логотипы вендоров белые -->
     <SolidColorBrush x:Key="Brand.LogoChip"  Color="#FF132522"/>
 
-
-    <!-- Подсветка кода и ссылки в markdown -->
     <SolidColorBrush x:Key="Code.Inline"    Color="#FFE0C98A"/>
     <SolidColorBrush x:Key="Code.Keyword"   Color="#FF9CB8E8"/>
     <SolidColorBrush x:Key="Code.Control"   Color="#FFC4A8DC"/>

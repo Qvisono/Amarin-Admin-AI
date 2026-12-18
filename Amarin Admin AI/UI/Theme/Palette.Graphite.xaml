@@ -10,7 +10,6 @@
         фоне глаз различает разницу хуже, а карточки должны отделяться от подложки.
     -->
 
-    <!-- Поверхности -->
     <SolidColorBrush x:Key="Bg.Window"   Color="#FF1C1C1E"/>
     <SolidColorBrush x:Key="Bg.Sidebar"  Color="#FF161618"/>
     <SolidColorBrush x:Key="Bg.Panel"    Color="#FF242426"/>
@@ -26,12 +25,10 @@
     <SolidColorBrush x:Key="Bg.Track"    Color="#FF48484A"/>
     <SolidColorBrush x:Key="Bg.Elevated" Color="#FF5A5A5E"/>
 
-    <!-- Рамки -->
     <SolidColorBrush x:Key="Border.Subtle"  Color="#FF2A2A2C"/>
     <SolidColorBrush x:Key="Border.Default" Color="#FF3A3A3C"/>
     <SolidColorBrush x:Key="Border.Strong"  Color="#FF545456"/>
 
-    <!-- Текст и иконки -->
     <SolidColorBrush x:Key="Text.Primary"   Color="#FFF5F5F7"/>
     <SolidColorBrush x:Key="Text.Bright"    Color="#FFEDEDEF"/>
     <SolidColorBrush x:Key="Text.Body"      Color="#FFE3E3E6"/>
@@ -43,12 +40,10 @@
     <SolidColorBrush x:Key="Text.OnAccent"  Color="#FFFFFFFF"/>
     <SolidColorBrush x:Key="Text.PrimaryTranslucent" Color="#E6FFFFFF"/>
 
-    <!-- Акцент: системный синий, тёмный вариант -->
     <SolidColorBrush x:Key="Accent.Fill"        Color="#FF0A72E6"/>
     <SolidColorBrush x:Key="Accent.FillHover"   Color="#FF2384F0"/>
     <SolidColorBrush x:Key="Accent.FillPressed" Color="#FF0859B8"/>
 
-    <!-- Статусы -->
     <SolidColorBrush x:Key="Status.Success"       Color="#FF30D158"/>
     <SolidColorBrush x:Key="Status.SuccessSoft"   Color="#FF74A98A"/>
     <SolidColorBrush x:Key="Status.Danger"        Color="#FFFF453A"/>
@@ -57,15 +52,11 @@
     <SolidColorBrush x:Key="Status.WarningBorder" Color="#FF3D3122"/>
     <SolidColorBrush x:Key="Status.WarningSurface" Color="#FF2A2218"/>
 
-    <!-- Оверлеи и прочее -->
     <SolidColorBrush x:Key="Overlay.Scrim" Color="#7F000000"/>
     <SolidColorBrush x:Key="Overlay.Glass" Color="#48FFFFFF"/>
 
-    <!-- Подложка логотипов: одинакова в обеих темах, логотипы вендоров белые -->
     <SolidColorBrush x:Key="Brand.LogoChip" Color="#FF2C2C2E"/>
 
-
-    <!-- Подсветка кода и ссылки в markdown: палитра Xcode, тёмный вариант -->
     <SolidColorBrush x:Key="Code.Inline"   Color="#FFD9C97C"/>
     <SolidColorBrush x:Key="Code.Keyword"  Color="#FFFF7AB2"/>
     <SolidColorBrush x:Key="Code.Control"  Color="#FFB281EB"/>

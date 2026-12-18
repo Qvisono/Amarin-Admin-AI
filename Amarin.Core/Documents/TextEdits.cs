@@ -88,9 +88,6 @@ internal static partial class TextEdits
         return new TextEditResult(all ? count : 1, Snippet(updated, firstLine - SnippetContext, lastLine + SnippetContext), firstLine);
     }
 
-    /// <summary>
-    /// Фрагмент так, как он лежит в файле, и замена с теми же переводами строк.
-    /// </summary>
     /// <remarks>
     /// Модель пишет <c>\n</c>, файл Windows хранит <c>\r\n</c>, а бывают и файлы вперемешку. Весь
     /// файл к одному виду не приводится — тогда правка одной строки переписала бы концы всех строк,

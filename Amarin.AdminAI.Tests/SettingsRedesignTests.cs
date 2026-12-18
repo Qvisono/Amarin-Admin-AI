@@ -64,8 +64,6 @@ public sealed class SettingsRedesignTests : IDisposable
         services.ChatStore.Flush();
     }
 
-    // ───────────────────────── настройки ─────────────────────────
-
     /// <summary>Подключения — вкладками в Automation, а не пунктом навигации; окно 720×520.</summary>
     [Fact]
     public void Connections_are_tabs_of_automation_and_the_window_is_compact_again()
@@ -352,8 +350,6 @@ public sealed class SettingsRedesignTests : IDisposable
     {
         Assert.Null(typeof(WindowsIntegrationSettings).GetProperty("MinimizeToTray"));
     }
-
-    // ───────────────────────── боковая панель ─────────────────────────
 
     /// <summary>
     /// Раскрытая папка — одна карточка: заголовок сверху, последний чат замыкает низ, и куски

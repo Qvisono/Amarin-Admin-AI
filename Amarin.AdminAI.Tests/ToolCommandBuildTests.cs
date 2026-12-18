@@ -19,8 +19,6 @@ public sealed class ToolCommandBuildTests
 
     private static JsonElement Args(object value) => JsonSerializer.SerializeToElement(value);
 
-    // ───────────────────────── firewall_rules ─────────────────────────
-
     [Theory]
     [InlineData("Allow RDP (office)", true)]
     [InlineData("rule'; calc; '", false)]
@@ -50,8 +48,6 @@ public sealed class ToolCommandBuildTests
         Assert.DoesNotContain("calc", script, StringComparison.Ordinal);
     }
 
-    // ───────────────────────── scheduled_task ─────────────────────────
-
     [Theory]
     [InlineData("Backup nightly", true)]
     [InlineData("Backup\"; calc", false)]
@@ -66,8 +62,6 @@ public sealed class ToolCommandBuildTests
         Assert.Equal(["/change", "/tn", "\\Folder\\Name", "/disable"], ChangeRollbackStore.TaskToggleArguments("\\Folder\\Name", disable: true));
         Assert.Equal(["/delete", "/tn", "\\X", "/f"], ChangeRollbackStore.TaskDeleteArguments("\\X"));
     }
-
-    // ───────────────────────── local_users ─────────────────────────
 
     [Theory]
     [InlineData("Alice", true)]
@@ -109,8 +103,6 @@ public sealed class ToolCommandBuildTests
         Assert.Equal(["Administrator", "Alice"], LocalUsersSafety.ParseNetLocalGroupMembers(output));
     }
 
-    // ───────────────────────── registry ─────────────────────────
-
     [Theory]
     [InlineData("0x10", 16)]
     [InlineData("42", 42)]
@@ -128,8 +120,6 @@ public sealed class ToolCommandBuildTests
         Assert.Equal(1L << 40, RegistryTool.ParseLong("0x10000000000"));
     }
 
-    // ───────────────────────── restore_point, system_repair ─────────────────────────
-
     [Fact]
     public void Restore_point_description_stays_a_string()
     {
@@ -145,8 +135,6 @@ public sealed class ToolCommandBuildTests
         Assert.Equal(ToolEffect.Read, ToolEffects.Classify("system_repair", Args(new { action = "status_sfc" })));
         Assert.Equal(ToolEffect.Write, ToolEffects.Classify("system_repair", Args(new { action = "run_sfc" })));
     }
-
-    // ───────────────────────── credentials ─────────────────────────
 
     [Theory]
     [InlineData("my", "My")]
@@ -180,8 +168,6 @@ public sealed class ToolCommandBuildTests
         Assert.Contains("AddDays(30)", CredentialsTool.ExpiringCertsScript(30), StringComparison.Ordinal);
     }
 
-    // ───────────────────────── windows_update, dns_config ─────────────────────────
-
     [Fact]
     public void Update_history_count_is_a_number_in_the_script()
     {
@@ -197,8 +183,6 @@ public sealed class ToolCommandBuildTests
     [InlineData("a'b", false)]
     public void Host_names_are_only_names(string value, bool accepted) =>
         Assert.Equal(accepted, DnsConfigTool.IsHostName(value));
-
-    // ───────────────────────── snapshots, scrape_url ─────────────────────────
 
     [Fact]
     public void Snapshot_ids_are_read_as_times()
@@ -252,8 +236,6 @@ public sealed class ToolCommandBuildTests
 
         Assert.False(result.Success);
     }
-
-    // ───────────────────────── windows_service ─────────────────────────
 
     [Fact]
     public void Service_snapshot_key_is_the_services_own()

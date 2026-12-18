@@ -15,8 +15,6 @@ namespace Amarin.AdminAI.Tests;
 /// </remarks>
 public sealed class DataBundleTests
 {
-    // ───────────────────────── обвязка ─────────────────────────
-
     private static string NewTempRoot()
     {
         var root = Path.Combine(Path.GetTempPath(), "amarin-bundle-" + Guid.NewGuid().ToString("N"));
@@ -32,7 +30,6 @@ public sealed class DataBundleTests
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Временная папка, уборка по возможности.
         }
     }
 
@@ -139,8 +136,6 @@ public sealed class DataBundleTests
         })]
     };
 
-    // ───────────────────────── раскладка по категориям ─────────────────────────
-
     [Fact]
     public void Every_app_file_lands_in_exactly_one_export_category()
     {
@@ -226,8 +221,6 @@ public sealed class DataBundleTests
 
         Assert.Equal("amarin-data-20260914-1203.amrnbak", name);
     }
-
-    // ───────────────────────── пароли и профили ─────────────────────────
 
     [Theory]
     [InlineData(DataImportMode.Merge)]
@@ -595,8 +588,6 @@ public sealed class DataBundleTests
         }
     }
 
-    // ───────────────────────── чаты ─────────────────────────
-
     [Fact]
     public void Merging_a_chat_whose_id_is_taken_keeps_both()
     {
@@ -747,8 +738,6 @@ public sealed class DataBundleTests
             Cleanup(target);
         }
     }
-
-    // ───────────────────────── настройки и безопасность ─────────────────────────
 
     [Fact]
     public void Merging_leaves_my_settings_alone_and_replacing_does_not()
@@ -930,8 +919,6 @@ public sealed class DataBundleTests
             Cleanup(target);
         }
     }
-
-    // ───────────────────────── враждебные архивы ─────────────────────────
 
     [Fact]
     public void An_import_never_writes_outside_the_data_folder()
@@ -1115,8 +1102,6 @@ public sealed class DataBundleTests
         }
     }
 
-    // ───────────────────────── круг ─────────────────────────
-
     [Fact]
     public void An_exported_archive_imports_back_into_the_same_data()
     {
@@ -1213,8 +1198,6 @@ public sealed class DataBundleTests
             Cleanup(target);
         }
     }
-
-    // ───────────────────────── траты, рецепты, расписание (1.35.0) ─────────────────────────
 
     private const string Fingerprint = "0123456789abcdef";
 

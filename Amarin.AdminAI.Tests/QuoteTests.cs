@@ -43,8 +43,6 @@ public sealed class QuoteTests
         Context = context
     };
 
-    // ───────────────────────── Блок для модели ─────────────────────────
-
     [Fact]
     public void Without_quotes_the_message_goes_out_exactly_as_before()
     {
@@ -170,8 +168,6 @@ public sealed class QuoteTests
         Assert.DoesNotMatch("[А-Яа-яЁё]", ChatQuotes.MessageMarker);
     }
 
-    // ───────────────────────── Разбор и нормализация ─────────────────────────
-
     [Fact]
     public void Normalize_drops_layout_noise()
     {
@@ -266,7 +262,6 @@ public sealed class QuoteTests
 
         Assert.Equal(paragraph, ChatQuotes.ContextAround(paragraph, "8080"));
 
-        // Длинный или многострочный фрагмент однозначен сам.
         Assert.Null(ChatQuotes.ContextAround(paragraph, new string('x', 70)));
         Assert.Null(ChatQuotes.ContextAround(paragraph, "8080\nпорт"));
 
@@ -301,8 +296,6 @@ public sealed class QuoteTests
         Assert.True(anchor.Length <= 61);
         Assert.False(anchor.TrimEnd('…').EndsWith(' '));
     }
-
-    // ───────────────────────── Сообщение для модели ─────────────────────────
 
     [Fact]
     public void ForUser_matches_the_old_builder_when_there_are_no_quotes()
@@ -410,8 +403,6 @@ public sealed class QuoteTests
         return session;
     }
 
-    // ───────────────────────── Хранение ─────────────────────────
-
     [Fact]
     public void Quotes_survive_saving_the_chat()
     {
@@ -451,8 +442,6 @@ public sealed class QuoteTests
         Assert.Equal("a1", Assert.Single(decoded!.Messages[2].Quotes).SourceMessageId);
         Assert.Equal("a1", Assert.Single(imported!.Messages[2].Quotes).SourceMessageId);
     }
-
-    // ───────────────────────── Движок ─────────────────────────
 
     [Fact]
     public async Task The_request_carries_the_block_and_the_transcript_keeps_plain_text()

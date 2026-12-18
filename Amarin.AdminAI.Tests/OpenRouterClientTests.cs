@@ -39,8 +39,6 @@ public sealed class OpenRouterClientTests
         return (new VeniceClient(new HttpClient(recorder), options), keys, recorder);
     }
 
-    // ───────────────────────── тело запроса ─────────────────────────
-
     /// <summary>
     /// Надстроек Venice в теле быть не должно — чужому серверу они незнакомы, — а просьба
     /// посчитать деньги быть обязана: без неё OpenRouter цену не сообщает вовсе.
@@ -62,7 +60,6 @@ public sealed class OpenRouterClientTests
         Assert.True(body.RootElement.GetProperty("usage").GetProperty("include").GetBoolean());
     }
 
-    /// <summary>Приставка провайдера — наша выдумка; на провод уходит имя, которое знает сервер.</summary>
     [Fact]
     public async Task The_model_goes_on_the_wire_without_the_prefix()
     {
@@ -79,7 +76,6 @@ public sealed class OpenRouterClientTests
         Assert.Equal("anthropic/claude-3.7-sonnet:thinking", body.RootElement.GetProperty("model").GetString());
     }
 
-    /// <summary>У Venice всё осталось как было — это вторая половина той же проверки.</summary>
     [Fact]
     public async Task Venice_still_gets_its_own_shape()
     {
@@ -287,8 +283,6 @@ public sealed class OpenRouterClientTests
         Assert.False(ReasoningPolicy.FamilyBlocksEffortWithTools("openrouter:openai/gpt-5.6-luna"));
     }
 
-    // ───────────────────────── цена ─────────────────────────
-
     /// <summary>
     /// Своего поля цены у OpenRouter нет — она внутри <c>usage</c>. Без этой ветки график трат
     /// по ключу OpenRouter остался бы пустым навсегда.
@@ -400,8 +394,6 @@ public sealed class OpenRouterClientTests
         Assert.Equal("ответ", streamed.Text);
     }
 
-    // ───────────────────────── каталог ─────────────────────────
-
     /// <summary>
     /// Общий каталог включает Decisions без инструментов: отбор зависит от слота.
     /// </summary>
@@ -470,8 +462,6 @@ public sealed class OpenRouterClientTests
         Assert.Contains(models, model => model.Id == "openrouter:cohere/command-r");
         Assert.DoesNotContain(models, model => model.Id == "openrouter:some/no-tools");
     }
-
-    // ───────────────────────── пакетная очередь ─────────────────────────
 
     /// <summary>
     /// Пакетная модель остаётся в списке: она работает, просто иначе. Убрать её значило бы
@@ -905,8 +895,6 @@ public sealed class OpenRouterClientTests
         Assert.StartsWith("OpenRouter API error (404)", failure.Message, StringComparison.Ordinal);
     }
 
-    // ───────────────────────── остаток ─────────────────────────
-
     /// <summary>Остаток до потолка трат точнее общего остатка счёта — и стоит один запрос.</summary>
     [Fact]
     public async Task A_key_with_a_spending_cap_needs_one_request()
@@ -968,8 +956,6 @@ public sealed class OpenRouterClientTests
         Assert.Empty(recorder.Urls);
     }
 
-    // ───────────────────────── адрес ─────────────────────────
-
     /// <summary>
     /// Главная проверка на снятие <c>BaseAddress</c>: адрес и ключ теперь садятся на сам
     /// запрос, поэтому один и тот же живой клиент обязан пойти к другому серверу, как только
@@ -994,8 +980,6 @@ public sealed class OpenRouterClientTests
         Assert.Equal("Bearer " + VeniceKey, recorder.Authorizations[0]);
         Assert.Equal("Bearer " + OpenRouterKey, recorder.Authorizations[1]);
     }
-
-    // ───────────────────────── то, что умеет только Venice ─────────────────────────
 
     /// <summary>
     /// Картинки живут только у Venice. При активном ключе OpenRouter они обязаны уйти в Venice
@@ -1045,8 +1029,6 @@ public sealed class OpenRouterClientTests
         Assert.Empty(recorder.Urls);
     }
 
-    // ───────────────────────── поиск в сети ─────────────────────────
-
     /// <summary>
     /// У Venice поиск включается надстройкой, у OpenRouter — плагином. Ссылки он кладёт
     /// отдельным полем, и модель, отвечающая по ним, пересказать их текстом забывает —
@@ -1068,8 +1050,6 @@ public sealed class OpenRouterClientTests
         Assert.Contains("Ссылки:", found, StringComparison.Ordinal);
         Assert.Contains("https://example.com/a", found, StringComparison.Ordinal);
     }
-
-    // ───────────────────────── заготовки ─────────────────────────
 
     private static ChatMessage User(string text) =>
         new() { Role = "user", Content = ChatContent.Text(text) };
@@ -1178,7 +1158,6 @@ public sealed class OpenRouterClientTests
             Content = new StringContent(payload, Encoding.UTF8, "text/event-stream")
         };
 
-    /// <summary>Пишет адрес, ключ и тело каждого запроса и отвечает по сценарию.</summary>
     private sealed class Recorder : HttpMessageHandler
     {
         private readonly Func<HttpRequestMessage, string, HttpResponseMessage> _script;

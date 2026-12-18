@@ -107,7 +107,6 @@ internal sealed class InstructionLibrary
         _clock = clock ?? Stopwatch.GetTimestamp;
     }
 
-    /// <summary>Папка с файлами инструкций активного профиля.</summary>
     public string Folder
     {
         get
@@ -122,7 +121,6 @@ internal sealed class InstructionLibrary
     /// <summary>Сколько файлов разобрано за жизнь объекта. Только для тестов кэша.</summary>
     internal int ParseCount { get; private set; }
 
-    /// <summary>Переводит библиотеку на папку другого профиля.</summary>
     public void UseRoot(string root)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(root);
@@ -159,7 +157,6 @@ internal sealed class InstructionLibrary
     public IReadOnlyList<Instruction> EnabledSnapshot() =>
         Snapshot().Where(instruction => instruction.Enabled).ToList();
 
-    /// <summary>Включённые инструкции, которые человек открыл агенту.</summary>
     public IReadOnlyList<Instruction> AgentSnapshot() =>
         Snapshot().Where(instruction => instruction.Enabled && instruction.VisibleToAgent).ToList();
 
@@ -210,7 +207,6 @@ internal sealed class InstructionLibrary
         }
     }
 
-    /// <summary>Удаляет файл инструкции. Уже удалённая — тоже успех.</summary>
     public bool Delete(string id)
     {
         lock (_gate)
@@ -297,7 +293,6 @@ internal sealed class InstructionLibrary
         return new InstructionImport(imported, skipped);
     }
 
-    /// <summary>Сохраняет инструкцию в файл того же вида, что лежит в папке профиля.</summary>
     public static bool Export(Instruction instruction, string path)
     {
         ArgumentNullException.ThrowIfNull(instruction);
@@ -392,7 +387,6 @@ internal sealed class InstructionLibrary
         return result;
     }
 
-    /// <summary>Начало текста одной строкой — для карточки в списке.</summary>
     public static string Preview(string text, int limit = 140) => PromptLibrary.Preview(text, limit);
 
     /// <summary>

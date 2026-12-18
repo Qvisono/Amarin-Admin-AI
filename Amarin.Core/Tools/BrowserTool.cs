@@ -336,7 +336,6 @@ internal sealed class BrowserTool(BrowserSession session, bool canSee = true) : 
         return ToolResult.Ok(text.ToString());
     }
 
-    /// <summary>С какого открытия той же страницы агенту напоминают, что она уже прочитана.</summary>
     internal const int RepeatedVisit = 3;
 
     private const string TextEnd = "[end of page text]";

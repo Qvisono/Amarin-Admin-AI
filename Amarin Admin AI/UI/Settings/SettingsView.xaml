@@ -43,7 +43,7 @@
                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <Grid VerticalAlignment="Center">
-                                        <!-- Полужирная копия-невидимка держит ширину выбранного. -->
+
                                         <TextBlock Text="{TemplateBinding Content}" FontSize="12.5" FontWeight="SemiBold" Visibility="Hidden"/>
                                         <TextBlock x:Name="Label" Text="{TemplateBinding Content}"
                                                    FontSize="12.5" Foreground="{DynamicResource Text.Secondary}"/>
@@ -131,12 +131,11 @@
     </UserControl.Resources>
 
     <Grid>
-        <!-- Затемнение -->
+
         <Border Background="{DynamicResource Overlay.Scrim}">
             <Button x:Name="ScrimCloseButton" Opacity="0" IsTabStop="False" AutomationProperties.Name="{DynamicResource S.Common.Close}"></Button>
         </Border>
 
-        <!-- Окно -->
         <!--
             690×520 и десять страниц в четырёх группах, как в 1.27.1 (там было 690×460 и восемь).
             1.28.0 растянула окно до 620: каждая новая страница шла отдельным пунктом, и колонка
@@ -156,8 +155,6 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- ===== НАВИГАЦИЯ ===== -->
-                <!-- Колонка — на той же подложке, что и страница: выбранный пункт поднят карточкой, как группы справа. -->
                 <Border Background="Transparent" CornerRadius="14,0,0,14">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -212,7 +209,7 @@
                                 </Grid.RowDefinitions>
                                 <!-- Text.Secondary, а не Text.Faint: блёклый серый на тёмной карточке не читался. -->
                                 <TextBlock x:Name="SettingsVersionText"
-                                           Text="v1.38.0-beta.9"
+                                           Text="v1.38.0-beta.10"
                                            FontSize="10"
                                            Foreground="{DynamicResource Text.Secondary}"
                                            TextWrapping="Wrap"
@@ -226,10 +223,8 @@
                     </Grid>
                 </Border>
 
-                <!-- ===== КОНТЕНТ ===== -->
                 <Grid x:Name="PageHost" Grid.Column="1">
 
-                    <!-- Крестик поверх всех страниц -->
                     <Button x:Name="SettingsCloseButton" AutomationProperties.Name="{DynamicResource S.Common.Close}" Width="26" Height="26" Panel.ZIndex="1"
                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,12,0"
                     Cursor="Hand">

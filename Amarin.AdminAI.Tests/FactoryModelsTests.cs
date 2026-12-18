@@ -263,7 +263,6 @@ public sealed class FactoryModelsTests : IDisposable
         Assert.Equal("openrouter:x-ai/grok-4.7", ModelFamily.Find("grok-4-7", LlmProvider.OpenRouter, null));
     }
 
-    /// <summary>У своего сервера и прямых провайдеров семейство находится по каталогу.</summary>
     [Fact]
     public void A_server_catalog_finds_the_family_by_its_spelling()
     {

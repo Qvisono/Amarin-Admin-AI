@@ -25,10 +25,8 @@ public enum DataCategory
 /// <summary>Что импорт делает с тем, что у человека уже есть.</summary>
 public enum DataImportMode
 {
-    /// <summary>Добавить недостающее, своё оставить.</summary>
     Merge,
 
-    /// <summary>Заменить своё содержимым архива.</summary>
     Replace
 }
 
@@ -71,7 +69,6 @@ public sealed record DataBundleLimits(
     public static DataBundleLimits Default { get; } = new();
 }
 
-/// <summary>Одна запись описи.</summary>
 public sealed class DataBundleEntry
 {
     /// <summary>Путь внутри архива, всегда через «/».</summary>
@@ -140,7 +137,6 @@ public static class DataBundle
     /// <summary>Приставка, под которой в архиве лежат сами данные.</summary>
     public const string DataPrefix = "data/";
 
-    /// <summary>Папка неосновных профилей — и в архиве, и на диске.</summary>
     public const string ProfilesFolder = "profiles";
 
     /// <summary>
@@ -156,7 +152,6 @@ public static class DataBundle
     public static readonly string[] ImageExtensions =
         [".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tif", ".tiff"];
 
-    /// <summary>Возьмёт ли архив картинку оформления с таким именем.</summary>
     public static bool IsSupportedImageName(string? name) =>
         !string.IsNullOrWhiteSpace(name) &&
         ImageExtensions.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase);
@@ -223,9 +218,9 @@ public static class DataBundle
     /// Куда отнести файл под корнем данных. Путь — относительный, через «/».
     /// </summary>
     /// <remarks>
-    /// Основную работу делает <see cref="DataUsage.ClassifyAppFile"/> — та же раскладка, по которой
-    /// считается «Занято на диске». Здесь она лишь доразделена там, где экспорту нужно различать
-    /// то, что отчёту о месте различать незачем.
+    /// Для оценки места <see cref="DataUsage.ClassifyAppFile"/> достаточно имени или папки.
+    /// При переносе проверяем полный путь: одноимённый файл из shared/ или вложенной папки
+    /// не принадлежит хранилищу и может содержать посторонние данные.
     /// </remarks>
     internal static DataCategory CategoryOf(string relative)
     {
@@ -234,125 +229,67 @@ public static class DataBundle
             return DataCategory.None;
         }
 
-        // В нижний регистр приводим здесь, а не в Relative: тот отдаёт путь для самого архива, и
-        // подмена регистра в имени профиля увела бы файл в чужую папку.
         relative = relative.ToLowerInvariant();
-        var name = LastSegment(relative);
-
-        // profiles.json — реестр аккаунтов, а не настройки: без галочки «Профили» он уехать не
-        // должен. balance.json — кэш баланса Venice, он перетрётся при первом же ходе, и везти его
-        // на другую машину бессмысленно.
-        if (name == "profiles.json")
+        if (relative == "profiles.json")
         {
             return DataCategory.Profiles;
         }
 
-        if (name == "balance.json")
+        // При общем обходе профиль имеет приставку profiles/<id>/, а при отдельном
+        // обходе экспортёром путь уже взят относительно его корня.
+        if (relative.StartsWith(ProfilesFolder + "/", StringComparison.Ordinal))
         {
-            return DataCategory.None;
+            var end = relative.IndexOf('/', ProfilesFolder.Length + 1);
+            if (end <= ProfilesFolder.Length + 1)
+            {
+                return DataCategory.None;
+            }
+
+            relative = relative[(end + 1)..];
         }
 
-        // Ключи Venice и журнал трат по ним. Правило здесь явное, хотя незнакомый файл и так
-        // уходит в None: архив человек отправляет в облако и пересылает, и цена ошибки в
-        // классификаторе — уехавший ключ. Блоб DPAPI на чужой машине всё равно не расшифруется,
-        // но и попадать туда ему незачем.
-        // Запасные и отложенные копии (keys.json.bak, settings.json.broken-…) — тоже мимо: копия
-        // ключей — это ключи, а копии настроек на другой машине не нужны.
-        if (name.EndsWith(".bak", StringComparison.Ordinal) ||
-            name.Contains(".broken-", StringComparison.Ordinal))
+        if (relative is "settings.json" or "prompts.json" or ScheduleBook.FileName or ScheduleBook.LogName)
         {
-            return DataCategory.None;
+            return DataCategory.Settings;
         }
 
-        // Черновики (D12) — недописанное на этом ПК, в том числе вставленные пароли и ключи:
-        // архив человек пересылает, и везти их туда незачем.
-        if (relative == DraftStore.FolderName || relative.StartsWith(DraftStore.FolderName + "/", StringComparison.Ordinal))
+        var slash = relative.IndexOf('/');
+        if (slash < 0)
         {
-            return DataCategory.None;
-        }
-
-        // Вложения чатов, вынесенные в файлы (F4): экспорт возвращает их внутрь файла чата, а
-        // импорт вынесет заново по правилам того профиля, куда кладёт.
-        if (relative.StartsWith("chats/", StringComparison.Ordinal) &&
-            relative.Contains("/" + ChatAttachmentFiles.FolderName + "/", StringComparison.Ordinal))
-        {
-            return DataCategory.None;
-        }
-
-        // Профиль браузера агента (1.37.0): входы и куки шифрует сам браузер ключом этой машины,
-        // на другой они бесполезны, а пересылать их в архиве незачем.
-        if (relative == BrowserHub.FolderName || relative.StartsWith(BrowserHub.FolderName + "/", StringComparison.Ordinal))
-        {
-            return DataCategory.None;
-        }
-
-        // Индекс поиска по тексту — производное от чатов: на новом месте он соберётся сам.
-        // Раскладка по папкам (chats/organize.json) — нет: её человек собирал руками, и она едет
-        // вместе с чатами.
-        if (name == ChatTextIndex.FileName)
-        {
-            return DataCategory.None;
-        }
-
-        // Список удалённых машин и серверов MCP несёт пароли и токены под DPAPI — то же правило,
-        // что у ключей.
-        if (name == MachineBook.FileName || name == McpHost.FileName)
-        {
-            return DataCategory.None;
-        }
-
-        // Отложенные задачи — этого компьютера: «перезагрузи при аптайме» на другом ПК не к месту,
-        // а заранее одобренные команды из чужого архива не должны выполниться без вопроса. Ключ
-        // печати и снимок открытых программ — тем более. Книга документов ИИ — пути этой машины, и
-        // чужая разрешила бы молча править файлы, которых ИИ здесь не создавал.
-        if (name is DeferredBook.FileName or DeferredBook.KeyName or SessionSnapshot.FileName or AiDocumentBook.FileName)
-        {
-            return DataCategory.None;
-        }
-
-        if (name is "keys.json" or ApiKeyStore.ProviderKeysFileName)
-        {
-            return DataCategory.None;
-        }
-
-        // Траты за всё время (1.35.0) — собственный журнал программы, по файлу на ключ: в имени
-        // отпечаток ключа, а не сам ключ, и вместе с настройками он едет туда же, куда человек
-        // переносит профиль. Кэш истории Venice рядом с ним — нет: он скачивается заново.
-        if (relative.StartsWith(SpendLedger.FolderName + "/", StringComparison.Ordinal) ||
-            relative.Contains("/" + SpendLedger.FolderName + "/", StringComparison.Ordinal))
-        {
-            return name.EndsWith(SpendLedger.FileSuffix, StringComparison.Ordinal)
-                ? DataCategory.Settings
+            // Готовые снимки фона восстанавливаются из оригинала на новом месте.
+            return (relative == "avatar.png" || relative.StartsWith("background.", StringComparison.Ordinal) ||
+                    relative.StartsWith("panorama.", StringComparison.Ordinal)) &&
+                   !relative.EndsWith(".cache.png", StringComparison.Ordinal) &&
+                   !relative.Contains(".broken-", StringComparison.Ordinal) &&
+                   IsSupportedImageName(relative)
+                ? DataCategory.Appearance
                 : DataCategory.None;
         }
 
-        // Недописанный файл: AppDataFile.WriteAtomic держит «.tmp» рядом с настоящим, и попасть в
-        // архив он может только по случайности обхода.
-        if (name.EndsWith(".tmp", StringComparison.Ordinal))
+        var folder = relative[..slash];
+        var name = relative[(slash + 1)..];
+        // Вложенные папки (в том числе вложения чатов) не переносятся отдельными файлами.
+        // Ключи, учётные данные, локальные разрешения и снимки исключаем даже при переносе
+        // в папку, из которой обычно берём все JSON.
+        if (name.Contains('/') || name.Contains(".broken-", StringComparison.Ordinal) ||
+            name is "keys.json" or ApiKeyStore.ProviderKeysFileName or MachineBook.FileName or McpHost.FileName or
+                DeferredBook.FileName or DeferredBook.KeyName or SessionSnapshot.FileName or AiDocumentBook.FileName or
+                "balance.json" or "profiles.json" or "settings.json" or "prompts.json" or ScheduleBook.FileName or ScheduleBook.LogName)
         {
             return DataCategory.None;
         }
 
-        // Готовый снимок фона: уже распакованная, размытая и обесцвеченная копия обоев, которую
-        // кладёт рядом AppearanceImageCache. Имя начинается с «background.», поэтому без этой
-        // строки классификатор отправлял бы его в «Оформление» — а везти с собой мегабайт того,
-        // что пересоздаётся из самой картинки за десятые доли секунды, незачем.
-        if (name.EndsWith(".cache.png", StringComparison.Ordinal))
+        var extension = Path.GetExtension(name);
+        return folder switch
         {
-            return DataCategory.None;
-        }
-
-        return DataUsage.ClassifyAppFile(relative) switch
-        {
-            DataUsage.SettingsKey => DataCategory.Settings,
-            DataUsage.AppearanceKey => DataCategory.Appearance,
-            DataUsage.ChatsKey => DataCategory.Chats,
-            DataUsage.LanguagesKey => DataCategory.Languages,
-            DataUsage.AuditKey => DataCategory.Audit,
-
-            // shared/ — свалка уже сделанных экспортов, handoff/ — записка от второго запуска,
-            // всё незнакомое — тем более мимо. Чего нет ни в одной категории, того нет в архиве,
-            // а значит нет и в описи, а значит импорт его не примет.
+            InstructionLibrary.FolderName when extension == InstructionLibrary.Extension => DataCategory.Settings,
+            RecipeLibrary.FolderName when extension == ".json" => DataCategory.Settings,
+            SpendLedger.FolderName when name.EndsWith(SpendLedger.FileSuffix, StringComparison.Ordinal) &&
+                SpendLedger.IsFingerprint(name[..^SpendLedger.FileSuffix.Length]) => DataCategory.Settings,
+            "chats" when extension == ".json" && name != ChatTextIndex.FileName => DataCategory.Chats,
+            FoxData.FolderName when name is FoxData.StateFileName or FoxData.DiaryFileName => DataCategory.Chats,
+            "languages" when extension == ".json" => DataCategory.Languages,
+            "audit" when extension == ".jsonl" => DataCategory.Audit,
             _ => DataCategory.None
         };
     }
@@ -399,12 +336,6 @@ public static class DataBundle
         }
 
         return true;
-    }
-
-    private static string LastSegment(string relative)
-    {
-        var cut = relative.LastIndexOf('/');
-        return cut < 0 ? relative : relative[(cut + 1)..];
     }
 
     private static JsonSerializerOptions CreateJson()

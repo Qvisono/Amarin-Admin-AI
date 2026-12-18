@@ -24,7 +24,6 @@ public sealed class BackupSettings
     /// <summary>Сколько последних копий хранить; старые удаляются после удачной новой.</summary>
     public int Keep { get; set; } = 7;
 
-    /// <summary>Когда сделана последняя удачная копия.</summary>
     public DateTime? LastAt { get; set; }
 
     public string? LastFile { get; set; }
@@ -37,7 +36,6 @@ public sealed class BackupSettings
     public DateTime? LastErrorAt { get; set; }
 }
 
-/// <summary>Итог одной копии.</summary>
 internal sealed record BackupResult(string Path, long Bytes, IReadOnlyList<string> Pruned);
 
 /// <summary>
@@ -66,7 +64,6 @@ internal static class Backups
     public static TimeSpan Period(BackupInterval interval) =>
         interval == BackupInterval.Weekly ? TimeSpan.FromDays(7) : TimeSpan.FromDays(1);
 
-    /// <summary>Пора ли делать копию.</summary>
     public static bool IsDue(BackupSettings? settings, DateTime now)
     {
         if (settings is not { Enabled: true })

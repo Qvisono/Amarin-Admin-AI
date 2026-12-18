@@ -65,7 +65,6 @@ namespace Amarin.UI
         /// <summary>Идёт ли ход в этом чате. В одном чате больше одного хода не бывает.</summary>
         internal bool IsBusy(string sessionId) => Turns.IsBusy(sessionId);
 
-        /// <summary>Занята ли программа целиком — обновлением, сменой профиля.</summary>
         internal bool AnyTurnRunning => Turns.AnyRunning;
 
         internal RunningTurn? FindTurn(string sessionId) => Turns.Find(sessionId);
@@ -214,7 +213,6 @@ namespace Amarin.UI
             RefreshSessionRail();
         }
 
-        /// <summary>Кнопки композера по состоянию открытого чата.</summary>
         private void UpdateComposerChrome()
         {
             var busy = IsBusy(_session.Id);
@@ -356,7 +354,6 @@ namespace Amarin.UI
 
         private void SchedulePersist(ChatSession session) => PersistQueue.Schedule(session);
 
-        /// <summary>Пишет все накопившиеся чаты одним проходом, с потока диспетчера.</summary>
         private void FlushPendingPersists() => PersistQueue.Flush();
     }
 }

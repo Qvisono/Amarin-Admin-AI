@@ -43,7 +43,6 @@
                 </Setter>
             </Style>
 
-            <!-- Кнопка провайдера в раскрывающемся списке. -->
             <Style x:Key="ProviderItem" TargetType="RadioButton">
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="Height" Value="30"/>
@@ -564,7 +563,6 @@
                     </Grid>
                 </Grid>
 
-                <!-- «Авто» остаётся над результатами поиска. -->
                 <Button x:Name="AutoItem" Grid.Row="1" Style="{StaticResource ModelItem}"
                         AutomationProperties.Name="{DynamicResource S.Models.Auto}" Click="AutoItem_Click">
                     <Button.ToolTip>

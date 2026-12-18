@@ -26,7 +26,6 @@ internal enum SendVerdict
 
     ResearchNeedsTopic,
 
-    /// <summary>В чате уже отвечают: строка встаёт в очередь идущего хода.</summary>
     FollowUp,
 
     /// <summary>Машину, на которую смотрит чат, удалили: молча выполнить на этом ПК нельзя.</summary>
@@ -35,14 +34,11 @@ internal enum SendVerdict
     /// <summary>Одновременно идёт столько ходов, сколько можно. Текст остаётся в поле.</summary>
     LimitReached,
 
-    /// <summary>Команда <c>/agent</c>.</summary>
     Agent,
 
-    /// <summary>Обычный ход.</summary>
     Send
 }
 
-/// <summary>Что лежит в поле ввода (или в сообщении, которое отправляют заново).</summary>
 internal readonly record struct OutgoingDraft(string Text, int Images = 0, int Files = 0, int Quotes = 0)
 {
     public bool HasAttachments => Images > 0 || Files > 0;

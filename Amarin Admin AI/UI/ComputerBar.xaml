@@ -34,7 +34,6 @@
         </ResourceDictionary>
     </Window.Resources>
 
-    <!-- Поля под тень, как у карточек в углу: тень видна внутри своего окна. -->
     <Border x:Name="Card" Width="440" Margin="18,12,18,22"
             Background="{DynamicResource Bg.Sheet}"
             BorderBrush="{DynamicResource Border.Default}" BorderThickness="1"
@@ -52,7 +51,6 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- Шапка: кто держит мышь или о чём вопрос, справа — номер шага. -->
             <TextBlock x:Name="HeadingText" Grid.Row="0" Grid.Column="0"
                        FontSize="12" FontWeight="SemiBold"
                        Foreground="{DynamicResource Text.Secondary}"

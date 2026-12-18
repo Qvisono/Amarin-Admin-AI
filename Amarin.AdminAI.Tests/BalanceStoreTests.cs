@@ -37,7 +37,6 @@ public sealed class BalanceStoreTests : IDisposable
         Assert.Equal(5m, loaded.Diem);
     }
 
-    /// <summary>Ключей несколько — значит и остатков столько же, каждый со своим отпечатком.</summary>
     [Fact]
     public void Every_key_keeps_its_own_figure()
     {

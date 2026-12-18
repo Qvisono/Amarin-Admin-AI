@@ -31,8 +31,6 @@ public sealed class FoxWillTests
         actions.Where(action => action.Kind is FoxActionKind.Say or FoxActionKind.Shout)
             .Select(action => Regex.Replace(action.Name, @"\.\d+$", ""));
 
-    // ---------------- эмоции ----------------
-
     /// <summary>
     /// Каждая эмоция, которую может назвать своя модель, есть в таблице, и всё, что таблица называет,
     /// нарисовано: мордочка, значок, поза. Иначе ответ модели выглядел бы беднее инстинкта.
@@ -60,8 +58,6 @@ public sealed class FoxWillTests
         Assert.Contains(actions, action => action is { Kind: FoxActionKind.Emote, Name: "fright" });
         Assert.Contains(actions, action => action is { Kind: FoxActionKind.Effect, Name: "tremble" });
     }
-
-    // ---------------- воля ----------------
 
     [Fact]
     public void The_will_picks_something_when_left_alone_and_then_waits()
@@ -174,8 +170,6 @@ public sealed class FoxWillTests
         Assert.Contains(activity.Name, known);
     }
 
-    // ---------------- кусь, драка, игры ----------------
-
     [Fact]
     public void A_cold_fox_bites_a_lingering_cursor_with_big_teeth()
     {
@@ -216,8 +210,6 @@ public sealed class FoxWillTests
         Assert.True(state.Boredom < 80);
         Assert.Equal(1, state.Today.Games);
     }
-
-    // ---------------- «Позвать» ----------------
 
     [Fact]
     public void An_offended_fox_tells_the_human_off_but_comes_on_the_third_call()
@@ -271,7 +263,6 @@ public sealed class FoxWillTests
         Assert.Equal(0, state.RefusedCalls);
     }
 
-    /// <summary>Всё, что новые занятия и игры называют, нарисовано: позы, частицы, значки.</summary>
     [Fact]
     public void Everything_the_new_stage_code_names_is_drawn()
     {

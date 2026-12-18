@@ -3,7 +3,6 @@ using System.Text.Json.Serialization;
 
 namespace Amarin.Core;
 
-/// <summary>Отрезок, за который человек смотрит траты.</summary>
 public enum SpendPeriod
 {
     Day,
@@ -36,7 +35,6 @@ public sealed class SpendAmount
     }
 }
 
-/// <summary>Траты по одному товару за один день.</summary>
 public sealed class SpendSkuBucket
 {
     public string Sku { get; set; } = "";
@@ -47,7 +45,6 @@ public sealed class SpendSkuBucket
 
     public int Requests { get; set; }
 
-    /// <summary>В сумме есть цена, посчитанная программой, в том числе по ручному курсу.</summary>
     public bool Estimated { get; set; }
 
     /// <summary>
@@ -60,7 +57,6 @@ public sealed class SpendSkuBucket
     public long? OutputTokens { get; set; }
 }
 
-/// <summary>Сутки трат — по местному времени человека.</summary>
 public sealed class SpendDay
 {
     /// <summary>Дата без времени: корзины дневные.</summary>
@@ -111,9 +107,6 @@ public sealed class SpendHistoryFile
     public List<SpendDay> Days { get; set; } = [];
 }
 
-/// <summary>
-/// Журнал трат ключа на диске.
-/// </summary>
 /// <remarks>
 /// Venice отдаёт сырые записи — по одной на каждый товар каждого запроса; за год активной
 /// работы это десятки мегабайт, которые пришлось бы перечитывать при каждом открытии
@@ -174,7 +167,6 @@ internal sealed class SpendHistoryStore
         }
     }
 
-    /// <summary>Best-effort: непрочитанный в следующий раз журнал просто выкачается заново.</summary>
     public void Save(string? secret, SpendHistoryFile file)
     {
         ArgumentNullException.ThrowIfNull(file);
@@ -222,15 +214,9 @@ internal sealed class SpendHistoryStore
     }
 }
 
-/// <summary>
-/// Свёртка сырых записей Venice в суточные корзины.
-/// </summary>
-/// <remarks>
-/// Чистая арифметика без диска и без сети — потому и проверяется без них.
-/// </remarks>
+// Чистая арифметика без диска и без сети — потому и проверяется без них.
 internal static class SpendFold
 {
-    /// <summary>Корзина, куда сходятся хвосты слишком дробного дня.</summary>
     public const string OtherSku = " other";
 
     /// <summary>

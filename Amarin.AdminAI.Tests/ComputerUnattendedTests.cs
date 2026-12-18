@@ -37,8 +37,6 @@ public sealed class ComputerUnattendedTests : IDisposable
         HumanWords = words
     });
 
-    // ───────────────────────── отложенная задача ─────────────────────────
-
     [Fact]
     public async Task An_agent_task_keeps_the_persons_words_under_a_seal()
     {
@@ -176,8 +174,6 @@ public sealed class ComputerUnattendedTests : IDisposable
         Assert.Contains("User (earlier): three", words, StringComparison.Ordinal);
         Assert.EndsWith("User (latest): four", words, StringComparison.Ordinal);
     }
-
-    // ───────────────────────── расписание ─────────────────────────
 
     private static ScheduledJob Job(bool computer) => new()
     {

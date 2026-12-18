@@ -70,9 +70,6 @@
             </Setter>
         </Style>
 
-        <!-- ===== Своё для гайда ===== -->
-
-        <!-- Чей путь показан: Venice или OpenRouter (E6). Радиокнопкой: выбран ровно один. -->
         <Style x:Key="GuideTab" TargetType="RadioButton">
             <Setter Property="GroupName" Value="GuideProvider"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -109,8 +106,6 @@
             </Setter>
         </Style>
 
-
-        <!-- Шаг гайда — карточкой групп настроек: Bg.Card на подложке Bg.Window проваливался. -->
         <Style x:Key="StepCard" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource Bg.Panel}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource Border.Subtle}"/>
@@ -163,7 +158,6 @@
         <StackPanel x:Name="GuideRoot">
             <TextBlock Style="{StaticResource SettingDesc}" Text="{DynamicResource S.Info.Intro}" Margin="0,0,0,16"/>
 
-            <!-- ═══ Подключение Venice ═══ -->
             <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource S.Info.Setup.Section}"/>
 
             <WrapPanel Margin="0,0,0,10">
@@ -174,7 +168,7 @@
             </WrapPanel>
 
             <StackPanel x:Name="VeniceGuide">
-                <!-- Шаг 1 -->
+
                 <Border Style="{StaticResource StepCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -199,7 +193,6 @@
                     </Grid>
                 </Border>
 
-                <!-- Шаг 2 -->
                 <Border Style="{StaticResource StepCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -226,7 +219,6 @@
                     </Grid>
                 </Border>
 
-                <!-- Шаг 3 -->
                 <Border Style="{StaticResource StepCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -256,7 +248,6 @@
                     </Grid>
                 </Border>
 
-                <!-- Шаг 4 -->
                 <Border Style="{StaticResource StepCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -283,7 +274,6 @@
                     </Grid>
                 </Border>
 
-                <!-- Шаг 5 -->
                 <Border Style="{StaticResource StepCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -306,9 +296,8 @@
                 </Border>
             </StackPanel>
 
-            <!-- ═══ Подключение OpenRouter (E6) ═══ -->
             <StackPanel x:Name="OpenRouterGuide" Visibility="Collapsed">
-                <!-- Шаг 1 -->
+
                 <Border Style="{StaticResource StepCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -332,7 +321,7 @@
                         </StackPanel>
                     </Grid>
                 </Border>
-                <!-- Шаг 2 -->
+
                 <Border Style="{StaticResource StepCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -353,7 +342,7 @@
                         </StackPanel>
                     </Grid>
                 </Border>
-                <!-- Шаг 3 -->
+
                 <Border Style="{StaticResource StepCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -378,7 +367,7 @@
                         </StackPanel>
                     </Grid>
                 </Border>
-                <!-- Шаг 4 -->
+
                 <Border Style="{StaticResource StepCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -399,7 +388,7 @@
                         </StackPanel>
                     </Grid>
                 </Border>
-                <!-- Шаг 5 -->
+
                 <Border Style="{StaticResource StepCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -432,7 +421,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- ═══ Безопасность ключа ═══ -->
             <Border Background="{DynamicResource Status.WarningSurface}"
                     BorderBrush="{DynamicResource Status.WarningBorder}"
                     BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,8,0,0">
@@ -455,7 +443,6 @@
                 </Grid>
             </Border>
 
-            <!-- ═══ Как пользоваться: темы одной карточкой, между ними — черта группы. ═══ -->
             <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource S.Info.Basics.Section}" Margin="4,16,0,8"/>
             <Border Style="{StaticResource StepCard}">
                 <StackPanel>

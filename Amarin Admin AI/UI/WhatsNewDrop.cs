@@ -45,7 +45,6 @@ public sealed class WhatsNewDrop : FrameworkElement
     /// <summary>Неподвижный кадр без анимаций: кольца давно успокоились.</summary>
     internal const double StillTime = 40;
 
-    /// <summary>Сколько длится уход: кольца стягиваются в точку удара, фон гаснет.</summary>
     internal const double LeaveTime = .62;
 
     /// <summary>
@@ -56,7 +55,6 @@ public sealed class WhatsNewDrop : FrameworkElement
 
     private const double InnerAt = .18;
 
-    /// <summary>Когда проявляется первое перо и шаг между перьями.</summary>
     private const double FeathersAt = .2;
 
     private const double FeatherStep = .07;
@@ -111,45 +109,38 @@ public sealed class WhatsNewDrop : FrameworkElement
         Unloaded += (_, _) => Hook(false);
     }
 
-    /// <summary>Каждый кадр, со временем сцены: по нему лист проявляет и уводит карточку.</summary>
     public event Action<double>? Ticked;
 
-    /// <summary>Фон: белый в светлой теме, почти чёрный в тёмной.</summary>
     public Brush? Fill
     {
         get => (Brush?)GetValue(FillProperty);
         set => SetValue(FillProperty, value);
     }
 
-    /// <summary>Контур колец.</summary>
     public Brush? Ring
     {
         get => (Brush?)GetValue(RingProperty);
         set => SetValue(RingProperty, value);
     }
 
-    /// <summary>Тело пера.</summary>
     public Brush? Feather
     {
         get => (Brush?)GetValue(FeatherProperty);
         set => SetValue(FeatherProperty, value);
     }
 
-    /// <summary>Блик вдоль стержня.</summary>
     public Brush? Sheen
     {
         get => (Brush?)GetValue(SheenProperty);
         set => SetValue(SheenProperty, value);
     }
 
-    /// <summary>Стержень по опахалу.</summary>
     public Brush? Shaft
     {
         get => (Brush?)GetValue(ShaftProperty);
         set => SetValue(ShaftProperty, value);
     }
 
-    /// <summary>Тень под карточкой: цвет, а его прозрачность — насколько тень густа у середины.</summary>
     public Brush? Shadow
     {
         get => (Brush?)GetValue(ShadowProperty);
@@ -190,7 +181,6 @@ public sealed class WhatsNewDrop : FrameworkElement
         _clock.Stop();
     }
 
-    /// <summary>Начинает уход: кольца стягиваются в точку удара, перья гаснут.</summary>
     public void Leave()
     {
         _leaveAt = Time;
@@ -305,8 +295,6 @@ public sealed class WhatsNewDrop : FrameworkElement
         Apply(Time);
         Ticked?.Invoke(Time);
     }
-
-    // ---- Построение ----
 
     /// <summary>
     /// Перья и их движение — из случая концепта (зерно 31) в его порядке обращений: перо, его
@@ -502,8 +490,6 @@ public sealed class WhatsNewDrop : FrameworkElement
         return sign * (1 - poly * Math.Exp(-x * x));
     }
 
-    // ---- Кадр ----
-
     private void Apply(double t)
     {
         var leave = _leaveAt is { } at && t >= at ? t - at : (double?)null;
@@ -551,7 +537,6 @@ public sealed class WhatsNewDrop : FrameworkElement
 
         public DrawingVisual Visual { get; } = new();
 
-        /// <summary>Где кольцо остановится.</summary>
         public double Radius { get; set; }
 
         public Point Centre { get; set; }

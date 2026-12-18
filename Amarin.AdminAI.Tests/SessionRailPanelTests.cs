@@ -119,7 +119,6 @@ public sealed class SessionRailPanelTests
             Assert.Equal((70d / 120).ToString("P0", System.Globalization.CultureInfo.CurrentCulture), shares[0]);
             Assert.DoesNotContain(shares, share => share.Contains('≈'));
 
-            // В строке агента только имя модели.
             var agentName = ((Grid)panel.AgentItems.Children[0]).Children.OfType<TextBlock>().First().Text;
             Assert.Equal(VeniceModelCatalog.GetDisplayName("anthropic:claude-haiku-5-5"), agentName);
             Assert.Equal("2", panel.FilesCount.Text);
@@ -217,7 +216,6 @@ public sealed class SessionRailPanelTests
                 panel.CompactFrees.Text);
             Assert.Equal(Loc.Format("S.SessionRail.CompactKeepHint", 6, 16), panel.KeepHint.Text);
 
-            // Шапка следует за настройками.
             panel.CompactFirstToggle.IsChecked = false;
             Assert.Equal(300, panel.CompactKeptColumn.Width.Value);
             Click(panel.KeepMoreButton);

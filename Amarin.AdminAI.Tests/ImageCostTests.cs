@@ -13,7 +13,6 @@ public sealed class ImageCostTests
     [Fact]
     public void The_cost_venice_reports_on_a_generated_image_is_read()
     {
-        // The field was simply not modelled, so System.Text.Json threw the price away in silence.
         var response = JsonSerializer.Deserialize(
             """{"id":"x","images":["AAA"],"cost":{"usd":0.1234,"diem":0}}""",
             VeniceJsonContext.Default.ImageGenerateResponse);

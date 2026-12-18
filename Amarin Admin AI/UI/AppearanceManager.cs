@@ -55,7 +55,6 @@ internal sealed class AppearanceManager : IDisposable
         ("Text.Dim", "Text.Secondary")
     ];
 
-    /// <summary>Сколько проявляется опоздавшая картинка фона.</summary>
     private const double PhotoFadeMs = 220;
 
     private readonly Window _window;
@@ -102,7 +101,6 @@ internal sealed class AppearanceManager : IDisposable
         _window.MouseLeave += OnBackdropMouseLeave;
     }
 
-    /// <summary>Рисуется ли фон на самом деле — с учётом общего выключателя и проверки картинки.</summary>
     public bool BackdropActive => _backdropMode != BackdropMode.None;
 
     private bool WindowCanRender => _window.IsVisible && _window.WindowState != WindowState.Minimized;
@@ -194,8 +192,6 @@ internal sealed class AppearanceManager : IDisposable
         _imageGeneration++;
         HidePanorama();
     }
-
-    // ───────────────────────── фон ─────────────────────────
 
     private void PaintBackdrop(BackdropMode mode)
     {
@@ -563,8 +559,6 @@ internal sealed class AppearanceManager : IDisposable
     private void OnBackdropMouseLeave(object sender, MouseEventArgs e) =>
         UpdatePanoramaPointer(null);
 
-    // ───────────────────────── движение ─────────────────────────
-
     /// <summary>
     /// Бесконечная анимация не даёт потоку отрисовки WPF уснуть, а окно чата открыто весь день —
     /// это заметный расход батареи. Поэтому движение не включается там, где хорошо выглядеть
@@ -766,8 +760,6 @@ internal sealed class AppearanceManager : IDisposable
         _brightness.Opacity = 1;
     }
 
-    // ───────────────────────── палитра ─────────────────────────
-
     /// <summary>
     /// Пересобирает слот 3. Зовётся напрямую, а не только из
     /// <see cref="ThemeManager.EffectiveThemeChanged"/>: при неизменной палитре
@@ -847,7 +839,6 @@ internal sealed class AppearanceManager : IDisposable
         dictionaries[ThemeManager.OverrideSlot] = overrides;
     }
 
-    /// <summary>Одинаковы ли два набора надстроек — по ключам и по цвету кистей.</summary>
     private static bool SameColours(ResourceDictionary current, ResourceDictionary next)
     {
         if (current.Count != next.Count)

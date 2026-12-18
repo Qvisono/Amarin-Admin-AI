@@ -8,9 +8,6 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Раздел «Hotkeys» на странице Behavior и поле записи сочетания.
-/// </summary>
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class HotkeyFieldTests

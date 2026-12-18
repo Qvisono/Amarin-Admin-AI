@@ -10,7 +10,6 @@ internal enum ServiceRunAction
     Stop
 }
 
-/// <summary>Вернуть службе тип запуска и/или состояние.</summary>
 internal sealed record ServiceChange(string Name, string? StartTypeFrom, string? StartTypeTo, ServiceRunAction Run);
 
 internal enum TaskChangeKind
@@ -21,7 +20,6 @@ internal enum TaskChangeKind
     /// <summary>Зарегистрировать заново из копии XML, снятой до изменения.</summary>
     Recreate,
 
-    /// <summary>Удалить задачу, которую создал этот запрос.</summary>
     Delete
 }
 
@@ -347,7 +345,6 @@ internal static partial class RollbackRules
     private static partial Regex ServiceKey();
 }
 
-/// <summary>Строки плана и итога — на языке интерфейса.</summary>
 internal static class RollbackText
 {
     private static readonly string[] StartupKeys =
@@ -404,7 +401,6 @@ internal static class RollbackText
         _ => Loc.Format("S.Rollback.Task.Delete", change.FullName)
     };
 
-    /// <summary>План целиком — для модели и для строки «что вернётся».</summary>
     public static string Summary(RollbackPlan plan)
     {
         var lines = new List<string>

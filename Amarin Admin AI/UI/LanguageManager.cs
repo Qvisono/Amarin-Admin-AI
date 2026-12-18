@@ -28,7 +28,6 @@ internal static class LanguageManager
     /// <summary>Приложение, которому словарь уже поставлен. Им и проверяется, надо ли работать.</summary>
     private static Application? _applied;
 
-    /// <summary>Действующий язык.</summary>
     public static string Current => _code;
 
     /// <summary>Поднимается на потоке интерфейса после подмены словаря.</summary>
@@ -47,7 +46,6 @@ internal static class LanguageManager
         Apply(code);
     }
 
-    /// <summary>Языки для списка: встроенные плюс переведённые на этом компьютере.</summary>
     public static IReadOnlyList<UiLanguage> Available()
     {
         var list = new List<UiLanguage>(BuiltIn);

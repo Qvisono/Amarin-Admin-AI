@@ -1,6 +1,5 @@
 namespace Amarin.Core;
 
-/// <summary>Что делать со старыми чатами (F3).</summary>
 public enum RetentionMode
 {
     Off,
@@ -16,7 +15,6 @@ public sealed class ChatRetention
     public int Days { get; set; } = 180;
 }
 
-/// <summary>Что чистится кнопками на странице данных.</summary>
 internal enum CleanupTarget
 {
     /// <summary>Журналы сбоев и замеров (<c>*.log</c> в папке диагностики).</summary>

@@ -16,7 +16,6 @@ internal sealed record PhysicalDiskHealth(string Name, string HealthStatus, stri
     public bool Healthy => HealthStatus.Equals("Healthy", StringComparison.OrdinalIgnoreCase);
 }
 
-/// <summary>Нагрузка и аптайм.</summary>
 internal sealed record SystemHealth(double? CpuPercent, uint? MemoryLoad, TimeSpan Uptime);
 
 /// <summary>Защитник Windows. <see cref="Available"/> false — стоит другой антивирус или служба недоступна.</summary>

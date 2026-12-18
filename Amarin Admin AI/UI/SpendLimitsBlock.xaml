@@ -14,7 +14,7 @@
         ползунками: лимит ставят числом «$5 в день», и ползунок с шагом в цент был бы мучением.
         Таблицы собираются в коде: ключей у человека сколько угодно, и у каждого своя пара полей.
     -->
-    <!-- Таблицы — каждая своей группой: шапка столбцов и строки ключей внутри одной карточки. -->
+
     <StackPanel>
         <TextBlock Style="{StaticResource GroupLabel}" Margin="4,0,0,7" Text="{DynamicResource S.Limit.Title}"/>
         <TextBlock Style="{StaticResource GroupNote}" Text="{DynamicResource S.Limit.Desc}"/>

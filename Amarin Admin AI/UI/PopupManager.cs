@@ -68,7 +68,6 @@ internal static class PopupManager
         }
     }
 
-    /// <summary>Открыт ли сейчас хоть один зарегистрированный попап. Для тестов.</summary>
     internal static bool AnyOpen()
     {
         foreach (var entry in Entries)

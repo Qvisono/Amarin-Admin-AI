@@ -4,14 +4,9 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// График трат в режиме «все ключи».
-/// </summary>
-/// <remarks>
-/// С версии 1.23.0 у каждого слота моделей свой ключ, и сумма по одному ключу перестала
-/// отвечать на вопрос «сколько стоит программа»: заголовки чатов платит один ключ, разговор —
-/// другой, а человек видит только половину денег и не понимает, куда делась вторая.
-/// </remarks>
+// С версии 1.23.0 у каждого слота моделей свой ключ, и сумма по одному ключу перестала
+// отвечать на вопрос «сколько стоит программа»: заголовки чатов платит один ключ, разговор —
+// другой, а человек видит только половину денег и не понимает, куда делась вторая.
 public sealed class SpendAllKeysTests : IDisposable
 {
     private const string FirstKey = "sk-or-v1-first";
@@ -43,7 +38,6 @@ public sealed class SpendAllKeysTests : IDisposable
         return (new SpendService(client, new SpendHistoryStore(_root), ledger), ledger);
     }
 
-    /// <summary>Сумма по всем ключам равна сумме отчётов по каждому.</summary>
     [Fact]
     public async Task All_keys_add_up_to_the_sum_of_the_singles()
     {
@@ -150,7 +144,6 @@ public sealed class SpendAllKeysTests : IDisposable
         Assert.Equal(3m, combined.Days.Sum(day => day.Usd));
     }
 
-    /// <summary>Одинаковые дни складываются, а корзины SKU внутри них — тоже.</summary>
     [Fact]
     public void The_same_day_from_two_keys_adds_up()
     {

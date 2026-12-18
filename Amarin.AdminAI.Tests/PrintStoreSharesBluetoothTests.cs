@@ -26,8 +26,6 @@ public sealed class PrintStoreSharesBluetoothTests : IDisposable
 
     private static JsonElement Args(object value) => JsonSerializer.SerializeToElement(value);
 
-    // ───────────────────────── печать ─────────────────────────
-
     [Fact]
     public void The_spool_folder_is_cleaned_only_inside_the_windows_folder()
     {
@@ -75,8 +73,6 @@ public sealed class PrintStoreSharesBluetoothTests : IDisposable
         Assert.Contains("job_id", result.Output, StringComparison.Ordinal);
     }
 
-    // ───────────────────────── Store ─────────────────────────
-
     [Theory]
     [InlineData("Vendor.App", true)]
     [InlineData("Vendor.App_1.2.3.0_x64__8wekyb3d8bbwe", true)]
@@ -101,8 +97,6 @@ public sealed class PrintStoreSharesBluetoothTests : IDisposable
         Assert.True(StoreAppsCommands.IsProtected("Microsoft.WindowsStore_22.0.0.0_x64__8wekyb3d8bbwe"));
         Assert.False(StoreAppsCommands.IsProtected("Vendor.App"));
     }
-
-    // ───────────────────────── общие папки ─────────────────────────
 
     [Theory]
     [InlineData("Z", true, 'Z')]
@@ -174,8 +168,6 @@ public sealed class PrintStoreSharesBluetoothTests : IDisposable
 
         Assert.False((await new SharesTool().ExecuteAsync(arguments)).Success);
     }
-
-    // ───────────────────────── Bluetooth ─────────────────────────
 
     [Theory]
     [InlineData("A0:B1:C2:D3:E4:F5", true)]

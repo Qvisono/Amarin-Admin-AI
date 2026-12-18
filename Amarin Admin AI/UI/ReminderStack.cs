@@ -18,7 +18,6 @@ namespace Amarin.UI;
 /// </remarks>
 internal sealed class ReminderStack(Func<int> uiScalePercent, Func<IntPtr> ownerHandle)
 {
-    /// <summary>Сколько карточек на экране сразу.</summary>
     internal const int MaxVisible = 3;
 
     private readonly List<ReminderItem> _all = [];
@@ -29,7 +28,6 @@ internal sealed class ReminderStack(Func<int> uiScalePercent, Func<IntPtr> owner
     /// <summary>Нажатие на карточке — то же, что поднимает окно стопки.</summary>
     public event Action<ReminderItem, ReminderAction, ReminderSnooze>? Acted;
 
-    /// <summary>Все карточки, и показанные, и ждущие очереди.</summary>
     public IReadOnlyList<ReminderItem> Items => _all;
 
     /// <summary>Окно стопки, пока в нём есть карточки; для тестов и снимков.</summary>
@@ -62,7 +60,6 @@ internal sealed class ReminderStack(Func<int> uiScalePercent, Func<IntPtr> owner
         return item;
     }
 
-    /// <summary>Убирает карточку задачи, если она есть; её место занимает следующая из очереди.</summary>
     public void Remove(string taskId)
     {
         if (Find(taskId) is not { } item)
@@ -96,7 +93,6 @@ internal sealed class ReminderStack(Func<int> uiScalePercent, Func<IntPtr> owner
         CloseWindow();
     }
 
-    /// <summary>Сколько места внизу занимает карточка «ответ готов».</summary>
     public double BottomInset
     {
         get => _bottomInset;
@@ -119,7 +115,6 @@ internal sealed class ReminderStack(Func<int> uiScalePercent, Func<IntPtr> owner
         }
     }
 
-    /// <summary>Показывает первые <see cref="MaxVisible"/> карточек и пишет «ещё N» у верхней.</summary>
     private void Sync()
     {
         if (_all.Count == 0)

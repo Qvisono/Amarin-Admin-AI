@@ -9,13 +9,10 @@ namespace Amarin.AdminAI.Tests;
 /// </remarks>
 internal static class SourceTree
 {
-    /// <summary>Имена папок рабочих проектов — тех, чей код уходит в программу.</summary>
     private static readonly string[] Projects = ["Amarin Admin AI", "Amarin.Core", "ProjectFox"];
 
-    /// <summary>Корень репозитория: папка с файлом решения, найденная вверх от сборки тестов.</summary>
     public static string RepositoryRoot { get; } = FindRoot();
 
-    /// <summary>Папка проекта приложения («Amarin Admin AI»): окна, разметка, запуск.</summary>
     public static string ProjectDirectory => Path.Combine(RepositoryRoot, Projects[0]);
 
     /// <summary>Папка сборки логики без WPF (<c>Amarin.Core</c>): папки по функциям и инструменты.</summary>
@@ -25,10 +22,8 @@ internal static class SourceTree
     public static IReadOnlyList<string> CoreFolder(string folder) =>
         [.. Directory.EnumerateFiles(Path.Combine(CoreDirectory, folder), "*.cs").Order(StringComparer.Ordinal)];
 
-    /// <summary>Папка тестов.</summary>
     public static string TestsDirectory => Path.Combine(RepositoryRoot, "Amarin.AdminAI.Tests");
 
-    /// <summary>Папки всех рабочих проектов, какие есть в репозитории.</summary>
     public static IReadOnlyList<string> ProjectDirectories =>
         [.. Projects.Select(name => Path.Combine(RepositoryRoot, name)).Where(Directory.Exists)];
 

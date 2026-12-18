@@ -84,7 +84,6 @@ internal sealed class ComposerHeightLimiter
     internal static double Limit(double chatHeight, double reserved) =>
         Math.Max(MinimumInput, chatHeight * ChatShare - reserved);
 
-    /// <summary>Пересчитывает предел по текущим размерам. Открыт для тестов.</summary>
     internal void Update()
     {
         // До первой раскладки высота нулевая; ставить по ней пол незачем — SizeChanged придёт

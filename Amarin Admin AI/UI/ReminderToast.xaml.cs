@@ -8,14 +8,12 @@ using System.Windows.Media;
 
 namespace Amarin.UI;
 
-/// <summary>Какая карточка: напоминание или задача, оборвавшаяся посреди прогона.</summary>
 internal enum ReminderLook
 {
     Reminder,
     Interrupted
 }
 
-/// <summary>На сколько отложить напоминание.</summary>
 internal enum ReminderSnooze
 {
     None,
@@ -24,10 +22,8 @@ internal enum ReminderSnooze
     TomorrowMorning
 }
 
-/// <summary>Что человек сделал с карточкой.</summary>
 internal enum ReminderAction
 {
-    /// <summary>«Готово» или крестик у напоминания.</summary>
     Done,
     Snooze,
     OpenChat,
@@ -41,7 +37,6 @@ internal enum ReminderAction
     Open
 }
 
-/// <summary>Одна карточка стопки: что на ней написано и какие у неё кнопки.</summary>
 internal sealed class ReminderItem(string taskId, ReminderLook look) : INotifyPropertyChanged
 {
     private string _heading = "";
@@ -74,7 +69,6 @@ internal sealed class ReminderItem(string taskId, ReminderLook look) : INotifyPr
     /// <summary>Программа заблокирована паролем: текст и кнопки ждут входа.</summary>
     public bool Hidden { get => _hidden; set => Set(ref _hidden, value); }
 
-    /// <summary>Есть чат задачи — кнопка «Открыть чат».</summary>
     public bool HasChat { get => _hasChat; set => Set(ref _hasChat, value); }
 
     /// <summary>
@@ -115,7 +109,6 @@ public partial class ReminderToast : Window
     private Rect? _workArea;
     private double _bottomInset;
 
-    /// <summary>Нажатие на карточке: что сделано и, у «Отложить», на сколько.</summary>
     internal event Action<ReminderItem, ReminderAction, ReminderSnooze>? Acted;
 
     internal ObservableCollection<ReminderItem> Items { get; } = [];
@@ -162,7 +155,6 @@ public partial class ReminderToast : Window
         }
     }
 
-    /// <summary>Убирает карточку: она сворачивается, и стопка над ней опускается.</summary>
     internal void Remove(ReminderItem item, Action done)
     {
         if (Cards.ItemContainerGenerator.ContainerFromItem(item) is FrameworkElement container && IsVisible)

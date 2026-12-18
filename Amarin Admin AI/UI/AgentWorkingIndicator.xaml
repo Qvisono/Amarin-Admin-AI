@@ -5,6 +5,6 @@
              IsHitTestVisible="False"
              UseLayoutRounding="True"
              SnapsToDevicePixels="True">
-    <!-- Восемь точек по кругу: код раскладывает их и пускает по кольцу яркую «голову» с гаснущим хвостом. -->
+
     <Canvas x:Name="Ring" Width="16" Height="16"/>
 </UserControl>

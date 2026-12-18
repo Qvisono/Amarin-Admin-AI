@@ -2,13 +2,11 @@ using System.Buffers.Binary;
 
 namespace Amarin.Core;
 
-/// <summary>Какая мелодия.</summary>
 public enum ChimeTune
 {
     /// <summary>Напоминание: три ноты вверх — приветливо, но заметно.</summary>
     Reminder,
 
-    /// <summary>Задача выполнена: две ноты, завершённая каденция.</summary>
     Done,
 
     /// <summary>Задача не удалась: две ноты вниз, мягко, без тревоги.</summary>
@@ -63,10 +61,8 @@ internal static class ChimeSynth
         return WavFile.Build(pcm, SampleRate);
     }
 
-    /// <summary>Ноты мелодии: частота, начало и время затухания, — и длина целиком.</summary>
     private static ((double Frequency, double Start, double Decay)[] Notes, double Length) Score(ChimeTune tune) => tune switch
     {
-        // До, ми, соль пятой октавы.
         ChimeTune.Reminder => ([(523.25, 0.0, 0.42), (659.25, 0.17, 0.42), (783.99, 0.34, 0.6)], 1.9),
 
         // Соль четвёртой — до пятой: кварта вверх, «готово».

@@ -113,8 +113,6 @@ internal sealed class ExcelCalc
         }
     }
 
-    // ───────────────────────── вычисление ─────────────────────────
-
     private readonly record struct Context(string Sheet, int Column, int Row);
 
     private XValue Evaluate(Node node, Context at) => node switch
@@ -254,8 +252,6 @@ internal sealed class ExcelCalc
         return rounded.ToString("R", CultureInfo.InvariantCulture);
     }
 
-    // ───────────────────────── функции ─────────────────────────
-
     private XValue Function(Call call, Context at)
     {
         switch (call.Name)
@@ -330,7 +326,6 @@ internal sealed class ExcelCalc
     private XValue Arg(Call call, int index, Context at) =>
         index < call.Args.Count ? Evaluate(call.Args[index], at) : throw new FormulaUnsupportedException(call.Name + " argument missing");
 
-    /// <summary>Значения аргументов, диапазоны — по ячейкам.</summary>
     private List<XValue> Values(Call call, Context at)
     {
         var values = new List<XValue>();
@@ -461,8 +456,6 @@ internal sealed class ExcelCalc
 
         return XValue.Of(all);
     }
-
-    // ───────────────────────── разбор ─────────────────────────
 
     private abstract record Node;
 

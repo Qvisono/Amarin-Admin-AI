@@ -27,7 +27,6 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Цель плана — заголовком; кто предлагает и сколько шагов меняют систему — строкой под ним. -->
                     <TextBlock x:Name="SummaryText" Style="{StaticResource DialogTitle}"/>
                     <WrapPanel Grid.Row="1" Margin="0,4,0,14">
                         <TextBlock x:Name="AgentText" FontSize="12" Foreground="{DynamicResource Text.Dim}"/>
@@ -37,7 +36,7 @@
 
                     <ScrollViewer x:Name="StepsScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto"
                                   Margin="0,0,-8,0" Padding="0,0,8,0">
-                        <!-- Шаги — одним списком в одной рамке: по карточке на шаг выходила стопка плашек. -->
+
                         <Border Background="{DynamicResource Bg.Card}" CornerRadius="10" Padding="12,10,12,0"
                                 BorderThickness="1" BorderBrush="{DynamicResource Border.Subtle}">
                         <ItemsControl x:Name="StepsList" Focusable="False">
@@ -49,7 +48,7 @@
                                                 <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <!-- Номер шага; у меняющих систему — отметка цветом предупреждения. -->
+
                                             <Border Width="22" Height="22" CornerRadius="11" VerticalAlignment="Top"
                                                     Margin="0,0,10,0">
                                                 <Border.Style>
@@ -84,7 +83,6 @@
                         </Border>
                     </ScrollViewer>
 
-                    <!-- Замечание к плану: появляется по «Поправить», уходит агенту дословно. -->
                     <StackPanel x:Name="RemarkPanel" Grid.Row="3" Visibility="Collapsed" Margin="0,10,0,0">
                         <TextBlock Text="{DynamicResource S.Plan.RemarkLabel}" Style="{StaticResource DialogLabel}" Margin="0,0,0,6"/>
                         <Border Background="{DynamicResource Bg.Card}" BorderBrush="{DynamicResource Border.Default}"

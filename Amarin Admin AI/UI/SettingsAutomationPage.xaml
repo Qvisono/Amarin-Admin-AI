@@ -64,7 +64,7 @@
     </UserControl.Resources>
 
     <Grid>
-        <!-- ═══════════ СПИСОК ═══════════ -->
+
         <!--
             Пять вкладок — рецепты, расписание, отложенные задачи, компьютеры и MCP: всё, что агент
             делает сам, потом или не на этом ПК. Прежде компьютеры и MCP жили отдельной страницей «Подключения», и
@@ -94,7 +94,6 @@
                              Content="{DynamicResource S.Mcp.Tab}" Checked="Tab_Checked"/>
             </WrapPanel>
 
-            <!-- Рецепты: пояснение и «Новый рецепт», поиск — когда рецептов много, список. -->
             <Grid x:Name="RecipesContent" Grid.Row="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -164,7 +163,6 @@
             <local:DeferredPanel x:Name="DeferredPane" Grid.Row="2" Visibility="Collapsed"/>
         </Grid>
 
-        <!-- ═══════════ РЕДАКТОР ═══════════ -->
         <!-- Grid, а не StackPanel: аргументы растут в строке «*», подвал с «Сохранить» стоит на месте. -->
         <Grid x:Name="EditorPane" Margin="20,12,20,16" Visibility="Collapsed">
             <Grid.RowDefinitions>
@@ -280,7 +278,6 @@
             </Grid>
         </Grid>
 
-        <!-- ═══════════ ЗАПУСК ═══════════ -->
         <Grid x:Name="RunPane" Margin="20,12,20,16" Visibility="Collapsed">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -331,7 +328,6 @@
                 <TextBlock Style="{StaticResource FieldHint}" Text="{DynamicResource S.Recipe.RunHint}"/>
             </StackPanel>
 
-            <!-- Итог запуска: вывод инструмента, можно выделить и скопировать. -->
             <Grid Grid.Row="3" x:Name="RunResultHost" Visibility="Collapsed">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>

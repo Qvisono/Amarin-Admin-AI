@@ -3,16 +3,13 @@ using System.Globalization;
 
 namespace Amarin.Core;
 
-/// <summary>Чем кончилось чтение файла, у которого есть запасная копия.</summary>
 public enum GuardedFileState
 {
     /// <summary>Файла нет — первый запуск или его удалили намеренно.</summary>
     Missing,
 
-    /// <summary>Файл прочитан.</summary>
     Ok,
 
-    /// <summary>Файл был повреждён, взята запасная копия.</summary>
     RestoredFromBackup,
 
     /// <summary>Повреждены и файл, и копия — дальше заводские значения.</summary>
@@ -215,7 +212,6 @@ public static class DataFileIncidents
     }
 }
 
-/// <summary>Текст сообщения о повреждённых файлах данных.</summary>
 internal static class DataFileIncidentText
 {
     public static string Describe(IReadOnlyList<DataFileIncident> incidents)

@@ -292,8 +292,6 @@ public sealed class FoxBrainTests
         Assert.DoesNotContain(Run(state, new FoxSignal(FoxSignalKind.MindEscape, Value: 10)), action => action.Kind == FoxActionKind.Escape);
     }
 
-    // ───────────── дружбу зарабатывают (1.36.0) ─────────────
-
     private static FoxState Cold()
     {
         var state = Known(-60);
@@ -427,8 +425,6 @@ public sealed class FoxBrainTests
         Assert.DoesNotContain(quiet, action => action is { Kind: FoxActionKind.Effect, Name: "shove" });
     }
 
-    // ───────────── шалости ─────────────
-
     private static readonly FoxSituation Calm = new() { SinceTyping = TimeSpan.FromMinutes(5) };
 
     [Theory]
@@ -474,8 +470,6 @@ public sealed class FoxBrainTests
     [Fact]
     public void Exactly_two_mischiefs_act_on_the_program() =>
         Assert.Equal([FoxMischief.NewChat, FoxMischief.PushColumn], FoxMischief.Acting);
-
-    // ───────────── связь со словарями и кадрами ─────────────
 
     [Fact]
     public void Every_phrase_and_level_has_its_strings()

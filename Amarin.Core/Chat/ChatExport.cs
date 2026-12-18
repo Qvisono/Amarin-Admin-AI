@@ -179,8 +179,6 @@ internal static class ChatExport
         return string.Join(" · ", parts);
     }
 
-    // ───────────────────────── Markdown ─────────────────────────
-
     public static string ToMarkdown(ChatExportDocument document)
     {
         var builder = new StringBuilder();
@@ -265,8 +263,6 @@ internal static class ChatExport
         "image/png" or "image/jpeg" or "image/jpg" or "image/gif" or "image/webp" or "image/bmp" => mime.ToLowerInvariant(),
         _ => null
     };
-
-    // ───────────────────────── HTML ─────────────────────────
 
     /// <param name="formula">
     /// Картинка формулы — data:-адрес PNG, или null, если нарисовать не вышло (тогда в выгрузке

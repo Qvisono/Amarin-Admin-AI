@@ -17,8 +17,6 @@ public sealed class McpTests
 {
     private static JsonElement Json(string text) => JsonDocument.Parse(text).RootElement.Clone();
 
-    // ───────────────────────── разбор ─────────────────────────
-
     [Theory]
     [InlineData("GitHub", "search repos", "GitHub__search_repos")]
     [InlineData("мой сервер", "list", "x__list")]
@@ -72,8 +70,6 @@ public sealed class McpTests
         Assert.False(failed.Success);
         Assert.Equal("""{"x":1}""", structured.Output);
     }
-
-    // ───────────────────────── сессия ─────────────────────────
 
     [Fact]
     public async Task The_handshake_offers_a_version_takes_the_servers_and_then_says_initialized()
@@ -166,8 +162,6 @@ public sealed class McpTests
         Assert.Equal("echo", Assert.Single(tools).Name);
         Assert.Equal("echo:hi", result.Output);
     }
-
-    // ───────────────────────── шлюз и хост ─────────────────────────
 
     [Fact]
     public void Every_mcp_call_is_a_question_until_marked_read_only()

@@ -85,7 +85,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Мышь сдвинулась над окном программы.</summary>
         internal static void OnMouseMoved()
         {
             if (PerfLog.IsEnabled && IsHidden())

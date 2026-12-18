@@ -30,7 +30,6 @@ namespace Amarin.UI
             FindBar.CloseRequested += CloseFind;
         }
 
-        /// <summary>Ctrl+F: открыть панель или, если открыта, выделить запрос для нового поиска.</summary>
         internal bool OpenFind()
         {
             FindBar.Visibility = Visibility.Visible;
@@ -52,7 +51,6 @@ namespace Amarin.UI
             FocusMessageInput();
         }
 
-        /// <summary>Смена чата закрывает поиск: найденное относилось к прежнему.</summary>
         private void ResetFindForChat()
         {
             if (FindBar.Visibility == Visibility.Visible)

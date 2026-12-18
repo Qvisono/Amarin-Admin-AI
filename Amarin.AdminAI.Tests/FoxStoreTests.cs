@@ -189,7 +189,6 @@ public sealed class FoxStoreTests : IDisposable
         Assert.Equal(2, last.Boredom);
     }
 
-    /// <summary>Смена профиля уносит отложенное в прежний и начинает читать новый.</summary>
     [Fact]
     public void Switching_profiles_writes_the_old_one_and_reads_the_new_one()
     {

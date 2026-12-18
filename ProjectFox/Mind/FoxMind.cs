@@ -35,16 +35,13 @@ namespace Amarin.Fox;
 /// </remarks>
 internal sealed class FoxMind : IDisposable
 {
-    /// <summary>Пауза между реакциями: склеивает сообщения и держит траты в узде.</summary>
     public static readonly TimeSpan DefaultPause = TimeSpan.FromSeconds(15);
 
-    /// <summary>Сколько последних сообщений идёт в одну реакцию.</summary>
     private const int GlueMessages = 3;
 
     /// <summary>Сколько дней дневник догоняет шаблоном, кроме последнего — его пишет модель.</summary>
     private const int TemplateDays = 2;
 
-    /// <summary>Сколько найденного в сети уходит модели.</summary>
     private const int FoundLimit = 2000;
 
     /// <summary>Сколько заметок модель может записать за один разговор.</summary>
@@ -647,7 +644,6 @@ internal sealed class FoxMind : IDisposable
     /// <summary>Аргументы вызова; не JSON — пустые, а не исключение (см. <see cref="FoxPrompt.Json"/>).</summary>
     private static JsonElement Args(ToolCall call) => FoxPrompt.Json(call.Function.Arguments) ?? default;
 
-    /// <summary>Побег, если модель его выбрала: минуты и что он скажет, убегая.</summary>
     private static (int Minutes, string Line) Escape(ChatMessage message)
     {
         if (message.ToolCalls?.FirstOrDefault(call => call.Function.Name == "escape") is not { } call)

@@ -61,7 +61,6 @@ internal static class TokenCount
         return true;
     }
 
-    /// <summary>Множители, которыми пишут пакеты: латиницей и по-русски.</summary>
     private static readonly (string Suffix, long Scale)[] Scales =
     [
         ("млн", 1_000_000), ("тыс", 1_000), ("m", 1_000_000), ("k", 1_000), ("м", 1_000_000), ("к", 1_000)

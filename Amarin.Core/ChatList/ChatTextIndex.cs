@@ -81,7 +81,6 @@ internal sealed class ChatTextIndex
     /// </summary>
     public long Version => Interlocked.Read(ref _version);
 
-    /// <summary>Переводит индекс на другой профиль; прежний сохраняется, новый читается с диска.</summary>
     public void UseRoot(string root, Func<bool> encrypt)
     {
         SaveNow();
@@ -91,7 +90,6 @@ internal sealed class ChatTextIndex
         Interlocked.Increment(ref _version);
     }
 
-    /// <summary>Чат сохранён — его текст в индексе обновляется.</summary>
     public void Update(ChatSession session)
     {
         if (string.IsNullOrWhiteSpace(session.Id))

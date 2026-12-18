@@ -122,8 +122,6 @@ namespace Amarin.UI
             };
         }
 
-        // ───────────────────────── карточки тем ─────────────────────────
-
         private void BuildThemeCards()
         {
             AppearancePage.ThemeCardsHost.Children.Clear();
@@ -316,8 +314,6 @@ namespace Amarin.UI
             }
         }
 
-        // ───────────────────────── градиентные пресеты ─────────────────────────
-
         private void BuildGradientPresets()
         {
             AppearancePage.GradientPresetsHost.Children.Clear();
@@ -396,8 +392,6 @@ namespace Amarin.UI
             LoadAppearanceUi(_services.Settings);
             ApplyAppearance(save: true);
         }
-
-        // ───────────────────────── привязка контролов ─────────────────────────
 
         private void WireAppearanceControls()
         {
@@ -496,8 +490,6 @@ namespace Amarin.UI
             mutate(_services.Settings.Appearance);
             ApplyAppearance(save: true);
         }
-
-        // ───────────────────────── обработчики ─────────────────────────
 
         private void AppearanceEnabledToggle_Changed(object sender, RoutedEventArgs e) =>
             Edit(a => a.Enabled = AppearancePage.AppearanceEnabledToggle.IsChecked == true);
@@ -757,8 +749,6 @@ namespace Amarin.UI
             ApplyAppearance(save: true);
         }
 
-        // ───────────────────────── загрузка и применение ─────────────────────────
-
         /// <summary>Ставит сохранённые значения в контролы, не поднимая их обработчиков.</summary>
         private void LoadAppearanceUi(AppSettings settings)
         {
@@ -842,7 +832,6 @@ namespace Amarin.UI
             combo.SelectedIndex = 0;
         }
 
-        /// <summary>Перекрашивает окно по текущим настройкам и, если просят, сохраняет их.</summary>
         private void ApplyAppearance(bool save)
         {
             if (_services is null)

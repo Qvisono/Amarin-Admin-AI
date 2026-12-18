@@ -2,7 +2,6 @@ using System.Text.Json;
 
 namespace Amarin.Core;
 
-/// <summary>Одна сохранённая заготовка основного промпта.</summary>
 public sealed class PromptPreset
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");

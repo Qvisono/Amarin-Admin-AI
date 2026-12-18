@@ -15,7 +15,6 @@ namespace Amarin.Core;
 /// </remarks>
 internal static class AuditEvents
 {
-    /// <summary>Номер события по итогу: администратор фильтрует журнал по номеру.</summary>
     public static int EventId(AuditOutcome outcome) => outcome switch
     {
         AuditOutcome.Ok => 1000,
@@ -27,7 +26,6 @@ internal static class AuditEvents
     /// <summary>Предупреждение — всё, кроме исполненного успешно.</summary>
     public static bool IsWarning(AuditOutcome outcome) => outcome != AuditOutcome.Ok;
 
-    /// <summary>Текст события.</summary>
     public static string Format(AuditEntry entry, string hash)
     {
         ArgumentNullException.ThrowIfNull(entry);

@@ -55,7 +55,6 @@ internal sealed class PanZoom
 
     public bool Cover { get; }
 
-    /// <summary>Scale at which the picture first fits (or first covers) the viewport.</summary>
     public double FitScale { get; }
 
     public double MinScale { get; }
@@ -68,7 +67,6 @@ internal sealed class PanZoom
 
     public double OffsetY { get; private set; }
 
-    /// <summary>Puts the picture in the middle of the viewport at the current scale.</summary>
     public void Center()
     {
         SetOffset(
@@ -82,7 +80,6 @@ internal sealed class PanZoom
         Center();
     }
 
-    /// <summary>Moves the picture, refusing any offset the constraints do not allow.</summary>
     public void SetOffset(double x, double y)
     {
         OffsetX = ClampAxis(x, _originX, _viewWidth, _sourceWidth);
@@ -107,7 +104,6 @@ internal sealed class PanZoom
         SetOffset(anchor.X - (sourceX * Scale), anchor.Y - (sourceY * Scale));
     }
 
-    /// <summary>Wheel step. A geometric factor so each notch feels the same at any zoom.</summary>
     public void ZoomByWheel(int delta, Point anchor) => ZoomTo(Scale * Math.Pow(1.0015, delta), anchor);
 
     /// <summary>Position on the 0..1 slider track that matches the current scale.</summary>

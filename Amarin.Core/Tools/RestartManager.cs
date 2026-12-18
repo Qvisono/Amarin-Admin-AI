@@ -4,7 +4,6 @@ using ComFileTime = System.Runtime.InteropServices.ComTypes.FILETIME;
 
 namespace Amarin.Tools;
 
-/// <summary>Кем Restart Manager считает держателя файла.</summary>
 internal enum RmAppType
 {
     Unknown = 0,
@@ -112,7 +111,6 @@ internal static class RestartManager
         }
     }
 
-    /// <summary>Итог просьбы закрыться.</summary>
     public enum ShutdownResult
     {
         Closed,

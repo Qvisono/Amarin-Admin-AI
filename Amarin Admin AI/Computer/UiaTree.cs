@@ -233,7 +233,6 @@ internal sealed class UiaTree
         }
     }
 
-    /// <summary>Скольких окон элементы помнятся — тестам.</summary>
     internal int KnownWindows
     {
         get

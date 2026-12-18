@@ -4,7 +4,6 @@ using System.Runtime.Versioning;
 
 namespace Amarin.Tools;
 
-/// <summary>Устройство вывода или ввода звука.</summary>
 internal sealed record AudioDevice(
     string Id,
     string Name,
@@ -15,7 +14,6 @@ internal sealed record AudioDevice(
     int? Volume,
     bool? Muted);
 
-/// <summary>Сеанс звука программы на устройстве вывода.</summary>
 internal sealed record AudioSession(string DeviceName, int Pid, string App, bool Active, bool SystemSounds, int Volume, bool Muted);
 
 /// <summary>
@@ -89,7 +87,6 @@ internal static class CoreAudio
         }
     }
 
-    /// <summary>Сеансы программ на всех включённых устройствах вывода.</summary>
     public static List<AudioSession> Sessions() => WithSessions((_, _, _) => { });
 
     /// <summary>Громкость и/или звук программы на всех её сеансах. Возвращает число тронутых сеансов.</summary>
@@ -642,7 +639,6 @@ internal static class CoreAudio
         int GetSession(int index, [MarshalAs(UnmanagedType.IUnknown)] out object session);
     }
 
-    /// <summary>IAudioSessionControl2 с методами IAudioSessionControl впереди.</summary>
     [ComImport]
     [Guid("BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D")]
     [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]

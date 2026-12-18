@@ -3,7 +3,6 @@ using System.Text;
 
 namespace Amarin.Core;
 
-/// <summary>Таблица для анализа: шапка и строки значений, как их видно в файле.</summary>
 internal sealed record TableData(IReadOnlyList<string> Header, IReadOnlyList<IReadOnlyList<string>> Rows);
 
 /// <summary>Условие отбора строк: столбец, сравнение и значение.</summary>
@@ -14,7 +13,6 @@ internal sealed record TableAggregate(string? Column, string Function);
 
 internal sealed record TableSort(string Column, bool Descending);
 
-/// <summary>Что сделать с таблицей: отобрать, сгруппировать, подвести итоги, упорядочить.</summary>
 internal sealed record TableRequest(
     IReadOnlyList<TableFilter> Filters,
     IReadOnlyList<string> GroupBy,
@@ -155,7 +153,6 @@ internal static class TableQuery
         return new TableResult(header, [.. rows.Take(limit)], rows.Count, matched.Count, table.Rows.Count, request.GroupBy.Count > 0, totals);
     }
 
-    /// <summary>Итог как Markdown: таблица, строка «Итого» и сколько строк подошло.</summary>
     public static string Format(TableResult result)
     {
         var text = new StringBuilder();
@@ -363,7 +360,6 @@ internal static class TableQuery
         throw new DocumentException($"No column \"{name}\". The columns are: {string.Join(", ", table.Header.Select(header => "\"" + header + "\""))}.");
     }
 
-    /// <summary>Столбец результата: заголовок как есть или столбец, по которому считали итог.</summary>
     private static int OutputColumn(IReadOnlyList<string> header, string name)
     {
         var wanted = name.Trim();

@@ -4,13 +4,10 @@ using System.Text.Json;
 
 namespace Amarin.Core;
 
-/// <summary>Откуда ключ взялся.</summary>
 public enum ApiKeySource
 {
-    /// <summary>Человек ввёл его на странице «Key &amp; Info».</summary>
     Stored,
 
-    /// <summary>Переменная окружения провайдера или user-secrets.</summary>
     Environment
 }
 
@@ -130,7 +127,6 @@ public sealed record ApiKeyEntry(
     ProviderEndpoint? Endpoint = null,
     long? TokenLimit = null)
 {
-    /// <summary>Название провайдера для человека: у своего сервера — его собственное.</summary>
     public string ProviderName => Endpoint?.Name ?? ProviderSpec.For(Provider).Name;
 
     /// <summary>Блоб зашифрован не этой учётной записью Windows — показать нечего.</summary>
@@ -153,9 +149,6 @@ public sealed record ApiKeyEntry(
     public ApiCredential Credential => new(Provider, Secret ?? "", Endpoint);
 }
 
-/// <summary>
-/// Ключи провайдеров: несколько на выбор, зашифрованные на диске.
-/// </summary>
 /// <remarks>
 /// До версии 1.22.0 ключ был один и брался только из переменной окружения — поля для него
 /// в интерфейсе не было намеренно, чтобы не хранить секрет. Теперь ключей может быть
@@ -195,10 +188,8 @@ internal sealed class ApiKeyStore
     /// </remarks>
     public const string EnvironmentId = "environment";
 
-    /// <summary>То же для ключа OpenRouter из окружения.</summary>
     public const string OpenRouterEnvironmentId = "environment-openrouter";
 
-    /// <summary>Имя файла ключей новых провайдеров и своих серверов.</summary>
     public const string ProviderKeysFileName = "provider-keys.json";
 
     private readonly string _path;
@@ -218,7 +209,6 @@ internal sealed class ApiKeyStore
         Remember(LlmProvider.OpenRouter, openRouterEnvironmentKey);
     }
 
-    /// <summary>Все свои записи ключей: прежнего файла и нового.</summary>
     private IEnumerable<ApiKeyRecord> Records => _file.Keys.Concat(_more.Keys);
 
     private ApiKeyRecord? FindRecord(string? id) =>
@@ -230,7 +220,6 @@ internal sealed class ApiKeyStore
             ? _more.Endpoints.FirstOrDefault(endpoint => endpoint.Provider == provider)?.ToEndpoint()
             : null;
 
-    /// <summary>Свои серверы, к которым есть ключи.</summary>
     public IReadOnlyList<CustomEndpoint> Endpoints => _more.Endpoints;
 
     private void Remember(LlmProvider provider, string? key)
@@ -262,13 +251,11 @@ internal sealed class ApiKeyStore
     private bool IsHidden(string secret) =>
         _file.HiddenEnvironmentKeys.Contains(Fingerprint(secret), StringComparer.Ordinal);
 
-    /// <summary>Название строки окружения: данное человеком либо имя самой переменной.</summary>
     private string LabelOfEnvironment(string id, ProviderSpec spec) =>
         _file.EnvironmentLabels.TryGetValue(id, out var custom) && !string.IsNullOrWhiteSpace(custom)
             ? custom
             : spec.EnvironmentVariable;
 
-    /// <summary>Синтетический идентификатор строки окружения этого провайдера.</summary>
     public static string EnvironmentIdFor(LlmProvider provider) =>
         provider == LlmProvider.OpenRouter ? OpenRouterEnvironmentId : EnvironmentId;
 
@@ -414,7 +401,6 @@ internal sealed class ApiKeyStore
     /// <summary>Провайдер выбранного ключа. Модели слотов он с версии 1.23.0 не задаёт.</summary>
     public LlmProvider ActiveProvider() => ActiveCredential().Provider;
 
-    /// <summary>Активный ключ вместе с его провайдером.</summary>
     public ApiCredential ActiveCredential()
     {
         var activeId = ResolveActiveId();
@@ -648,7 +634,6 @@ internal sealed class ApiKeyStore
         return true;
     }
 
-    /// <summary>Возвращает убранный ключ окружения. Данное ему название сохраняется.</summary>
     public bool Restore(string id)
     {
         if (ProviderOfEnvironmentId(id) is not { } provider)

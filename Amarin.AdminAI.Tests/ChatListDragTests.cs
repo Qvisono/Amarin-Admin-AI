@@ -6,9 +6,6 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Перетаскивание чатов боковой панели по разделам на живом окне.
-/// </summary>
 /// <remarks>
 /// Жест ведётся через <c>ChatListDrag.Press</c>/<c>MoveTo</c>/<c>Release</c> в координатах списка:
 /// положение мыши в поднятом <c>RaiseEvent</c> событии берётся у настоящего курсора. Окно стоит за
@@ -225,8 +222,6 @@ public sealed class ChatListDragTests : IDisposable
         Assert.True(pending);
         Assert.True(appeared);
     }
-
-    // ───────────────────────── помощники ─────────────────────────
 
     private T With<T>(Func<MainWindow, AppServices, ChatListDrag, T> body) => _wpf.Ui.Invoke(() =>
     {

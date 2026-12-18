@@ -6,9 +6,6 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Смена активного ключа посреди хода.
-/// </summary>
 /// <remarks>
 /// Слот, которому ключ не назначен, берёт его по провайдеру, и исчезнувший ключ увёл бы
 /// следующий раунд хода в отказ, который читается как сетевой сбой. Поэтому добавление и
@@ -131,7 +128,6 @@ public sealed class KeySwitchDuringTurnTests
         }
     }
 
-    /// <summary>Просит удалить ключ и возвращает, открылось ли подтверждение.</summary>
     private static Visibility AskedToConfirmRemoval()
     {
         var window = Window();

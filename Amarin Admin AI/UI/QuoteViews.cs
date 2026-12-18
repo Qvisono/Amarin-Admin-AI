@@ -39,7 +39,6 @@ internal static class QuoteViews
         return new Border { Style = (Style)host.FindResource("QuoteBadge"), Child = label };
     }
 
-    /// <summary>Откуда цитата — словами для человека.</summary>
     public static string SourceLabel(QuoteSourceKind kind, ChatDisplayMessage? source, DateFormat format)
     {
         switch (kind)
@@ -64,7 +63,6 @@ internal static class QuoteViews
         return Loc.Format("S.Quote.FromAnswer", when);
     }
 
-    /// <summary>Первая содержательная строка цитаты — то, что помещается в одну строку плашки.</summary>
     public static string FirstLine(string text)
     {
         foreach (var raw in text.Split('\n'))
@@ -81,7 +79,6 @@ internal static class QuoteViews
         return text.Trim();
     }
 
-    /// <summary>Подсказка с цитатой целиком — сколько её влезает, с переносами.</summary>
     public static TextBlock Tooltip(string text, string? footer = null)
     {
         var body = text.Length <= TooltipChars ? text : text[..TooltipChars].TrimEnd() + "…";
@@ -321,7 +318,6 @@ internal static class QuoteViews
         return card;
     }
 
-    /// <summary>Пункт подсказки «@»: бейдж, первая строка фрагмента, откуда он.</summary>
     public static Button SuggestRow(
         FrameworkElement host,
         MessageQuote quote,

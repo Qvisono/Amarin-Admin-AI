@@ -12,7 +12,6 @@ public sealed class PanZoomTests
     /// <summary>Crop: 300x300 window at (30,30) over a 1200x800 photo.</summary>
     private static PanZoom Crop() => new(30, 30, 300, 300, 1200, 800, cover: true);
 
-    /// <summary>View: 800x600 stage over a 1600x1200 picture.</summary>
     private static PanZoom View() => new(0, 0, 800, 600, 1600, 1200, cover: false);
 
     [Fact]

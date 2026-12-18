@@ -23,7 +23,6 @@ internal static class ModelSpeeds
     /// <summary>Быстрее обычного за двойную цену.</summary>
     public const string Fast = "fast";
 
-    /// <summary>Самый быстрый уровень OpenAI.</summary>
     public const string Ultrafast = "ultrafast";
 
     /// <summary>Бета Anthropic для <c>speed: "fast"</c>.</summary>
@@ -133,7 +132,6 @@ internal static class ModelSpeeds
             : [];
     }
 
-    /// <summary>Fast mode Anthropic: Opus 5, Opus 5.5 и Opus 4.8.</summary>
     private static IReadOnlyList<string> Claude(string name) =>
         name.StartsWith("claude-opus-5", StringComparison.Ordinal) ||
         name.StartsWith("claude-opus-4-8", StringComparison.Ordinal)

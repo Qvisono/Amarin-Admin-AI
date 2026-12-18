@@ -157,7 +157,6 @@ public sealed class ChatMarkdownRenderTests
             var label = Find<TextBlock>(root).First();
             var before = label.Text;
 
-            // Кнопок в шапке несколько (D13), «Копировать» узнаётся по подписи для дикторов.
             Find<Button>(root)
                 .Single(button => AutomationProperties.GetName(button) == Loc.Get("S.Common.Copy"))
                 .RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));

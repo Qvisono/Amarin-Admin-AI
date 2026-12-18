@@ -657,7 +657,6 @@ public sealed class ChatInstructionsTests : IDisposable
     }
 }
 
-/// <summary>Инструкции уезжают в архив данных и возвращаются из него.</summary>
 public sealed class InstructionBundleTests
 {
     private static string NewRoot()

@@ -27,7 +27,6 @@ public sealed class LoginScreenLayoutTests
 
     private static UserProfile Locked() => new() { Id = "second", Name = "Розка", PasswordHash = "x" };
 
-    /// <summary>Окно входа с включённым переключателем профилей, как его поднимает запуск.</summary>
     private static PasswordWindow Screen()
     {
         var registry = new ProfileRegistry

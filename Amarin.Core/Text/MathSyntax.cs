@@ -3,22 +3,18 @@ namespace Amarin.Core;
 /// <summary>Что за символ стоит в узле — от этого зависит начертание и воздух вокруг него.</summary>
 public enum MathTokenKind
 {
-    /// <summary>Переменная: одна буква, курсивом.</summary>
     Variable,
 
-    /// <summary>Цифры и всё, что набирается прямым шрифтом.</summary>
     Number,
 
     /// <summary>Прямое слово: <c>sin</c>, <c>lim</c>, содержимое <c>\text{}</c>.</summary>
     Upright,
 
-    /// <summary>Бинарная операция: <c>+ − × ÷</c>.</summary>
     Binary,
 
     /// <summary>Отношение: <c>= ≤ ≈ →</c>.</summary>
     Relation,
 
-    /// <summary>Запятая, точка с запятой.</summary>
     Punctuation,
 
     /// <summary>Скобка или разделитель, набранный как обычный символ.</summary>

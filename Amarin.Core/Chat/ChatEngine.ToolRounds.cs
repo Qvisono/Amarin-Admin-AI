@@ -87,7 +87,6 @@ internal sealed partial class ChatEngine
         return smaller == 0 ? 0 : left.Count(right.Contains) / (double)smaller;
     }
 
-    /// <summary>Сколько прежних реплик человека идёт к последней.</summary>
     private const int EarlierWords = 2;
 
     /// <summary>

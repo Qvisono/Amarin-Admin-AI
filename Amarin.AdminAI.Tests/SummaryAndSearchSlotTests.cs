@@ -4,13 +4,8 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Свой слот у сводок чата.
-/// </summary>
-/// <remarks>
-/// До версии 1.23.0 сводки молча брали модель быстрого агента: поменяв модель агенту, человек
-/// менял её и сводкам, не зная об этом.
-/// </remarks>
+// До версии 1.23.0 сводки молча брали модель быстрого агента: поменяв модель агенту, человек
+// менял её и сводкам, не зная об этом.
 public sealed class SummarySlotTests
 {
     [Fact]
@@ -172,7 +167,6 @@ public sealed class WebSearchTargetTests
         settings.WebSearchProvider = LlmProvider.OpenRouter;
         settings.WebSearchKeyId = "o1";
 
-        // Разговор идёт у Venice...
         var turn = new VeniceTurnContext
         {
             RequestedModelId = "grok-4-6",
@@ -185,7 +179,6 @@ public sealed class WebSearchTargetTests
             await client.SearchWebAsync("погода", ModelSlots.WebSearch(settings));
         }
 
-        // ...а искать человек велел через OpenRouter и его ключом.
         Assert.Equal("https://openrouter.ai/api/v1/chat/completions", Assert.Single(recorder.Urls));
         Assert.Equal("Bearer or-secret-1", Assert.Single(recorder.Authorizations));
     }
@@ -254,13 +247,8 @@ public sealed class WebSearchTargetTests
     }
 }
 
-/// <summary>
-/// Выбор движка поиска у OpenRouter.
-/// </summary>
-/// <remarks>
-/// Цена движков отличается десятикратно — от $0.001 у Parallel Turbo до $0.012 у Exa Deep, —
-/// и это единственная причина, по которой выбор вообще показывается человеку.
-/// </remarks>
+// Цена движков отличается десятикратно — от $0.001 у Parallel Turbo до $0.012 у Exa Deep, —
+// и это единственная причина, по которой выбор вообще показывается человеку.
 public sealed class WebSearchEngineTests
 {
     private const string ReplyBody =
@@ -308,7 +296,6 @@ public sealed class WebSearchEngineTests
         Assert.Equal("$0.001", option.Price);
     }
 
-    /// <summary>Выбранный движок уезжает в плагин запроса.</summary>
     [Theory]
     [InlineData("parallel", "turbo")]
     [InlineData("exa", "deep-reasoning")]

@@ -25,7 +25,6 @@ internal sealed class AppServices : IDisposable
 
     public ChatStore ChatStore => Profile.ChatStore;
 
-    /// <summary>Заготовки основного промпта. Тоже на профиль — как и сам основной промпт.</summary>
     public PromptLibrary Prompts => Profile.Prompts;
 
     /// <summary>
@@ -35,7 +34,6 @@ internal sealed class AppServices : IDisposable
     /// </summary>
     public InstructionLibrary Instructions => Profile.Instructions;
 
-    /// <summary>Ключи активного профиля.</summary>
     public ApiKeyStore KeyStore => Profile.KeyStore;
 
     /// <summary>
@@ -97,7 +95,6 @@ internal sealed class AppServices : IDisposable
     /// </summary>
     internal PlanReviewQueue PlanReviews { get; init; } = new();
 
-    /// <summary>Рецепты профиля (C7).</summary>
     internal RecipeLibrary Recipes => Profile.Recipes;
 
     /// <summary>
@@ -150,7 +147,6 @@ internal sealed class AppServices : IDisposable
     /// </remarks>
     internal bool OwnsProcessWide { get; set; }
 
-    /// <summary>Задачи по расписанию (C3).</summary>
     internal ScheduleBook Schedule => Profile.Schedule;
 
     /// <inheritdoc cref="ProfileScope.Deferred"/>
@@ -159,19 +155,15 @@ internal sealed class AppServices : IDisposable
     /// <summary>Последний снимок «Состояния ПК» (C4).</summary>
     internal HealthCache Health => Profile.Health;
 
-    /// <summary>Удалённые машины профиля (C10).</summary>
     internal MachineBook Machines => Profile.Machines;
 
     /// <summary>Текст всех чатов для поиска «по тексту» (D1). Переезжает с профилем вместе с хранилищем.</summary>
     internal ChatTextIndex TextIndex => Profile.TextIndex;
 
-    /// <summary>Папки, теги и архив списка чатов (D5).</summary>
     internal ChatOrganizer Organizer => Profile.Organizer;
 
-    /// <summary>Черновики чатов (D12).</summary>
     internal DraftStore Drafts => Profile.Drafts;
 
-    /// <summary>Разбор фактов в отчёте о работе (D7): тем же клиентом и ключами, что и сводка.</summary>
     internal WorkReportWriter WorkReports => _workReports ??= new WorkReportWriter(Http, Options, () => Settings);
 
     private WorkReportWriter? _workReports;
@@ -181,7 +173,6 @@ internal sealed class AppServices : IDisposable
 
     public string? StartupPrompt { get; init; }
 
-    /// <summary>Запуск был с <c>--send</c>: <see cref="StartupPrompt"/> отправляется сразу.</summary>
     public bool StartupSend { get; init; }
 
     /// <summary>Этот запуск стёр данные профиля по просьбе прежнего; null — не стирал.</summary>
@@ -190,16 +181,13 @@ internal sealed class AppServices : IDisposable
     /// <summary>Чат из <c>--open-chat</c>: открыть его при запуске.</summary>
     public string? StartupChatId { get; init; }
 
-    /// <summary>Действие запуска (G6): новый чат, состояние ПК, трей, путь из Проводника.</summary>
     internal StartupAction StartupAction { get; init; }
 
-    /// <summary>Путь из «Спросить Amarin» в Проводнике.</summary>
     public string? StartupAskPath { get; init; }
 
     /// <summary>Ключ из VENICE_API_KEY — он общий для всех профилей и не меняется на ходу.</summary>
     public string EnvironmentKey => Profile.EnvironmentKey;
 
-    /// <summary>То же для OPENROUTER_API_KEY.</summary>
     public string OpenRouterEnvironmentKey => Profile.OpenRouterEnvironmentKey;
 
     /// <inheritdoc cref="ProfileScope.ReloadSettings"/>

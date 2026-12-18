@@ -80,7 +80,6 @@ public sealed class JournalDetailTests
         Assert.Equal("Это запись в реестр.", answer);
         Assert.NotNull(body);
 
-        // The two things that make it a clean question rather than another agent turn.
         Assert.DoesNotContain("\"tools\"", body, StringComparison.Ordinal);
         Assert.DoesNotContain("\"system\"", body, StringComparison.Ordinal);
         Assert.Contains("fast-model", body, StringComparison.Ordinal);
@@ -115,7 +114,6 @@ public sealed class JournalDetailTests
         var answer = await JournalExplainer.ExplainAsync(
             new VeniceClient(http, options), "fast-model", Entry());
 
-        // Not an exception message, and not an empty box.
         Assert.False(string.IsNullOrWhiteSpace(answer));
         Assert.DoesNotContain("Exception", answer, StringComparison.OrdinalIgnoreCase);
     }

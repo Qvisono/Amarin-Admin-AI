@@ -32,7 +32,6 @@ public partial class ChatFindBar : UserControl
     /// <summary>К более раннему совпадению (вверх).</summary>
     internal event Action? Older;
 
-    /// <summary>К более позднему (вниз).</summary>
     internal event Action? Newer;
 
     internal event Action? CloseRequested;

@@ -158,7 +158,6 @@ public sealed class ProviderKeyFilesTests : IDisposable
         Assert.Null(Store().List().Single().TokenLimit);
     }
 
-    /// <summary>Ключ своего сервера, отправленный в другой профиль, едет вместе с адресом.</summary>
     [Fact]
     public void Sending_a_server_key_takes_the_server_along()
     {

@@ -66,7 +66,6 @@ internal static class MathRenderer
     {
         public FrameworkElement Host { get; } = host;
 
-        /// <summary>Кегль основного уровня. Индексы считают свой от него.</summary>
         public double Size { get; } = size;
 
         /// <summary>Выключная формула: пределы у ∑ встают сверху и снизу, дроби крупнее.</summary>
@@ -195,8 +194,6 @@ internal static class MathRenderer
     };
 
     private static bool IsI(MathNode node) => node is MathSymbol { Text: "i", Kind: MathTokenKind.Variable };
-
-    // ───────────────────────── укладка узлов ─────────────────────────
 
     private static MathVisual Layout(MathNode node, Context context, double size) => node switch
     {
@@ -697,8 +694,6 @@ internal static class MathRenderer
         var rows = lines.Rows.Select(IReadOnlyList<MathNode> (row) => [row]).ToList();
         return LayoutMatrix(new MathMatrix(rows, "", "", LeftAligned: false), context, size);
     }
-
-    // ───────────────────────── примитивы ─────────────────────────
 
     private static MathVisual Glyph(
         Context context,

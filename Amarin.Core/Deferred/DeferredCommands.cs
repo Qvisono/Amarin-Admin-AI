@@ -23,7 +23,6 @@ internal static class DeferredCommands
 {
     private const string PowerShell = "run_powershell";
 
-    /// <summary>Сколько текста вывода команды хранить в задаче и показывать в чате.</summary>
     internal const int OutputKeep = 4000;
 
     public static async Task<DeferredOutcome> RunAsync(

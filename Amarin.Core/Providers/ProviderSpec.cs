@@ -1,6 +1,5 @@
 namespace Amarin.Core;
 
-/// <summary>Каким протоколом сервер принимает запрос к модели.</summary>
 public enum WireProtocol
 {
     /// <summary>OpenAI-совместимый <c>/chat/completions</c>.</summary>
@@ -69,7 +68,6 @@ public enum BalanceSource
     /// <summary><c>GET /key</c> и <c>GET /credits</c> OpenRouter.</summary>
     OpenRouterCredits,
 
-    /// <summary><c>GET /user/balance</c> DeepSeek.</summary>
     DeepSeekBalance,
 
     /// <summary><c>GET /users/me/balance</c> Moonshot (Kimi).</summary>
@@ -129,7 +127,6 @@ public sealed record ProviderSpec
     /// </summary>
     public string EnvironmentVariable { get; init; } = "";
 
-    /// <summary>Страница, где человек берёт ключ.</summary>
     public string KeysUrl { get; init; } = "";
 
     public WireProtocol Protocol { get; init; } = WireProtocol.OpenAiChat;
@@ -159,10 +156,8 @@ public sealed record ProviderSpec
     /// <summary>В какой валюте сервер сообщает стоимость до перевода во внутренние доллары.</summary>
     public ProviderCurrency CostCurrency { get; init; } = ProviderCurrency.Usd;
 
-    /// <summary>Есть ли эндпоинт рисования картинок.</summary>
     public bool HasImages { get; init; }
 
-    /// <summary>Есть ли эндпоинт чтения страницы.</summary>
     public bool HasScrape { get; init; }
 
     /// <summary>
@@ -171,7 +166,6 @@ public sealed record ProviderSpec
     /// </summary>
     public bool HasUsageHistory { get; init; }
 
-    /// <summary>Умеет ли искать в интернете надстройкой на обычном запросе.</summary>
     public bool HasWebSearch { get; init; }
 
     /// <summary>Есть ли пакетная очередь (<c>…:batch</c>).</summary>
@@ -389,7 +383,6 @@ public sealed record ProviderSpec
         Balance = BalanceSource.PolzaBalance
     };
 
-    /// <summary>Встроенные провайдеры в порядке, в каком их видит человек.</summary>
     public static IReadOnlyList<ProviderSpec> All { get; } =
     [
         VeniceSpec, OpenRouterSpec, OpenAISpec, AnthropicSpec, GoogleSpec, XAiSpec, DeepSeekSpec,

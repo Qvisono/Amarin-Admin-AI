@@ -174,11 +174,9 @@ internal static class ChatBranches
         return -1;
     }
 
-    /// <summary>Все сообщения переписки — показанные и спрятанные во всех вариантах, вглубь.</summary>
     public static IEnumerable<ChatDisplayMessage> AllMessages(ChatSession session) =>
         Walk(session.Messages, hidden: false).Select(item => item.Message);
 
-    /// <summary>То же, с пометкой, лежит ли сообщение в спрятанном варианте.</summary>
     public static IEnumerable<(ChatDisplayMessage Message, bool Hidden)> AllWithVisibility(ChatSession session) =>
         Walk(session.Messages, hidden: false);
 

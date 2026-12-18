@@ -17,7 +17,6 @@ internal static class JournalExplainer
     /// </summary>
     private const int MaxQuoted = 2_000;
 
-    /// <summary>Вопрос с процитированной записью. Открыт для тестов.</summary>
     internal static string BuildPrompt(JournalEntry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);

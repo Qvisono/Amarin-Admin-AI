@@ -63,8 +63,6 @@ public sealed class SpendChargeLabelTests
             VeniceSku.Title(VeniceSku.Resolve("websearch-mtoken", Catalogue)));
     }
 
-    // ───────────────────────── живой клиент ─────────────────────────
-
     private static VeniceClient Client(HttpMessageHandler handler, out List<string> skus)
     {
         var captured = new List<string>();
@@ -141,9 +139,6 @@ public sealed class SpendChargeLabelTests
         Assert.Equal("grok-4-6", Assert.Single(skus));
     }
 
-    /// <summary>
-    /// Картинка помечается той моделью, которой её и рисовали.
-    /// </summary>
     /// <remarks>
     /// Раньше в пометку шёл параметр метода, а не вычисленная из него модель. Из чата параметр
     /// приходит пустым, и в журнал ложилось голое <c>-image</c>: строка «Картинки» собиралась

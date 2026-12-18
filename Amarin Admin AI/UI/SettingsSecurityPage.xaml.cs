@@ -36,7 +36,6 @@ public partial class SettingsSecurityPage : UserControl
         MainWindow.EnablePageScroll(PageScroll);
     }
 
-    /// <summary>Ставится главным окном, когда службы уже собраны.</summary>
     internal void Attach(AppServices services) => _services = services;
 
     /// <summary>«+» у разрешённых источников: диалог домена — у главного окна.</summary>
@@ -335,14 +334,11 @@ public partial class SettingsSecurityPage : UserControl
 
     private IEnumerable<ComboBoxItem> ModeItems => ModeCombo.Items.OfType<ComboBoxItem>();
 
-    /// <summary>Режимы списка — для тестов: сколько их и какие режимы они ставят.</summary>
     internal IEnumerable<string> ModeTags => ModeItems.Select(item => (string)item.Tag);
 
-    /// <summary>Выбирает режим так же, как человек в списке, — для тестов.</summary>
     internal void SelectMode(ApprovalMode mode) =>
         ModeCombo.SelectedItem = ModeItems.First(item => (string)item.Tag == mode.ToString());
 
-    /// <summary>Режим, выбранный в списке сейчас.</summary>
     internal ApprovalMode? ShownMode =>
         ModeCombo.SelectedItem is ComboBoxItem { Tag: string tag } && Enum.TryParse(tag, out ApprovalMode mode) ? mode : null;
 

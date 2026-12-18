@@ -7,7 +7,6 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>Команды «/» (D9) и отметка сжатия (D10) на живом окне со службами.</summary>
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class ChatCommandsUiTests : IDisposable

@@ -80,7 +80,7 @@
             </Border.Effect>
 
             <StackPanel>
-                <!-- ===== ЗАГОЛОВОК ===== -->
+
                 <StackPanel Orientation="Horizontal">
                     <Grid Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center">
                         <Ellipse x:Name="BadgeCircle" Fill="{DynamicResource Status.Danger}"/>
@@ -100,7 +100,6 @@
                 <TextBlock x:Name="LogHintText" FontSize="11.5" Margin="0,8,0,0"
                            Foreground="{DynamicResource Text.Dim}" TextWrapping="Wrap"/>
 
-                <!-- ===== ПОДРОБНОСТИ ===== -->
                 <ToggleButton x:Name="DetailsToggle" Content="{DynamicResource S.Crash.Details}"
                               Style="{StaticResource CrashDetailsToggle}" Margin="0,14,0,0"/>
 
@@ -117,7 +116,6 @@
                              HorizontalScrollBarVisibility="Auto"/>
                 </Border>
 
-                <!-- ===== КНОПКИ ===== -->
                 <!--
                     Сообщить и открыть папку журналов (H5). Отдельной строкой над выбором «продолжить
                     или закрыть»: это не ответ на вопрос окна, а то, что можно сделать до него.

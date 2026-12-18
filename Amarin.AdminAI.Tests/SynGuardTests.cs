@@ -26,8 +26,6 @@ public sealed class SynGuardTests
         MaxToolRounds = 3
     };
 
-    // ───────────────────────── запрос и разбор ─────────────────────────
-
     [Fact]
     public void The_whole_round_goes_into_one_request_numbered_from_one()
     {
@@ -167,8 +165,6 @@ public sealed class SynGuardTests
                 $"«{ordinary}» снова стоит в списке опасного, а не в границе");
         }
     }
-
-    // ───────────────────────── что делает агент ─────────────────────────
 
     [Fact]
     public async Task A_flagged_call_the_owner_refused_never_runs_while_its_neighbour_does()
@@ -432,8 +428,6 @@ public sealed class SynGuardTests
         Assert.Null(call.Cost);
     }
 
-    // ───────────────────────── несостоявшаяся проверка ─────────────────────────
-
     [Fact]
     public void A_reply_with_a_verdict_for_every_call_is_complete()
     {
@@ -649,8 +643,6 @@ public sealed class SynGuardTests
         Assert.Contains("read_file", ran);
         Assert.Equal(withoutApproval ? 0 : 1, ui.Asked.Count);
     }
-
-    // ───────────────────────── helpers ─────────────────────────
 
     /// <summary>Раунд из run_powershell и read_file с готовым вердиктом защитника.</summary>
     private static async Task RunRoundAsync(SilentAgentUi ui, List<string> ran, SynGuardReport report, string? calls = null)

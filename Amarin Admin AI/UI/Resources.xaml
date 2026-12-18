@@ -98,7 +98,7 @@
             <PathGeometry Figures="M2,4.5 L19.5,22 L22.5,19 L5,1.5 Z"/>
         </CombinedGeometry.Geometry2>
     </CombinedGeometry>
-    <!-- Крупный рисунок посреди временного чата: заливки шляпы и стёкол, лента и блики поверх контура. -->
+
     <Geometry x:Key="Icon.IncognitoCrown" po:Freeze="True">M7,10.2 L8.1,5.4 C8.3,4.5 9.2,4 10,4.4 L12,5.3 L14,4.4 C14.8,4 15.7,4.5 15.9,5.4 L17,10.2 Z</Geometry>
     <Geometry x:Key="Icon.IncognitoLenses" po:Freeze="True">M5,16.4 A2.9,2.9 0 1 1 10.8,16.4 A2.9,2.9 0 1 1 5,16.4 Z M13.2,16.4 A2.9,2.9 0 1 1 19,16.4 A2.9,2.9 0 1 1 13.2,16.4 Z</Geometry>
     <Geometry x:Key="Icon.IncognitoBand" po:Freeze="True">M7.5,8.6 C10,9.1 14,9.1 16.5,8.6</Geometry>
@@ -147,7 +147,7 @@
             </Setter.Value>
         </Setter>
         <Style.Triggers>
-            <!-- Базовые сеттеры описывают вертикальную полосу; для горизонтальной меняем оси местами. -->
+
             <Trigger Property="Orientation" Value="Horizontal">
                 <Setter Property="Width" Value="Auto"/>
                 <Setter Property="MinWidth" Value="0"/>
@@ -221,7 +221,6 @@
     </Setter>
     </Style>
 
-    <!-- ===== Chat message styles (from mockup) ===== -->
     <Style x:Key="ToolDoneIcon" TargetType="Path">
         <Setter Property="Data" Value="M0,4 L3.5,7.5 L10,0"/>
         <Setter Property="Stroke" Value="{DynamicResource Status.Success}"/>
@@ -476,7 +475,6 @@
         </Setter>
     </Style>
 
-    <!-- ===== Плашка «домен заблокирован» под неудачной загрузкой ===== -->
     <Style x:Key="BlockedDomainNotice" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Status.WarningSurface}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Status.WarningBorder}"/>
@@ -523,7 +521,6 @@
         </Setter>
     </Style>
 
-    <!-- ===== Кнопки модальных диалогов (подтверждение, добавление домена) ===== -->
     <Style x:Key="DialogSecondaryButton" TargetType="Button">
         <Setter Property="Height" Value="28"/>
         <Setter Property="Padding" Value="13,0"/>
@@ -593,7 +590,6 @@
         </Setter>
     </Style>
 
-    <!-- Пункт выпадашки диалога: название и строка пояснения под ним. -->
     <Style x:Key="DialogMenuItemButton" TargetType="Button">
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -642,7 +638,6 @@
         </Setter>
     </Style>
 
-    <!-- ═══════════ ДИАЛОГ: ОБЩИЙ ВИД ═══════════ -->
     <!--
         Все всплывающие окна собираются из этих кусков: карточка, заголовок, при нужде одна
         строка текста, поля с подписью сверху и подвал — слева строка состояния или ошибки,
@@ -833,7 +828,6 @@
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 
-    <!-- Кружок цвета тега: содержимое — сам кружок, выбранный обведён кольцом. -->
     <Style x:Key="TagSwatch" TargetType="RadioButton">
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Width" Value="30"/>
@@ -859,7 +853,6 @@
         </Setter>
     </Style>
 
-    <!-- Ссылка в строке подписи поля: «Где взять» и т. п. -->
     <Style x:Key="DialogLink" TargetType="Button">
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
@@ -974,7 +967,6 @@
         </Setter>
     </Style>
 
-    <!-- ═══════════ ГАЛОЧКА И КАРТОЧКА ВЫБОРА В ДИАЛОГАХ ═══════════ -->
     <!-- Живут здесь, а не в SettingsOverlay.Resources: окна экспорта и импорта лежат на
          верхнем уровне MainWindow, рядом с DomainOverlay, и до ресурсов страницы настроек
          не дотянутся.
@@ -1065,7 +1057,6 @@
         </Setter>
     </Style>
 
-    <!-- ═══════════ ПОДСКАЗКИ ═══════════ -->
     <!--
         Неявный стиль: почти все подсказки в программе присвоены обычной строкой, и без него
         Windows рисовала под них свой жёлто-белый прямоугольник системным шрифтом - единственное
@@ -1150,7 +1141,6 @@
         </Setter>
     </Style>
 
-    <!-- ═══════════ КОНТЕКСТНОЕ МЕНЮ ═══════════ -->
     <!-- Форма взята у ActionsPopup и ModelPickerPanel, чтобы меню читалось как часть
          программы, а не как системное. HasDropShadow=True обязателен: без него Popup меню
          не получает AllowsTransparency, и скругление срежется по прямоугольнику. -->
@@ -1282,7 +1272,6 @@
         </Setter>
     </Style>
 
-    <!-- ═══════════ ЦИТАТЫ: «ОТВЕТИТЬ» НА ФРАГМЕНТ ОТВЕТА ═══════════ -->
     <!-- Кнопки плашки «Ответить» и строк подсказки «@». Фокус им не нужен: нажатие не должно
          уводить его из ответа (выделение погасло бы) или из поля ввода (каретка ушла бы). -->
 
@@ -1316,7 +1305,7 @@
     </Style>
 
     <!-- Номер цитаты «@N»: один вид в поле ввода, в подсказке и в пузыре сообщения. -->
-    <!-- Отметка «по инструкции» над ответом модели: пилюля, которая открывает инструкцию. -->
+
     <Style x:Key="InstructionChip" TargetType="Button">
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Margin" Value="0,0,6,0"/>

@@ -164,7 +164,6 @@ public sealed class AnalyzeTableTool : ITool
             }
             : [];
 
-    /// <summary>Значение условия: строкой или числом — модели пишут по-разному.</summary>
     private static string? Value(JsonElement item) =>
         item.TryGetProperty("value", out var value)
             ? value.ValueKind switch

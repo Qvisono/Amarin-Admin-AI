@@ -14,9 +14,6 @@ internal sealed record TranslationResult(
     string? Error,
     IReadOnlyDictionary<string, string> Strings);
 
-/// <summary>
-/// Переводит строки интерфейса моделью — это и есть кнопка «new language».
-/// </summary>
 /// <remarks>
 /// Каталог уходит партиями, а не целиком: сбой стоит одной партии, а не всего перевода, и
 /// каждый ответ остаётся обозримым JSON-объектом, который модель дописывает до конца. Ответ
@@ -32,14 +29,9 @@ internal sealed class LanguageTranslator
     /// </summary>
     public const string TranslationModelId = "openai-gpt-56-luna-pro";
 
-    /// <summary>
-    /// Модель перевода для активного провайдера.
-    /// </summary>
-    /// <remarks>
-    /// Константа выше — идентификатор Venice, и на ключе OpenRouter перевод интерфейса
-    /// отказывал бы четырёхсоткой «модель не найдена»: единственное место в программе, где
-    /// модель не берётся из настроек и подменить её человеку было бы негде.
-    /// </remarks>
+    // Константа выше — идентификатор Venice, и на ключе OpenRouter перевод интерфейса
+    // отказывал бы четырёхсоткой «модель не найдена»: единственное место в программе, где
+    // модель не берётся из настроек и подменить её человеку было бы негде.
     private string ModelId => _venice.ActiveProvider == LlmProvider.Venice
         ? TranslationModelId
         : ModelSlotDefaults.Resolve(_venice.ActiveProvider, ModelSlot.Title, _catalog?.Invoke());

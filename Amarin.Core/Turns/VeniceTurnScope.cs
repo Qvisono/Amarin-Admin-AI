@@ -23,7 +23,6 @@ internal sealed class VeniceTurnContext
     /// </summary>
     public required string RequestedModelId { get; init; }
 
-    /// <summary>Модель, которая отвечает сейчас. Съезжает, если сработал fallback.</summary>
     public required string ModelId { get; set; }
 
     /// <summary>
@@ -107,7 +106,6 @@ internal sealed class VeniceTurnContext
         }
     }
 
-    /// <summary>Открывает отдельный счёт для следующего ответа на сообщение из очереди.</summary>
     public void BeginNextMessage()
     {
         lock (_gate)

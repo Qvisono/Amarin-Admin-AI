@@ -19,8 +19,6 @@ public sealed class AgentPlanTests
 
     private static AgentPlan Plan(params PlanStep[] steps) => new() { Summary = "s", Steps = [.. steps] };
 
-    // ───────────────────────── разбор ─────────────────────────
-
     [Fact]
     public void A_plan_is_read_from_the_submitted_arguments()
     {
@@ -59,8 +57,6 @@ public sealed class AgentPlanTests
 
         Assert.Equal(AgentPlans.MaxSteps, AgentPlans.Parse(Args(new { summary = "x", steps }))!.Steps.Count);
     }
-
-    // ───────────────────────── что покрывает шаг ─────────────────────────
 
     [Fact]
     public void A_step_covers_its_own_target_whatever_the_spelling()
@@ -102,8 +98,6 @@ public sealed class AgentPlanTests
         Assert.False(AgentPlans.Covers(Plan(new PlanStep("Без скрипта", "run_powershell")), "run_powershell", Args(new { command = "Get-Date" })));
     }
 
-    // ───────────────────────── настройки ─────────────────────────
-
     [Fact]
     public void Without_the_setting_only_heavy_tasks_are_planned()
     {
@@ -142,8 +136,6 @@ public sealed class AgentPlanTests
         Assert.Null(settings.PlanFirstTiers);
         Assert.True(AgentPlanSettings.IsOn(settings, "heavy"));
     }
-
-    // ───────────────────────── очередь ─────────────────────────
 
     [Fact]
     public async Task Stopping_one_chat_drops_only_its_plans()
@@ -193,8 +185,6 @@ public sealed class AgentPlanTests
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first);
     }
-
-    // ───────────────────────── фаза плана у агента ─────────────────────────
 
     [Fact]
     public async Task Approved_steps_run_without_a_question_and_the_rest_is_asked()
@@ -277,8 +267,6 @@ public sealed class AgentPlanTests
         Assert.Contains("submit_plan", bodies[0], StringComparison.Ordinal);
         Assert.DoesNotContain("PLAN FIRST", bodies[1], StringComparison.Ordinal);
     }
-
-    // ───────────────────────── помощники ─────────────────────────
 
     private static string PlanRound(string? extra = null)
     {

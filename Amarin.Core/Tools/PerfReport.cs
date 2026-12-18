@@ -30,7 +30,6 @@ internal sealed class PerfRecorder
     /// <summary>Столько эпизодов в отчёте: дальше — только их число.</summary>
     private const int MaxEpisodes = 8;
 
-    /// <summary>Столько виновников запоминается на каждый замер.</summary>
     private const int PerPoint = 5;
 
     private sealed class Tracked(string name, int pid, long privateFirst, long ioFirst)
@@ -183,7 +182,6 @@ internal sealed class PerfRecorder
                       (above > 0 ? Invariant($"; {above} of {points.Count} samples at {high:0}% or more.") : "."));
     }
 
-    /// <summary>Подряд идущие замеры с высокой нагрузкой — одним эпизодом, с главными виновниками.</summary>
     private List<string> Episodes()
     {
         var result = new List<string>();

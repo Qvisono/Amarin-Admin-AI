@@ -21,7 +21,6 @@ internal static class TaskbarFlash
         Send(window, FlashwTray | FlashwTimerNoFg, uint.MaxValue);
     }
 
-    /// <summary>Погасить мигание и вернуть кнопке обычный вид.</summary>
     public static void Stop(Window window)
     {
         ArgumentNullException.ThrowIfNull(window);

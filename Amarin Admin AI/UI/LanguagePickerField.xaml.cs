@@ -30,13 +30,10 @@ public partial class LanguagePickerField : UserControl
         Rebuild();
     }
 
-    /// <summary>Человек выбрал язык из списка.</summary>
     public event EventHandler<string>? LanguagePicked;
 
-    /// <summary>Нажата «new language» — окно спросит название и запустит перевод.</summary>
     public event EventHandler? NewLanguageRequested;
 
-    /// <summary>Нажат крестик у переведённого языка — окно спросит подтверждение и удалит его.</summary>
     internal event EventHandler<UiLanguage>? LanguageDeleteRequested;
 
     /// <summary>

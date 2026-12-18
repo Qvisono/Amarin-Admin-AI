@@ -177,7 +177,6 @@ public sealed class DraftStoreTests : IDisposable
     }
 }
 
-/// <summary>Черновик на живом окне: набранное остаётся со своим чатом.</summary>
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class DraftUiTests : IDisposable

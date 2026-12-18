@@ -247,7 +247,6 @@ public sealed class ChimeSynthTests
     }
 }
 
-/// <summary>Итог прогона отложенной задачи по переписке и мелочи вокруг него.</summary>
 public sealed class DeferredChatTests
 {
     private static (ChatSession Session, ChatDisplayMessage User) Chat(params ChatDisplayMessage[] after)

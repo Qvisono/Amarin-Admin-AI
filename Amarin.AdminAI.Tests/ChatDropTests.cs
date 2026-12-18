@@ -2,7 +2,6 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>Правила перетаскивания чатов между разделами боковой панели.</summary>
 public sealed class ChatDropTests
 {
     private static ChatDropSource Chat(string id, bool pinned = false, string? folder = null, bool archived = false) =>

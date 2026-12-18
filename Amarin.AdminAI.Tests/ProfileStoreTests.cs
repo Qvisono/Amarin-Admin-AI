@@ -19,7 +19,6 @@ public sealed class ProfileStoreTests
         }
         catch (IOException)
         {
-            // Best effort.
         }
     }
 
@@ -43,7 +42,6 @@ public sealed class ProfileStoreTests
             var registry = store.Load();
             store.Save(registry);
 
-            // The default profile's data root is the app root itself.
             Assert.Equal(root, store.DataRootFor(ProfileStore.DefaultProfileId));
             Assert.True(File.Exists(fileBefore));
 

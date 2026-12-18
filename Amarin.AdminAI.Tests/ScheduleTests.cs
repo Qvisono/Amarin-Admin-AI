@@ -42,8 +42,6 @@ public sealed class ScheduleTests : IDisposable
         LastRun = lastRun
     };
 
-    // ───────────────────────── сроки ─────────────────────────
-
     [Fact]
     public void A_new_daily_task_waits_for_its_first_time_instead_of_running_at_once()
     {
@@ -115,8 +113,6 @@ public sealed class ScheduleTests : IDisposable
     public void A_broken_time_falls_back_to_nine(string time, int hours, int minutes) =>
         Assert.Equal(new TimeSpan(hours, minutes, 0), ScheduleClock.TimeOfDay(new ScheduledJob { Time = time }));
 
-    // ───────────────────────── отчёт ─────────────────────────
-
     [Theory]
     [InlineData("Всё хорошо.\nSTATUS: OK", ScheduleStatus.Ok)]
     [InlineData("Диск почти полон.\n\n**STATUS: ATTENTION**", ScheduleStatus.Attention)]
@@ -136,8 +132,6 @@ public sealed class ScheduleTests : IDisposable
         Assert.Contains("STATUS: OK", ScheduleReport.Rule, StringComparison.Ordinal);
         Assert.Contains("nothing on this PC may be changed", ScheduleReport.Rule, StringComparison.Ordinal);
     }
-
-    // ───────────────────────── файлы ─────────────────────────
 
     [Fact]
     public void Tasks_and_runs_are_kept_in_the_profile()
@@ -168,8 +162,6 @@ public sealed class ScheduleTests : IDisposable
         Assert.Contains(ScheduleBook.FileName, ProfileDataWiper.DefaultProfileFiles);
         Assert.Contains(ScheduleBook.LogName, ProfileDataWiper.DefaultProfileFiles);
     }
-
-    // ───────────────────────── прогон ─────────────────────────
 
     [Fact]
     public async Task A_due_task_runs_once_and_its_verdict_is_written()
@@ -217,6 +209,169 @@ public sealed class ScheduleTests : IDisposable
 
         Assert.Equal(["j1", "j2"], ran);
         Assert.Equal(ScheduleStatus.Failed, book.Load().Single(job => job.Id == "j1").LastStatus);
+    }
+
+    [Theory]
+    [InlineData("disable")]
+    [InlineData("delete")]
+    [InlineData("postpone")]
+    public async Task The_next_task_must_still_be_due_after_waiting(string change)
+    {
+        var book = new ScheduleBook(_root);
+        var first = Job(ScheduleKind.EveryHours, Monday.AddDays(-1));
+        var second = Job(ScheduleKind.EveryHours, Monday.AddDays(-1));
+        second.Id = "j2";
+        Assert.True(book.Save([first, second]));
+        var ran = new List<string>();
+        using var runner = new ScheduleRunner(book, (job, _) =>
+        {
+            ran.Add(job.Id);
+            if (change == "delete")
+            {
+                book.Delete(second.Id);
+            }
+            else if (change == "disable")
+            {
+                book.Update(second.Id, stored => stored.Enabled = false);
+            }
+            else
+            {
+                book.Update(second.Id, stored => stored.LastRun = Monday.AddMinutes(-1));
+            }
+
+            return Task.FromResult(new ScheduleRunOutcome(ScheduleStatus.Ok, 0m, null));
+        }, () => Monday);
+
+        await runner.TickAsync();
+
+        Assert.Equal(["j1"], ran);
+        Assert.Equal("j1", Assert.Single(book.Recent(5)).JobId);
+    }
+
+    [Fact]
+    public async Task Switching_the_book_stops_the_queue_and_keeps_results_in_the_original_profile()
+    {
+        var book = new ScheduleBook(_root);
+        var other = Path.Combine(_root, "other");
+        var first = Job(ScheduleKind.EveryHours, Monday.AddDays(-1));
+        var second = Job(ScheduleKind.EveryHours, Monday.AddDays(-1));
+        second.Id = "j2";
+        Assert.True(book.Save([first, second]));
+        Assert.True(new ScheduleBook(other).Save([first, second]));
+        var ran = new List<string>();
+        var notified = false;
+        using var runner = new ScheduleRunner(book, (job, _) =>
+        {
+            ran.Add(job.Id);
+            book.UseRoot(other);
+            return Task.FromResult(new ScheduleRunOutcome(ScheduleStatus.Ok, 0m, "c1"));
+        }, () => Monday);
+        runner.Completed += (_, _) => notified = true;
+
+        await runner.TickAsync();
+
+        Assert.Equal(["j1"], ran);
+        Assert.False(notified);
+        Assert.Empty(book.Recent(5));
+        Assert.All(book.Load(), job =>
+        {
+            Assert.Null(job.LastRun);
+            Assert.Null(job.LastStatus);
+            Assert.Null(job.LastChatId);
+        });
+        var original = new ScheduleBook(_root);
+        Assert.Equal("c1", Assert.Single(original.Recent(5)).ChatId);
+        Assert.Equal(ScheduleStatus.Ok, original.Load().Single(job => job.Id == "j1").LastStatus);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_waiting_manual_run_is_cancelled_after_removal_or_rebinding(bool rebind)
+    {
+        var book = new ScheduleBook(_root);
+        Assert.True(book.Save([Job(ScheduleKind.EveryHours, Monday.AddDays(-1))]));
+        var runs = 0;
+        using var runner = new ScheduleRunner(book, (_, _) =>
+        {
+            runs++;
+            return Task.FromResult(new ScheduleRunOutcome(ScheduleStatus.Ok, 0m, null));
+        }, () => Monday);
+
+        Task<bool> waiting;
+        using (var pause = runner.TryPause())
+        {
+            Assert.NotNull(pause);
+            await runner.TickAsync();
+            waiting = runner.RunNowAsync("j1");
+            Assert.False(waiting.IsCompleted);
+            if (rebind)
+            {
+                // Импорт с заменой переподключает тот же путь и может повторно использовать id.
+                book.UseRoot(_root);
+            }
+            else
+            {
+                Assert.True(book.Delete("j1"));
+            }
+        }
+
+        Assert.False(await waiting);
+        Assert.Equal(0, runs);
+    }
+
+    [Fact]
+    public async Task A_running_job_blocks_profile_changes_and_a_stale_editor_cannot_erase_its_result()
+    {
+        var book = new ScheduleBook(_root);
+        Assert.True(book.Save([Job(ScheduleKind.EveryHours, Monday.AddDays(-1))]));
+        var edit = Assert.Single(book.Load());
+        var finish = new TaskCompletionSource<ScheduleRunOutcome>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var runner = new ScheduleRunner(book, (_, _) => finish.Task, () => Monday);
+
+        var running = runner.RunNowAsync("j1");
+        Assert.Null(runner.TryPause());
+        finish.SetResult(new ScheduleRunOutcome(ScheduleStatus.Ok, 0m, "c1"));
+        Assert.True(await running);
+        edit.Name = "Новое имя";
+        Assert.True(book.SaveJob(edit, creating: false));
+        await runner.TickAsync();
+
+        Assert.Single(book.Recent(5));
+        var stored = Assert.Single(book.Load());
+        Assert.Equal(edit.Name, stored.Name);
+        Assert.Equal(Monday, stored.LastRun);
+        Assert.Equal(ScheduleStatus.Ok, stored.LastStatus);
+        Assert.Equal("c1", stored.LastChatId);
+    }
+
+    [Fact]
+    public async Task A_locked_schedule_must_not_start_an_unrecorded_run()
+    {
+        var book = new ScheduleBook(_root);
+        Assert.True(book.Save([Job(ScheduleKind.EveryHours, Monday.AddDays(-1))]));
+        var runs = 0;
+        var warnings = 0;
+        using var runner = new ScheduleRunner(book, (_, _) =>
+        {
+            runs++;
+            return Task.FromResult(new ScheduleRunOutcome(ScheduleStatus.Ok, 0m, null));
+        }, () => Monday);
+        runner.StartSaveFailed += () => warnings++;
+
+        using (File.Open(Path.Combine(_root, ScheduleBook.FileName), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            await runner.TickAsync();
+            Assert.False(await runner.RunNowAsync("j1"));
+            Assert.Equal(2, warnings);
+            Assert.Equal(0, runs);
+            Assert.Null(Assert.Single(book.Load()).LastRun);
+        }
+
+        await runner.TickAsync();
+        await runner.TickAsync();
+        Assert.Equal(1, runs);
+        Assert.Single(book.Recent(5));
     }
 
     [Fact]
@@ -282,8 +437,6 @@ public sealed class ScheduleTests : IDisposable
         Assert.True(ScheduleReport.Notable(outcome.Status));
         Assert.Equal(AssistantStatus.Error, assistant.Status);
     }
-
-    // ───────────────────────── страница без окна ─────────────────────────
 
     [Fact]
     public void A_draft_is_checked_before_it_is_saved()

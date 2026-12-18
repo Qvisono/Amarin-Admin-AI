@@ -27,7 +27,6 @@ namespace Amarin.UI
         /// <summary>Подсказка кнопки во время записи: время записи, обновляется каждую четверть секунды.</summary>
         private ToolTip? _micTip;
 
-        /// <summary>Высота точки записи в тишине и на полной громкости, точек.</summary>
         private const double DotLow = 3;
         private const double DotHigh = 14;
 
@@ -85,7 +84,6 @@ namespace Amarin.UI
             ToggleRecording();
         }
 
-        /// <summary>Сочетание клавиш и щелчок: начать или закончить запись.</summary>
         internal bool ToggleRecording()
         {
             if (IsRecording)
@@ -187,7 +185,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Высота каждой точки — по громкости своей доли куска записи.</summary>
         private void ShowVoiceLevels(IReadOnlyList<double> levels)
         {
             for (var i = 0; i < MicDots.Children.Count && i < levels.Count; i++)
@@ -209,7 +206,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Esc во время записи: всё записанное выбрасывается.</summary>
         internal bool CancelRecording()
         {
             _voiceCancel?.Cancel();
@@ -310,7 +306,6 @@ namespace Amarin.UI
             _ => ex.Message
         };
 
-        /// <summary>Распознанное — в поле, на место каретки, с пробелом, если нужен.</summary>
         private void InsertRecognized(string text)
         {
             var box = MessageTextBox;

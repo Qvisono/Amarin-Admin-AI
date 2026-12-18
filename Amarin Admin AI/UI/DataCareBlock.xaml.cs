@@ -27,7 +27,6 @@ public partial class DataCareBlock : UserControl
     /// <summary>Правило хранения поменялось — строка-ссылка на странице перечитывает своё значение.</summary>
     internal event Action? Changed;
 
-    /// <summary>Значение строки-ссылки: что делается со старыми чатами.</summary>
     internal static string Summary(ChatRetention? retention) =>
         (retention?.Mode ?? RetentionMode.Off) switch
         {
@@ -39,13 +38,11 @@ public partial class DataCareBlock : UserControl
     /// <summary>Спросить человека (заголовок, текст, подпись кнопки «да»); true — да. Ставит окно.</summary>
     internal Func<string, string, string, Task<bool>>? Confirm { get; set; }
 
-    /// <summary>Открыть чат по щелчку в списке крупнейших. Ставит окно.</summary>
     internal Action<string>? OpenChat { get; set; }
 
     /// <summary>Какие чаты сейчас заняты: открыт или идёт ход. Их правило хранения не трогает.</summary>
     internal Func<IReadOnlySet<string>>? BusyChats { get; set; }
 
-    /// <summary>Что-то удалено — пересчитать «Занято на диске».</summary>
     internal Action? Cleaned { get; set; }
 
     internal void Load(AppServices services)

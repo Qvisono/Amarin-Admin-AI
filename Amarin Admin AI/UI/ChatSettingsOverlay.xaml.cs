@@ -6,7 +6,6 @@ using Amarin.Core;
 
 namespace Amarin.UI;
 
-/// <summary>Строка списка инструкций в настройках чата.</summary>
 internal sealed class InstructionChoice(string id, string name, bool chosen) : INotifyPropertyChanged
 {
     private bool _chosen = chosen;

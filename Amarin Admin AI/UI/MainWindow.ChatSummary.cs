@@ -19,7 +19,6 @@ namespace Amarin.UI
     {
         private CancellationTokenSource? _chatSearchCts;
 
-        /// <summary>Ответ закрыт — дописываем сводку тем, что в нём было сказано.</summary>
         private void MaybeUpdateSummary(ChatSession session)
         {
             // Сводка нужна поиску, а временный чат в поиск не попадает (1.37.0): платить не за что.
@@ -252,10 +251,8 @@ namespace Amarin.UI
             /// <summary>Запрос набран, но не отправлен — ждём Enter.</summary>
             Prompt,
 
-            /// <summary>Запрос ушёл модели.</summary>
             Working,
 
-            /// <summary>Модель ответила.</summary>
             Done,
 
             /// <summary>Искать не по чему: ни у одного чата нет сводки.</summary>
@@ -332,7 +329,6 @@ namespace Amarin.UI
 
         private void SearchModeContent_Click(object sender, RoutedEventArgs e) => SetSearchMode(byContent: true, byText: false);
 
-        /// <summary>Поиск по тексту всех чатов (D1): бесплатно, по индексу на диске.</summary>
         private bool _searchByText;
 
         private void SetSearchMode(bool byContent, bool byText)
@@ -359,7 +355,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Снимает результат прошлого поиска и гасит незавершённый запрос.</summary>
         private void ResetContentSearch()
         {
             _chatSearchCts?.Cancel();

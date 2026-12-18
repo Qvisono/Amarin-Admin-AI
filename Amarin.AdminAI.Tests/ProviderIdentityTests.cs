@@ -2,14 +2,9 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Провайдер, зашитый в идентификатор модели.
-/// </summary>
-/// <remarks>
-/// Выбранная модель лежит строкой в девяти слотах настроек, в каждой переписке и в статьях
-/// расхода журнала трат. Приставка — единственное, что отличает там модель OpenRouter от
-/// модели Venice, поэтому ошибка разбора не видна глазом: запрос просто уходит не туда.
-/// </remarks>
+// Выбранная модель лежит строкой в девяти слотах настроек, в каждой переписке и в статьях
+// расхода журнала трат. Приставка — единственное, что отличает там модель OpenRouter от
+// модели Venice, поэтому ошибка разбора не видна глазом: запрос просто уходит не туда.
 public sealed class ModelRefTests
 {
     [Theory]
@@ -350,7 +345,6 @@ public sealed class ProviderSkuTests
         Assert.Equal("S.Cost.Router", VeniceSku.Resolve(VeniceSku.Router, null).KindKey);
     }
 
-    /// <summary>А лента Venice по-прежнему разбирается догадками — на ней они и написаны.</summary>
     [Fact]
     public void The_venice_billing_feed_is_still_guessed()
     {

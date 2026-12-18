@@ -125,8 +125,6 @@ public static class MathAutoWrap
         return prefix + (TryWrapWholeFormula(body) ?? WrapInline(body));
     }
 
-    // ───────────────────────── разбиение строки ─────────────────────────
-
     private static string WrapTableRow(string line)
     {
         var cells = line.Split('|');
@@ -179,8 +177,6 @@ public static class MathAutoWrap
 
         return result.ToString();
     }
-
-    // ───────────────────────── правило 2: строка-формула ─────────────────────────
 
     /// <summary>
     /// Весь текст — формула обычными символами. Подпись перед двоеточием и выделение
@@ -515,8 +511,6 @@ public static class MathAutoWrap
         return true;
     }
 
-    // ───────────────────────── правила 1 и 3: внутри прозы ─────────────────────────
-
     /// <summary>Голый LaTeX и формулы обычным текстом посреди прозы.</summary>
     private static string WrapInline(string text)
     {
@@ -778,8 +772,6 @@ public static class MathAutoWrap
         result.Append(text, copied, text.Length - copied);
         return result.ToString();
     }
-
-    // ───────────────────────── символы ─────────────────────────
 
     private static bool IsGreek(char c) => c is >= 'Α' and <= 'ω' and not '΢';
 

@@ -159,7 +159,6 @@ internal sealed class SpendService
         return SpendPeriods.Build(combined, period, today, models, status, error);
     }
 
-    /// <summary>Чем хуже, тем важнее: итог по нескольким ключам берёт худшее из состояний.</summary>
     private static SpendStatus Worse(SpendStatus left, SpendStatus right) =>
         Rank(right) > Rank(left) ? right : left;
 
@@ -172,7 +171,6 @@ internal sealed class SpendService
         _ => 4
     };
 
-    /// <summary>Журнал одного ключа и то, откуда он взялся.</summary>
     private readonly record struct SpendSource(SpendHistoryFile File, SpendStatus Status, string? Error);
 
     /// <summary>
@@ -250,16 +248,12 @@ internal sealed class SpendService
         }
     }
 
-    /// <summary>Собственный журнал программы по этому ключу.</summary>
     private SpendSource Local(string secret)
     {
         _ledger.Flush();
         return new SpendSource(_ledger.Read(secret), SpendStatus.Local, null);
     }
 
-    /// <summary>
-    /// Полночь этих суток как мгновение.
-    /// </summary>
     /// <remarks>
     /// Даты в корзинах местные и приходят с <c>Kind=Unspecified</c> после чтения с диска, а
     /// от <c>DateTime.Now.Date</c> — с <c>Kind=Local</c>. Конструктор

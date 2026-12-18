@@ -20,7 +20,6 @@ public sealed class AuditLogTests : IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Временная папка, уборка по возможности.
         }
     }
 
@@ -103,7 +102,6 @@ public sealed class AuditLogTests : IDisposable
     [InlineData("@SUM(A1)")]
     public void A_cell_that_would_be_a_formula_is_neutralised(string value)
     {
-        // Аргументы пишет модель, а журнал откроют в Excel.
         var cell = AuditLog.Cell(value);
 
         Assert.DoesNotMatch("^\"?[=+\\-@]", cell);

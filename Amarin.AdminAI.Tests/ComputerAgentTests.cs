@@ -140,8 +140,6 @@ public sealed partial class ComputerAgentTests
             }
         };
 
-    // ───────────────────────── когда есть ─────────────────────────
-
     [Fact]
     public async Task Without_the_switch_the_agent_never_sees_the_computer_tool()
     {
@@ -219,8 +217,6 @@ public sealed partial class ComputerAgentTests
         Assert.DoesNotContain($"\"name\":\"{ComputerTool.ToolName}\"", _bodies[0], StringComparison.Ordinal);
     }
 
-    // ───────────────────────── как работает ─────────────────────────
-
     [Fact]
     public async Task The_agent_presses_itself_on_its_own_model_and_gives_the_mouse_back()
     {
@@ -243,7 +239,6 @@ public sealed partial class ComputerAgentTests
         Assert.Equal(0.12m, agent.Cost?.Usd);
         Assert.All(agent.ToolRounds.SelectMany(round => round.Calls), item => Assert.Null(item.NestedAgent));
 
-        // Мышь отдана, плашка закрыта, а задание видно на отсчёте.
         var begin = Assert.Single(_stage.Begins);
         Assert.Equal("save the document", begin.Task);
         Assert.Equal("chat", begin.SessionId);
@@ -264,7 +259,6 @@ public sealed partial class ComputerAgentTests
 
         _ = await RunInChat(host, "keep pressing");
 
-        // Сто раундов и итоговая просьба написать отчёт.
         Assert.Equal(ComputerPrompt.MaxRounds + 1, RequestsFor("agent-model"));
     }
 
@@ -322,8 +316,6 @@ public sealed partial class ComputerAgentTests
         Assert.Equal(1, _stage.Ends);
         Assert.Equal(0, _computer.HoldsOpen);
     }
-
-    // ───────────────────────── защитник ─────────────────────────
 
     [Fact]
     public async Task The_guard_hears_the_persons_own_words_next_to_the_agents_task()
@@ -566,8 +558,6 @@ public sealed partial class ComputerAgentTests
         Assert.DoesNotContain("If uncertain, choose false", approval, StringComparison.Ordinal);
         Assert.Contains("already approved by the user", approval, StringComparison.Ordinal);
     }
-
-    // ───────────────────────── промпты ─────────────────────────
 
     public static TheoryData<string, string> ModelTexts => new()
     {

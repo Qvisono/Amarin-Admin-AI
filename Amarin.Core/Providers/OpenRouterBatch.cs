@@ -3,11 +3,6 @@ using System.Text.Json.Serialization;
 
 namespace Amarin.Core;
 
-// ───────────────────────── POST /batches ─────────────────────────
-
-/// <summary>
-/// Тело заявки в пакетную очередь OpenRouter.
-/// </summary>
 /// <remarks>
 /// Порядок полей здесь — часть контракта, а не оформление: сервер разбирает тело потоком,
 /// чтобы принимать заявки на тысячи запросов не буферизуя их целиком, и отвечает <c>400</c>,
@@ -18,7 +13,6 @@ namespace Amarin.Core;
 /// </remarks>
 internal sealed class OpenRouterBatchSubmit
 {
-    /// <summary>Форма запросов внутри заявки. У чата она одна.</summary>
     [JsonPropertyOrder(0)]
     [JsonPropertyName("endpoint")]
     public required string Endpoint { get; init; }
@@ -42,15 +36,12 @@ internal sealed class OpenRouterBatchSubmit
 
 internal sealed class OpenRouterBatchItem
 {
-    /// <summary>Метка запроса: по ней результат находят в ответе очереди.</summary>
     [JsonPropertyName("custom_id")]
     public required string CustomId { get; init; }
 
     [JsonPropertyName("body")]
     public required ChatCompletionRequest Body { get; init; }
 }
-
-// ───────────────────────── GET /batches/{id} ─────────────────────────
 
 internal sealed class OpenRouterBatchObject
 {
@@ -107,12 +98,9 @@ internal sealed class OpenRouterBatchEnvelope
     [JsonPropertyName("status_code")]
     public int? StatusCode { get; init; }
 
-    /// <summary>Обычный ответ чата — тот же тип, что и у синхронного запроса.</summary>
     [JsonPropertyName("body")]
     public ChatCompletionResponse? Body { get; init; }
 }
-
-// ───────────────────────── правила очереди ─────────────────────────
 
 /// <summary>
 /// Всё, что программа знает о пакетной очереди OpenRouter помимо самих запросов: как назвать
@@ -124,23 +112,16 @@ internal sealed class OpenRouterBatchEnvelope
 /// </remarks>
 internal static class OpenRouterBatchPlan
 {
-    /// <summary>Форма запросов: у чата она одна.</summary>
     public const string ChatEndpoint = "/v1/chat/completions";
 
     /// <summary>Метка единственного запроса в заявке.</summary>
     public const string SingleRequestId = "amarin-1";
 
-    /// <summary>Первый перерыв между опросами.</summary>
     private static readonly TimeSpan FirstDelay = TimeSpan.FromSeconds(2);
 
-    /// <summary>
-    /// Потолок перерыва.
-    /// </summary>
-    /// <remarks>
-    /// Полминуты — это 2880 опросов на полные сутки ожидания и не больше тридцати лишних
-    /// секунд на заявке, которая управилась за минуту. Рост без потолка растянул бы перерыв
-    /// до часов, и готовый ответ пролежал бы непрочитанным дольше, чем считался.
-    /// </remarks>
+    // Полминуты — это 2880 опросов на полные сутки ожидания и не больше тридцати лишних
+    // секунд на заявке, которая управилась за минуту. Рост без потолка растянул бы перерыв
+    // до часов, и готовый ответ пролежал бы непрочитанным дольше, чем считался.
     private static readonly TimeSpan MaxDelay = TimeSpan.FromSeconds(30);
 
     /// <summary>
@@ -302,7 +283,6 @@ internal static class OpenRouterBatchPlan
             : body;
     }
 
-    /// <summary>Отказ заявки строкой: сообщение сервера, если оно там есть.</summary>
     public static string Describe(JsonElement? error)
     {
         if (error is not { ValueKind: not JsonValueKind.Null and not JsonValueKind.Undefined } value)

@@ -75,7 +75,6 @@ internal static class SensitivePaths
         return false;
     }
 
-    /// <summary>Путь лежит в папке данных программы или в папке её снимков.</summary>
     public static bool IsProgramData(string? path)
     {
         if (string.IsNullOrWhiteSpace(path))

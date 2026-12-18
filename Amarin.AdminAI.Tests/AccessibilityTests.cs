@@ -8,7 +8,6 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>Доступность (I1): у каждой видимой кнопки есть имя для экранного диктора.</summary>
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class AccessibilityTests

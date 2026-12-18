@@ -18,7 +18,6 @@ public partial class AccessibilityBlock : UserControl
 
     public AccessibilityBlock() => InitializeComponent();
 
-    /// <summary>Настройка сменилась — применить. Ставит окно.</summary>
     internal Action? Changed { get; set; }
 
     internal void Load(AppServices services)

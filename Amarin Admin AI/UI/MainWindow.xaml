@@ -131,8 +131,6 @@
                         </Setter>
                     </Style>
 
-
-                    <!-- Кнопка-значок пакетной панели (D5). Подпись — в подсказке и для дикторов. -->
                     <Style x:Key="SidebarIconButton" TargetType="Button">
                         <Setter Property="Width" Value="24"/>
                         <Setter Property="Height" Value="22"/>
@@ -156,7 +154,6 @@
                         </Setter>
                     </Style>
 
-                    <!-- Заголовок группы чатов -->
                     <Style x:Key="GroupHeader" TargetType="TextBlock">
                         <Setter Property="FontSize" Value="10.5"/>
                         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -194,7 +191,7 @@
                                         <Border x:Name="Bg" Background="Transparent" CornerRadius="6" Margin="2"
                                                 Padding="7,0,6,0">
                                             <Grid>
-                                                <!-- Папка выбрана целиком: тон акцента, как у выбранной строки. -->
+
                                                 <Border x:Name="Picked" CornerRadius="6" Opacity="0" Margin="-7,0,-6,0"
                                                         IsHitTestVisible="False" Background="{DynamicResource Accent.Fill}"/>
                                                 <ContentPresenter VerticalAlignment="Center"/>
@@ -228,7 +225,6 @@
                         </Setter>
                     </Style>
 
-                    <!-- Пункт списка чатов -->
                     <Style x:Key="ChatItem" TargetType="Button">
                         <Setter Property="Height" Value="32"/>
                         <Setter Property="Margin" Value="6,1"/>
@@ -239,7 +235,7 @@
                             <Setter.Value>
                                 <ControlTemplate TargetType="Button">
                                     <Grid>
-                                    <!-- Кусок карточки раскрытой папки: см. FolderHeader и ChatRowState.Band. -->
+
                                     <Border x:Name="Band" Background="{DynamicResource Bg.Card}" Visibility="Collapsed"
                                             Opacity="0.25"/>
                                     <Border x:Name="Edge" Visibility="Collapsed" BorderThickness="1,0,1,0"
@@ -270,7 +266,7 @@
                                             <Border x:Name="Picked" CornerRadius="6" Opacity="0" Grid.ColumnSpan="2"
                                  IsHitTestVisible="False" Margin="-9,0,-4,0"
                                  Background="{DynamicResource Accent.Fill}"/>
-                                            <!-- Теги (D5): до трёх точек перед названием. -->
+
                                             <StackPanel x:Name="TagDots" Orientation="Horizontal" VerticalAlignment="Center">
                                                 <Ellipse x:Name="Tag1Dot" Width="6" Height="6" Margin="0,0,3,0"
                                                          Fill="{Binding Path=(local:ChatRowState.Tag1), RelativeSource={RelativeSource TemplatedParent}}"/>
@@ -366,7 +362,7 @@
                                         <Trigger Property="local:ChatRowState.IsActive" Value="True">
                                             <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Bg.Hover}"/>
                                         </Trigger>
-                                        <!-- Выбран для пакетного действия (рамка, Ctrl/Shift+щелчок, Ctrl+A). -->
+
                                         <Trigger Property="local:ChatRowState.IsSelected" Value="True">
                                             <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Bg.Selected}"/>
                                             <Setter TargetName="Picked" Property="Opacity" Value="0.16"/>
@@ -489,7 +485,7 @@
                                 Chat» теперь начинаются с одного x.
                             -->
                             <Grid Margin="0,2,0,0">
-                                <!-- Лого приложения -->
+
                                 <Button x:Name="SidebarLogoButton" Margin="6" Height="30" Width="30" HorizontalAlignment="Left"
                                         Cursor="Hand" Click="SidebarLogoButton_Click"
                                         ToolTip="{DynamicResource S.ChatList.NewChat}"
@@ -540,7 +536,6 @@
                                 </Button>
                             </Grid>
 
-                            <!-- New Chat: белая primary-кнопка -->
                             <Button x:Name="NewChatButton" AutomationProperties.Name="{DynamicResource S.ChatList.NewChat}" Cursor="Hand" Margin="0,5,0,0" Click="NewChatButton_Click">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
@@ -569,7 +564,6 @@
                                 </Button.Template>
                             </Button>
 
-                            <!-- Поиск -->
                             <Border x:Name="SearchBorder" Height="28" Margin="6,0,6,6" CornerRadius="6" BorderThickness="1">
                                 <Border.Style>
                                     <Style TargetType="Border">
@@ -685,7 +679,6 @@
                                 </StackPanel>
                             </Border>
 
-                            <!-- ===== СПИСОК ЧАТОВ ===== -->
                             <!-- Округление раскладки: куски карточки раскрытой папки лежат встык,
                                  и на дробном масштабе без него между ними светился бы шов. -->
                             <StackPanel x:Name="ChatListPanel" UseLayoutRounding="True"/>
@@ -756,7 +749,7 @@
                     <Grid x:Name="Chat">
                     <Grid.RowDefinitions>
                         <RowDefinition/>
-                        <!-- Auto, not fixed: the composer grows when image thumbnails are attached. -->
+
                         <RowDefinition x:Name="ComposerRow" Height="Auto" MinHeight="125"/>
                     </Grid.RowDefinitions>
                     <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" ClipToBounds="True"
@@ -833,7 +826,6 @@
                         </Border>
                     </Popup>
 
-                    <!-- Поиск по чату (D1, Ctrl+F): над лентой по центру, под рядом кнопок. -->
                     <local:ChatFindBar x:Name="FindBar" Grid.Row="0" Panel.ZIndex="5" Visibility="Collapsed"
                                        HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0"/>
 
@@ -982,7 +974,7 @@
                                     </Setter.Value>
                                 </Setter>
                             </Style>
-                            <!-- ===== Бейдж-иконка пункта меню ===== -->
+
                             <Style x:Key="ActionBadge" TargetType="Border">
                                 <Setter Property="Width" Value="28"/>
                                 <Setter Property="Height" Value="28"/>
@@ -1011,7 +1003,6 @@
                                 <Setter Property="Margin" Value="0,1,0,0"/>
                             </Style>
 
-                            <!-- ===== Простой пункт (Attach) ===== -->
                             <Style x:Key="ActionItem" TargetType="Button">
                                 <Setter Property="Height" Value="46"/>
                                 <Setter Property="Cursor" Value="Hand"/>
@@ -1031,7 +1022,6 @@
                                 </Setter>
                             </Style>
 
-                            <!-- ===== Раскрывающийся пункт (Summarize video) ===== -->
                             <Style x:Key="ActionExpanderToggle" TargetType="ToggleButton">
                                 <Setter Property="Height" Value="46"/>
                                 <Setter Property="Cursor" Value="Hand"/>
@@ -1072,7 +1062,6 @@
                                 </Setter>
                             </Style>
 
-                            <!-- ===== Плейсхолдер-текстбокс ===== -->
                             <Style x:Key="PopupUrlTextBox" TargetType="TextBox">
                                 <Setter Property="Background" Value="Transparent"/>
                                 <Setter Property="BorderThickness" Value="0"/>
@@ -1083,7 +1072,6 @@
                                 <Setter Property="VerticalContentAlignment" Value="Center"/>
                             </Style>
 
-                            <!-- ===== Сегментированный переключатель ===== -->
                             <Style x:Key="SegmentedOption" TargetType="RadioButton">
                                 <Setter Property="GroupName" Value="SummarizeMode"/>
                                 <Setter Property="Cursor" Value="Hand"/>
@@ -1131,7 +1119,6 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <!-- ===== ПРИКРЕПЛЁННЫЕ ВЛОЖЕНИЯ ===== -->
                             <StackPanel x:Name="AttachmentsHost" Grid.Row="0" Visibility="Collapsed"
                                         Margin="0,0,0,8">
                                 <!-- Цитаты из ответов — над картинками и файлами: они про то, на что
@@ -1150,7 +1137,6 @@
                                            Foreground="{DynamicResource Status.Warning}"/>
                             </StackPanel>
 
-                            <!-- ===== ПОЛЕ ВВОДА ===== -->
                             <Grid x:Name="ComposerInputRow" Grid.Row="1" Margin="0,0,0,6">
                                 <TextBox x:Name="MessageTextBox"
                      Background="Transparent" BorderThickness="0"
@@ -1220,7 +1206,6 @@
                                 </TextBlock>
                             </Grid>
 
-                            <!-- ===== ТУЛБАР ===== -->
                             <Grid x:Name="ComposerToolbar" Grid.Row="2" Height="36">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -1230,7 +1215,6 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Кнопка "+" (прикрепить/добавить контекст) -->
                                 <ToggleButton x:Name="AttachButton" AutomationProperties.Name="{DynamicResource S.A11y.Attach}" Grid.Column="0" Width="32" Height="32"
               Margin="0,0,6,0" Cursor="Hand">
                                     <ToggleButton.Template>
@@ -1303,7 +1287,6 @@
                                                 </StackPanel>
                                             </Button>
 
-                                            <!-- Summarize video -->
                                             <ToggleButton x:Name="SummarizeToggle" Style="{StaticResource ActionExpanderToggle}">
                                                 <StackPanel Orientation="Horizontal">
                                                     <Border Style="{StaticResource ActionBadge}">
@@ -1372,8 +1355,7 @@
                                         </StackPanel>
                                     </Border>
                                 </Popup>
-                                
-                                <!-- Селектор модели AI -->
+
                                 <ToggleButton x:Name="ModelButton" AutomationProperties.Name="{DynamicResource S.A11y.Model}" Grid.Column="1" Height="32" Cursor="Hand" Margin="0,0,6,0">
                                     <ToggleButton.Template>
                                         <ControlTemplate TargetType="ToggleButton">
@@ -1519,7 +1501,7 @@
                                                        VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}"/>
                                         </StackPanel>
                                     </Border>
-                                    <!-- Во что обошёлся чат целиком, со всеми вариантами (E3). Разбивка — в подсказке. -->
+
                                     <Border x:Name="ChatCostChip" Visibility="Collapsed" Height="26" Margin="6,0,0,0"
                                             Padding="8,0,10,0" CornerRadius="7" BorderThickness="1" VerticalAlignment="Center"
                                             Background="{DynamicResource Bg.Raised}" BorderBrush="{DynamicResource Border.Default}"
@@ -1625,7 +1607,7 @@
                                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                                       Width="12" Height="15" Stretch="Uniform"
                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                <!-- Высоту каждой точки ставит код (MainWindow.Voice.cs) по громкости своей доли куска записи. -->
+
                                                 <StackPanel x:Name="MicDots" Orientation="Horizontal" Visibility="Collapsed"
                                                             Height="15" VerticalAlignment="Center" IsHitTestVisible="False">
                                                     <Border Width="3" Height="3" CornerRadius="1.5" Margin="1,0" VerticalAlignment="Center" Background="{DynamicResource Text.OnAccent}"/>
@@ -1768,7 +1750,7 @@
                                 </ControlTemplate>
                             </Button.Template>
                         </Button>
-                        <!-- Волосок отделяет кнопки программы от кнопок окна. -->
+
                         <Border Width="1" Height="14" Margin="6,0" VerticalAlignment="Center"
                                 Background="{DynamicResource Border.Default}"/>
                         <!--
@@ -1796,7 +1778,7 @@
                                 </ControlTemplate>
                             </ToggleButton.Template>
                             <Grid Width="18" Height="18">
-                                <!-- Кольцо загрузки: дорожка и дуга по доле скачанного. -->
+
                                 <Ellipse x:Name="UpdateBadgeTrack" Stroke="{DynamicResource Bg.Track}" StrokeThickness="2"
                                          Visibility="Collapsed"/>
                                 <Path x:Name="UpdateBadgeArc" Stroke="{DynamicResource Accent.Fill}" StrokeThickness="2"
@@ -1807,7 +1789,7 @@
                                       StrokeLineJoin="Round" Stroke="{DynamicResource Accent.Fill}"/>
                             </Grid>
                         </ToggleButton>
-                        <!-- Правым краем — по значку, на 6 ниже шапки; поля под тень — PopupShadow. -->
+
                         <Popup x:Name="UpdateBadgePopup" PlacementTarget="{Binding ElementName=UpdateBadgeButton}"
                                Placement="Bottom" HorizontalOffset="-266" VerticalOffset="-10"
                                AllowsTransparency="True" StaysOpen="True" PopupAnimation="Fade"
@@ -1877,7 +1859,6 @@
                                                     <RowDefinition/>
                                                 </Grid.RowDefinitions>
 
-                                                <!-- Стрелка, указывающая на иконку -->
                                                 <Path Grid.Row="0"
                               Data="M0,6 L6,0 L12,6 Z"
                               Fill="{DynamicResource Bg.Sheet}"
@@ -1886,7 +1867,6 @@
                               HorizontalAlignment="Center"
                               Margin="0,0,0,-1"/>
 
-                                                <!-- Тело подсказки -->
                                                 <Border Grid.Row="1"
                                 Width="230"
                                 Background="{DynamicResource Bg.Sheet}"
@@ -1957,7 +1937,7 @@
         <Grid x:Name="JournalOverlay" Visibility="Collapsed" Panel.ZIndex="34"
               Focusable="True" PreviewKeyDown="Journal_PreviewKeyDown">
             <Grid.Resources>
-                <!-- ===== Вкладка / переключатель охвата: сегмент на общей подложке ===== -->
+
                 <Style x:Key="JournalTab" TargetType="ToggleButton">
                     <Setter Property="Height" Value="22"/>
                     <Setter Property="Padding" Value="10,0"/>
@@ -1992,7 +1972,6 @@
                     </Setter>
                 </Style>
 
-                <!-- ===== Кнопка в строке поиска: выгрузка аудита ===== -->
                 <Style x:Key="JournalChipButton" TargetType="Button">
                     <Setter Property="Height" Value="26"/>
                     <Setter Property="Padding" Value="9,0"/>
@@ -2021,7 +2000,6 @@
                     </Setter>
                 </Style>
 
-                <!-- ===== Строка журнала ===== -->
                 <!--
                     Высота строки фиксирована, а длинные значения обрезаются многоточием: при
                     переменной высоте VirtualizingStackPanel не может заранее посчитать полосу
@@ -2068,7 +2046,6 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <!-- ===== ЗАГОЛОВОК И ВКЛАДКИ ===== -->
                         <Grid Grid.Row="0" Height="28" Margin="4,0,0,6">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -2103,7 +2080,7 @@
                                            FontSize="13.5" FontWeight="SemiBold"
                                            Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center"/>
                             </StackPanel>
-                            <!-- Вкладки — сегментами на одной подложке, рядом с заголовком. -->
+
                             <Grid x:Name="JournalTabsRow" Grid.Column="1" Margin="14,0,0,0" HorizontalAlignment="Left"
                                   VerticalAlignment="Center">
                                 <Border Background="{DynamicResource Bg.Card}" CornerRadius="7" Padding="2">
@@ -2146,7 +2123,6 @@
                             </Button>
                         </Grid>
 
-                        <!-- ===== ПОИСК И ОХВАТ ===== -->
                         <Grid x:Name="JournalSearchRow" Grid.Row="1" Margin="4,0,4,6">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -2200,7 +2176,6 @@
                             </Border>
                         </Grid>
 
-                        <!-- ===== СПИСОК ===== -->
                         <Grid Grid.Row="2">
                             <ItemsControl x:Name="JournalList"
                                           VirtualizingStackPanel.IsVirtualizing="True"
@@ -2413,7 +2388,6 @@
                             </ScrollViewer>
                         </Grid>
 
-                        <!-- ===== ПОДВАЛ ===== -->
                         <TextBlock Grid.Row="3" x:Name="JournalFooter" Margin="6,6,0,0"
                                    FontSize="11" Foreground="{DynamicResource Text.Faint}"/>
                     </Grid>
@@ -2526,7 +2500,7 @@
                                        Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap" Visibility="Collapsed"/>
                             <TextBlock x:Name="ConfirmationAiText" FontSize="13" LineHeight="19"
                                        Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap" Visibility="Collapsed"/>
-                            <!-- Что в скрипте сочтено записью — плашками по команде. -->
+
                             <WrapPanel x:Name="ConfirmationReasons" Margin="0,8,0,0" Visibility="Collapsed"/>
                             <!-- Что именно выполнится — целиком, одним блоком кода без второй рамки. -->
                             <ContentControl x:Name="ConfirmationCodeHost" Visibility="Collapsed" Margin="0,10,0,0"/>
@@ -2608,7 +2582,6 @@
             </Viewbox>
         </Grid>
 
-        <!-- ═══════════ ДОБАВЛЕНИЕ ДОМЕНА В БЕЛЫЙ СПИСОК ═══════════ -->
         <Grid x:Name="DomainOverlay" Visibility="Collapsed" Panel.ZIndex="35">
             <Border Background="{DynamicResource Overlay.Scrim}">
                 <Button Opacity="0" IsTabStop="False" AutomationProperties.Name="{DynamicResource S.Common.Close}" Click="DomainCancelButton_Click"/>
@@ -2644,7 +2617,6 @@
             </Viewbox>
         </Grid>
 
-        <!-- ═══════════ ЭКСПОРТ ДАННЫХ ═══════════ -->
         <!--
             ZIndex 31: выше вопроса о действии (30) — окно человек открыл сам, и фоновый вопрос
             от модели не должен лечь поверх списка галочек; тот же выбор уже сделан для
@@ -2733,7 +2705,6 @@
             </Viewbox>
         </Grid>
 
-        <!-- ═══════════ ИМПОРТ ДАННЫХ ═══════════ -->
         <!-- ZIndex 32: на слой выше экспорта, чтобы два родственных окна нельзя было перепутать. -->
         <Grid x:Name="DataImportOverlay" Visibility="Collapsed" Panel.ZIndex="32"
               Focusable="True" PreviewKeyDown="DataImport_PreviewKeyDown">
@@ -2828,7 +2799,6 @@
             </Viewbox>
         </Grid>
 
-        <!-- ═══════════ ПОДТВЕРЖДЕНИЕ ОБНОВЛЕНИЯ ═══════════ -->
         <Grid x:Name="UpdateConfirmOverlay" Visibility="Collapsed" Panel.ZIndex="39">
             <Border Background="{DynamicResource Overlay.Scrim}">
                 <Button Opacity="0" IsTabStop="False" AutomationProperties.Name="{DynamicResource S.Common.Close}" Click="UpdateConfirmCancelButton_Click"/>
@@ -2899,7 +2869,6 @@
             </Viewbox>
         </Grid>
 
-        <!-- ═══════════ ЗАПРОС НА РАЗРЕШЕНИЕ ЗАГРУЗКИ ═══════════ -->
         <Grid x:Name="DownloadRequestOverlay" Visibility="Collapsed" Panel.ZIndex="38">
             <Border Background="{DynamicResource Overlay.Scrim}">
                 <Button Opacity="0" IsTabStop="False" AutomationProperties.Name="{DynamicResource S.Common.Close}" Click="DownloadRequestDenyButton_Click"/>
@@ -2909,7 +2878,7 @@
                     <StackPanel>
                         <TextBlock Style="{StaticResource DialogTitle}" Text="{DynamicResource S.Download.Title}"/>
                         <TextBlock x:Name="DownloadRequestText" Style="{StaticResource DialogText}"/>
-                        <!-- Сайт — крупно и моноширинно: решение принимается про этот адрес. -->
+
                         <Border Style="{StaticResource DialogField}" Margin="0,10,0,0">
                             <TextBlock x:Name="DownloadRequestHost" FontFamily="Consolas" FontSize="13"
                                        Foreground="{DynamicResource Text.Body}" VerticalAlignment="Center"
@@ -2932,7 +2901,6 @@
             </Viewbox>
         </Grid>
 
-        <!-- ═══════════ ПЕРЕИМЕНОВАНИЕ ПРОФИЛЯ ═══════════ -->
         <Grid x:Name="NameOverlay" Visibility="Collapsed" Panel.ZIndex="36">
             <Border Background="{DynamicResource Overlay.Scrim}">
                 <Button Opacity="0" IsTabStop="False" AutomationProperties.Name="{DynamicResource S.Common.Close}" Click="NameCancelButton_Click"/>
@@ -2951,7 +2919,7 @@
                         </Border>
                         <TextBlock x:Name="NameDialogHint" Style="{StaticResource DialogText}" FontSize="12"
                                    Foreground="{DynamicResource Text.Dim}" Margin="1,8,0,0" Visibility="Collapsed"/>
-                        <!-- Цвет тега: шесть кружков из набора ChatOrganizer.TagColors, строит код. -->
+
                         <StackPanel x:Name="NameColorRow" Visibility="Collapsed">
                             <TextBlock Style="{StaticResource DialogLabel}" Text="{DynamicResource S.ChatList.TagColor}"/>
                             <StackPanel x:Name="NameColors" Orientation="Horizontal" Margin="-3,0,0,0"/>
@@ -2979,14 +2947,12 @@
             </Viewbox>
         </Grid>
 
-        <!-- ═══════════ ДОБАВЛЕНИЕ КЛЮЧА ═══════════ -->
         <!--
             Хост окна нового ключа (KeyAddDialog). Само окно создаётся при первом открытии: на первом
             кадре его не видно, и разбирать его разметку вместе с окном незачем.
         -->
         <Grid x:Name="KeyOverlay" Visibility="Collapsed" Panel.ZIndex="42"/>
 
-        <!-- ═══════════ ПЕРЕИМЕНОВАНИЕ КЛЮЧА ═══════════ -->
         <!--
             Поверх диалога удаления: открывается он из того же списка, и ZIndex ниже давал бы
             ему уехать под уже показанный вопрос.
@@ -3020,7 +2986,6 @@
             </Viewbox>
         </Grid>
 
-        <!-- ═══════════ УДАЛЕНИЕ КЛЮЧА ═══════════ -->
         <Grid x:Name="KeyRemoveOverlay" Visibility="Collapsed" Panel.ZIndex="43">
             <Border Background="{DynamicResource Overlay.Scrim}">
                 <Button Opacity="0" IsTabStop="False" AutomationProperties.Name="{DynamicResource S.Common.Close}" Click="KeyRemoveNoButton_Click"/>
@@ -3044,12 +3009,10 @@
             </Viewbox>
         </Grid>
 
-        <!-- ═══════════ ЧТО НОВОГО ═══════════ -->
         <!-- Хост карточки «Что нового» (1.37.0): пуст, пока заметки не понадобились. Ниже
              уведомления: вопрос, пришедший поверх заметок, важнее их. -->
         <Grid x:Name="WhatsNewHost" Visibility="Collapsed" Panel.ZIndex="45"/>
 
-        <!-- ═══════════ УВЕДОМЛЕНИЕ ═══════════ -->
         <!--
             Общее окно «сообщить или переспросить» вместо системного MessageBox: тот рисовался
             чужим стилем и в системном масштабе (UiScale подменяет DPI только нашему окну).
@@ -3079,7 +3042,7 @@
                                       Margin="0,0,-8,0" Padding="0,0,8,0">
                             <StackPanel>
                                 <TextBlock x:Name="NoticeText" Style="{StaticResource DialogText}"/>
-                                <!-- Своё содержимое вопроса: галочка, поле для слова-подтверждения. -->
+
                                 <ContentControl x:Name="NoticeExtra" Focusable="False" Margin="0,10,0,0"
                                                 Visibility="Collapsed"/>
                             </StackPanel>
@@ -3098,7 +3061,6 @@
             </Viewbox>
         </Grid>
 
-        <!-- ═══════════ ЗАГОТОВКА ПРОМПТА ═══════════ -->
         <!--
             Оверлеем, а не отдельным окном: UiScale подменяет DPI одному HWND, и второе окно
             рисовалось бы в системном масштабе, разъезжаясь с остальной программой. Поверх
@@ -3182,7 +3144,6 @@
             </Viewbox>
         </Grid>
 
-        <!-- ═══════════ ПОДТВЕРЖДЕНИЕ ДЛЯ ЗАГОТОВКИ ═══════════ -->
         <!--
             Свой маленький оверлей, а не системный MessageBox: тот рисуется средствами Windows
             и рядом с модалкой заготовки выглядел бы из другой программы. Поверх неё же, поэтому
@@ -3209,7 +3170,6 @@
             </Viewbox>
         </Grid>
 
-        <!-- ═══════════ ВЫБОР ПРОФИЛЯ ═══════════ -->
         <Grid x:Name="ProfileOverlay" Visibility="Collapsed" Panel.ZIndex="37">
             <Border Background="{DynamicResource Overlay.Scrim}">
                 <Button Opacity="0" IsTabStop="False" AutomationProperties.Name="{DynamicResource S.Common.Close}" Click="ProfileCloseButton_Click"/>
@@ -3239,7 +3199,6 @@
             </Viewbox>
         </Grid>
 
-        <!-- ═══════════ ПРОСМОТР ИЗОБРАЖЕНИЯ ═══════════ -->
         <!-- Не отдельное окно: UiScale подменяет DPI одному HWND, и второе окно рисовалось бы
              в системном масштабе, разъезжаясь с остальной программой. -->
         <Grid x:Name="ImageViewerOverlay" Visibility="Collapsed" Panel.ZIndex="38"
@@ -3270,7 +3229,6 @@
                 </Canvas>
             </Border>
 
-            <!-- Панель действий снизу по центру -->
             <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,16"
                     Background="{DynamicResource Bg.Panel}" BorderBrush="{DynamicResource Border.Default}"
                     BorderThickness="1" CornerRadius="10" Padding="6">

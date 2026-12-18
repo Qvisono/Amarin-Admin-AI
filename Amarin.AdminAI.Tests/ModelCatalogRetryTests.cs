@@ -156,7 +156,6 @@ public sealed class ModelCatalogRetryTests
         Assert.Equal(1, script.Calls);
     }
 
-    /// <summary>Отвечает по очереди заготовленными ответами и считает запросы.</summary>
     private sealed class Script : HttpMessageHandler
     {
         private readonly Queue<Func<CancellationToken, Task<HttpResponseMessage>>> _answers = new();

@@ -41,7 +41,6 @@ public partial class SettingsAutomationPage : UserControl
     /// <summary>Вкладка «Отложенные» — для хозяина: проверка сроков и переход в чат задачи живут в окне.</summary>
     internal DeferredPanel Deferred => DeferredPane;
 
-    /// <summary>Книга задач изменилась — перечитать вкладку, если она на экране.</summary>
     internal void RefreshDeferred()
     {
         if (DeferredPane.IsVisible)
@@ -50,7 +49,6 @@ public partial class SettingsAutomationPage : UserControl
         }
     }
 
-    /// <summary>Открывает вкладку «Отложенные» — по щелчку на отметке задачи в ленте.</summary>
     internal void ShowDeferredTab() => DeferredTab.IsChecked = true;
 
     /// <summary>У редактора вкладки своя шапка «‹» — заголовок страницы и вкладки над ним лишние.</summary>
@@ -76,13 +74,11 @@ public partial class SettingsAutomationPage : UserControl
         McpPane.Attach(services);
     }
 
-    /// <summary>Вкладка «Компьютеры» — для хозяина: список машин меняет выбор цели в чате.</summary>
     internal MachinesPanel Machines => MachinesPane;
 
     /// <summary>Вкладка «Расписание» — для хозяина: «Запустить сейчас», переход в чат прогона.</summary>
     internal SchedulePanel Schedule => SchedulePane;
 
-    /// <summary>Прогон закончился — перечитать список, если он на экране.</summary>
     internal void RefreshSchedule()
     {
         if (SchedulePane.IsVisible)
@@ -147,7 +143,6 @@ public partial class SettingsAutomationPage : UserControl
         ShowTabContent();
     }
 
-    /// <summary>Открывает вкладку «Расписание».</summary>
     internal void ShowScheduleTab() => ScheduleTab.IsChecked = true;
 
     /// <summary>Открывает вкладку «Компьютеры» — из выбора цели чата («Управлять…»).</summary>
@@ -187,8 +182,6 @@ public partial class SettingsAutomationPage : UserControl
         _all = await Task.Run(library.All).ConfigureAwait(true);
         ApplyFilter();
     }
-
-    // ───────────────────────── список ─────────────────────────
 
     internal static IReadOnlyList<RecipeRow> Filter(IEnumerable<Recipe> recipes, string? query)
     {
@@ -263,8 +256,6 @@ public partial class SettingsAutomationPage : UserControl
 
     private void Create_Click(object sender, RoutedEventArgs e) =>
         OpenEditor(new Recipe { Tool = "run_powershell", Arguments = "{\n  \"command\": \"\"\n}" });
-
-    // ───────────────────────── редактор ─────────────────────────
 
     private List<ParameterValue> _defaults = [];
 
@@ -403,8 +394,6 @@ public partial class SettingsAutomationPage : UserControl
         CancelRun();
         ShowList();
     }
-
-    // ───────────────────────── запуск ─────────────────────────
 
     private List<ParameterValue> _values = [];
 
@@ -561,7 +550,6 @@ internal sealed class ParameterValue(string name, string value) : INotifyPropert
     public event PropertyChangedEventHandler? PropertyChanged;
 }
 
-/// <summary>Карточка рецепта в списке.</summary>
 internal sealed class RecipeRow(Recipe recipe)
 {
     public string Id { get; } = recipe.Id;

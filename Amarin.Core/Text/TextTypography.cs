@@ -1,6 +1,5 @@
 namespace Amarin.Core;
 
-/// <summary>Типографика текста программы.</summary>
 internal static class TextTypography
 {
     /// <summary>

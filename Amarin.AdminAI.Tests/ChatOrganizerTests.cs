@@ -2,9 +2,6 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Упорядочивание чатов (D5): файл раскладки, раскладка списка и новые поля описи.
-/// </summary>
 public sealed class ChatOrganizerTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "amarin-organize-" + Guid.NewGuid().ToString("N"));
@@ -45,8 +42,6 @@ public sealed class ChatOrganizerTests : IDisposable
         ChatListChat chat => chat.Entry.Id,
         _ => "?"
     }).ToList();
-
-    // ───────────────────────── файл раскладки ─────────────────────────
 
     [Fact]
     public void Folders_tags_and_placements_survive_a_restart()
@@ -197,8 +192,6 @@ public sealed class ChatOrganizerTests : IDisposable
         organizer.UseRoot(_root);
         Assert.NotEqual(moved, organizer.Version);
     }
-
-    // ───────────────────────── раскладка списка ─────────────────────────
 
     [Fact]
     public void Without_folders_the_list_is_grouped_by_date_as_before()
@@ -375,8 +368,6 @@ public sealed class ChatOrganizerTests : IDisposable
         Assert.Single(nodes.OfType<ChatListChat>().Single().Tags);
         Assert.Empty(ChatListLayout.Flat([], organize, "S.Search.Found"));
     }
-
-    // ───────────────────────── ширина и цена ─────────────────────────
 
     [Theory]
     [InlineData(null, SidebarWidths.Default)]

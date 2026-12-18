@@ -127,8 +127,6 @@ public sealed class AppearanceSettingsTests
         Assert.Equal(3, copy.GradientColors.Count);
     }
 
-    // ───────────────────────── стекло ─────────────────────────
-
     [Fact]
     public void Glass_at_full_opacity_reproduces_the_palette()
     {
@@ -172,8 +170,6 @@ public sealed class AppearanceSettingsTests
         }
     }
 
-    // ───────────────────────── компактный ввод ─────────────────────────
-
     [Fact]
     public void Compact_collapses_only_when_nothing_asks_for_attention()
     {
@@ -197,7 +193,6 @@ public sealed class AppearanceSettingsTests
             hasAttachments: false,
             pointerNear: false));
 
-        // Text, on the other hand, always holds it open.
         Assert.False(ComposerCompactMode.ShouldCollapse(
             enabled: true,
             isEmpty: false,

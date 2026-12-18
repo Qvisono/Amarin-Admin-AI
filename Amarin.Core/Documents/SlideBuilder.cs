@@ -35,11 +35,9 @@ internal sealed class SlideBuilder(PresentationPart presentation, Func<string, b
 
     private readonly long _height = presentation.Presentation?.SlideSize?.Cy?.Value ?? SlidesTemplate.Height;
 
-    /// <summary>Строит слайды; в список слайдов презентации их ставит вызывающий.</summary>
     public List<SlidePart> Build(IReadOnlyList<DocBlock> blocks) =>
         [.. Split(blocks).Select(Slide)];
 
-    /// <summary>Делит блоки на слайды.</summary>
     internal static List<SlideDraft> Split(IReadOnlyList<DocBlock> blocks)
     {
         var slides = new List<SlideDraft>();
@@ -171,7 +169,6 @@ internal sealed class SlideBuilder(PresentationPart presentation, Func<string, b
         return part;
     }
 
-    /// <summary>Абзацы тела слайда из текстовых блоков.</summary>
     private static List<Para> Paragraphs(IEnumerable<DocBlock> blocks, int level)
     {
         var paragraphs = new List<Para>();
@@ -295,7 +292,6 @@ internal sealed class SlideBuilder(PresentationPart presentation, Func<string, b
         return paragraph;
     }
 
-    /// <summary>Начертание куска; дети — в порядке схемы: заливка, шрифт, ссылка.</summary>
     private static A.RunProperties Run(SlidePart? part, DocSpan span, int size, bool inverse = false)
     {
         var properties = new A.RunProperties { FontSize = size * 100, Dirty = false };

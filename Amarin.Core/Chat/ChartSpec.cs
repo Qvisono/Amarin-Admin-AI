@@ -26,7 +26,6 @@ internal sealed record ChartSeries(string Name, IReadOnlyList<double?> Values);
 /// </remarks>
 internal sealed record ChartSpec(string Type, string? Title, IReadOnlyList<string> Labels, IReadOnlyList<ChartSeries> Series)
 {
-    /// <summary>Язык блока кода, который лента рисует диаграммой.</summary>
     public const string FenceLanguage = "chart";
 
     public const string Bar = "bar";
@@ -123,7 +122,6 @@ internal sealed record ChartSpec(string Type, string? Title, IReadOnlyList<strin
         return root.ToJsonString(Readable);
     }
 
-    /// <summary>Блок для ответа целиком, с оградой.</summary>
     public string ToFence() => "```" + FenceLanguage + "\n" + ToJson() + "\n```";
 
     private static string? Text(JsonElement element, string name) =>

@@ -72,7 +72,6 @@ internal static class DownloadValidator
         return true;
     }
 
-    /// <summary>Legacy overload kept for callers that still pass domains (domains ignored for hard-fail).</summary>
     public static bool TryValidateUrl(Uri uri, IReadOnlyList<string> allowedDomains, out string error) =>
         TryValidateUrl(uri, out error);
 

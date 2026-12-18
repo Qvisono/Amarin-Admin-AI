@@ -444,8 +444,6 @@ public sealed class ChatListSelectionTests : IDisposable
         Assert.Equal(["Общее", "Общее"], titles);
     }
 
-    // ───────────────────────── оснастка ─────────────────────────
-
     private T With<T>(Func<MainWindow, AppServices, ChatListMarquee, T> body) => _wpf.Ui.Invoke(() =>
     {
         var (window, services, marquee) = Open();
@@ -541,7 +539,6 @@ public sealed class ChatListSelectionTests : IDisposable
             RoutedEvent = UIElement.PreviewMouseDownEvent
         });
 
-    /// <summary>Нажатие на элементе — настоящим событием: его разбирает сама рамка.</summary>
     private static void Press(UIElement element) =>
         element.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
         {

@@ -3,9 +3,6 @@ using System.Windows;
 
 namespace Amarin.UI;
 
-/// <summary>
-/// Где ставить карточки в правом нижнем углу: рабочая область монитора главного окна.
-/// </summary>
 /// <remarks>
 /// Одно на карточку «ответ готов» (<see cref="NotificationToast"/>) и напоминания
 /// (<see cref="ReminderToast"/>): монитор берётся у главного окна, а не основной — человек с двумя

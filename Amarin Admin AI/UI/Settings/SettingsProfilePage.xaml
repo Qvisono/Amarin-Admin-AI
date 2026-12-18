@@ -14,7 +14,6 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <!-- ═══════════ ПРОФИЛЬ ═══════════ -->
     <!--
         Кто вы и как закрыт вход. Автоблокировка и «Заблокировать» — здесь, у пароля: без
         него они не работают, а на странице защиты пояснение отсылало на другую страницу.
@@ -23,7 +22,6 @@
         <StackPanel Margin="20,14,20,16">
             <TextBlock Style="{StaticResource PageTitle}" Text="{DynamicResource S.Settings.Profile.Title}"/>
 
-            <!-- Карточка профиля — первой группой, той же карточкой, что строки ниже. -->
             <Border Style="{StaticResource SettingsGroup}" Padding="14,10">
                 <Grid>
                     <Grid.ColumnDefinitions>

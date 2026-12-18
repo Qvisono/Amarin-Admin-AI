@@ -11,7 +11,7 @@
 
     <!-- Вкладка «Компьютеры» страницы Automation (C10): удалённые машины для PowerShell Remoting. -->
     <Grid>
-        <!-- ═══════════ СПИСОК ═══════════ -->
+
         <Grid x:Name="ListPane">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -72,7 +72,6 @@
             </ScrollViewer>
         </Grid>
 
-        <!-- ═══════════ РЕДАКТОР ═══════════ -->
         <Grid x:Name="EditorPane" Visibility="Collapsed">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>

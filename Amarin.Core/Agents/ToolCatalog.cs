@@ -31,7 +31,6 @@ internal static class ToolCatalog
         "bluetooth", "perf_record", "network_quality"
     ];
 
-    /// <summary>Инструменты, которые есть и у чата, и у агента.</summary>
     public static IReadOnlySet<string> Shared { get; } =
         new HashSet<string>(["search_web", "fetch_image"], StringComparer.OrdinalIgnoreCase);
 
@@ -52,7 +51,6 @@ internal static class ToolCatalog
             ["agent_refused"] = "init_agent"
         };
 
-    /// <summary>Имя, под которым инструмент выключают: своё или того, с кем он ходит.</summary>
     public static string SwitchName(string tool) => SwitchOf.TryGetValue(tool.Trim(), out var owner) ? owner : tool.Trim();
 
     /// <summary>

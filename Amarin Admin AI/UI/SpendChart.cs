@@ -8,9 +8,6 @@ using Amarin.Core;
 
 namespace Amarin.UI;
 
-/// <summary>
-/// График трат по дням: заливка под линией, сама линия и точки.
-/// </summary>
 /// <remarks>
 /// Свой контрол, а не разметка с фигурами, как у плашки остатка и кольца контекста: там форма
 /// постоянная, а здесь на «Год» приходит 365 точек. Как элементы разметки это 365 фигур плюс
@@ -53,7 +50,6 @@ internal sealed class SpendChart : FrameworkElement
     private Brush _label = Brushes.Gray;
     private Brush _surface = Brushes.Black;
 
-    /// <summary>Подложка плашки у точки. Плотная: под ней лежит линия графика.</summary>
     private Brush _callout = Brushes.Black;
 
     private Brush _amountBrush = Brushes.White;
@@ -77,7 +73,6 @@ internal sealed class SpendChart : FrameworkElement
         MouseLeave += (_, _) => SetHover(-1);
     }
 
-    /// <summary>Что показать на наведении. Хозяин страницы сам решает, где это нарисовать.</summary>
     public event Action<SpendPoint?>? PointHovered;
 
     protected override int VisualChildrenCount => _visuals.Count;
@@ -202,7 +197,6 @@ internal sealed class SpendChart : FrameworkElement
     /// </remarks>
     private decimal Ceiling() => NiceCeiling(_points.Count == 0 ? 0m : _points.Max(point => point.Usd));
 
-    /// <summary>Ближайшее сверху число вида 1, 2, 2.5 или 5, умноженное на степень десяти.</summary>
     internal static decimal NiceCeiling(decimal max)
     {
         if (max <= 0)
@@ -377,9 +371,6 @@ internal sealed class SpendChart : FrameworkElement
         DrawCallout(context, point, x, y);
     }
 
-    /// <summary>
-    /// Плашка с датой и суммой рядом с точкой под курсором.
-    /// </summary>
     /// <remarks>
     /// Рисуется прямо в графике, а не всплывающей подсказкой. Страница настроек лежит внутри
     /// <c>Viewbox</c>, а <c>ToolTip</c> и <c>Popup</c> уезжают в отдельное окно и его масштаб

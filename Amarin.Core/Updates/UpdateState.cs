@@ -1,6 +1,5 @@
 namespace Amarin.Core;
 
-/// <summary>Состояние обновлений одним словом — то, что показывает пилюля в плашке.</summary>
 public enum UpdatePhase
 {
     /// <summary>Новее нет (или проверка ещё не ходила).</summary>
@@ -9,13 +8,11 @@ public enum UpdatePhase
     /// <summary>Идёт проверка, и сказать больше нечего — или проверку попросили кнопкой.</summary>
     Checking,
 
-    /// <summary>Найдена версия новее установленной.</summary>
     Found,
 
     /// <summary>Идёт загрузка — фоновая или по кнопке (<see cref="UpdateDownload.Origin"/>).</summary>
     Downloading,
 
-    /// <summary>Скачано и сверено, ждёт установки.</summary>
     Downloaded,
 
     /// <summary>Файл программы подменяется.</summary>
@@ -25,7 +22,6 @@ public enum UpdatePhase
     Failed
 }
 
-/// <summary>Откуда загрузка обновления.</summary>
 public enum UpdateDownloadOrigin
 {
     /// <summary>Сама, по автообновлению: файл ляжет рядом и встанет при закрытии программы.</summary>
@@ -82,7 +78,6 @@ public enum UpdateNoticeKind
     /// <summary>Страницу релиза не открыть.</summary>
     BrowserFailed,
 
-    /// <summary>Идёт возврат к прошлой версии.</summary>
     RollingBack
 }
 
@@ -142,7 +137,6 @@ public sealed record UpdateState
     /// <summary>Разовая строка поверх статуса.</summary>
     public UpdateNotice? Notice { get; init; }
 
-    /// <summary>Идёт проверка.</summary>
     public bool CheckRunning { get; init; }
 
     /// <summary>Проверку попросил человек — плашка говорит «Проверяем», что бы ни было найдено.</summary>
@@ -163,7 +157,6 @@ public sealed record UpdateState
     /// <summary>Когда автопроверке можно идти в сеть снова.</summary>
     public DateTime NextAutoCheckUtc { get; init; }
 
-    /// <summary>Номер последней начатой загрузки.</summary>
     public int DownloadGeneration { get; init; }
 
     /// <summary>Выход начат: такт больше не проверяет, загрузка по кнопке не ставит, а откладывает.</summary>

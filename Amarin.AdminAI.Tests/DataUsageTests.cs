@@ -3,9 +3,6 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Разбивка «занято на диске» для вкладки Data Controls.
-/// </summary>
 /// <remarks>
 /// Считается по временным папкам: файлы пользователя в <c>%APPDATA%</c> тесты не трогают.
 /// </remarks>
@@ -26,7 +23,6 @@ public sealed class DataUsageTests
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Временная папка, уборка по возможности.
         }
     }
 

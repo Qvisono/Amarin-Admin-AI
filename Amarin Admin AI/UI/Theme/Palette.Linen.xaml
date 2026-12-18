@@ -3,7 +3,6 @@
     <!-- Пресет «Linen». Серо-тёплое полотно: корпус холоднее Cream, акцент — шалфей.
          Между Cream и Vellum по температуре, и в этом весь смысл его существования. -->
 
-    <!-- Поверхности -->
     <SolidColorBrush x:Key="Bg.Window"    Color="#FFEAE7E1"/>
     <SolidColorBrush x:Key="Bg.Sidebar"   Color="#FFE2DFD8"/>
     <SolidColorBrush x:Key="Bg.Panel"     Color="#FFF1EEE8"/>
@@ -19,12 +18,10 @@
     <SolidColorBrush x:Key="Bg.Track"     Color="#FFBBB6AB"/>
     <SolidColorBrush x:Key="Bg.Elevated"  Color="#FFA8A296"/>
 
-    <!-- Рамки -->
     <SolidColorBrush x:Key="Border.Subtle"   Color="#FFE0DDD6"/>
     <SolidColorBrush x:Key="Border.Default"  Color="#FFD0CBC1"/>
     <SolidColorBrush x:Key="Border.Strong"   Color="#FFABA69A"/>
 
-    <!-- Текст и иконки -->
     <SolidColorBrush x:Key="Text.Primary"             Color="#FF232220"/>
     <SolidColorBrush x:Key="Text.Bright"              Color="#FF2B2A27"/>
     <SolidColorBrush x:Key="Text.Body"                Color="#FF33322E"/>
@@ -36,12 +33,10 @@
     <SolidColorBrush x:Key="Text.OnAccent"            Color="#FFFFFFFF"/>
     <SolidColorBrush x:Key="Text.PrimaryTranslucent"  Color="#E6000000"/>
 
-    <!-- Акцент (заливка основных кнопок) -->
     <SolidColorBrush x:Key="Accent.Fill"         Color="#FF48634F"/>
     <SolidColorBrush x:Key="Accent.FillHover"    Color="#FF3A5240"/>
     <SolidColorBrush x:Key="Accent.FillPressed"  Color="#FF56755D"/>
 
-    <!-- Статусы -->
     <SolidColorBrush x:Key="Status.Success"         Color="#FF1F7A46"/>
     <SolidColorBrush x:Key="Status.SuccessSoft"     Color="#FF43775A"/>
     <SolidColorBrush x:Key="Status.Danger"          Color="#FFC42B1C"/>
@@ -50,15 +45,11 @@
     <SolidColorBrush x:Key="Status.WarningBorder"   Color="#FFDFD09E"/>
     <SolidColorBrush x:Key="Status.WarningSurface"  Color="#FFF4EEDD"/>
 
-    <!-- Оверлеи и прочее -->
     <SolidColorBrush x:Key="Overlay.Scrim"  Color="#590D0B07"/>
     <SolidColorBrush x:Key="Overlay.Glass"  Color="#48000000"/>
 
-    <!-- Подложка логотипов: одинакова в обеих темах, логотипы вендоров белые -->
     <SolidColorBrush x:Key="Brand.LogoChip"  Color="#FF1B1B1B"/>
 
-
-    <!-- Подсветка кода и ссылки в markdown -->
     <SolidColorBrush x:Key="Code.Inline"    Color="#FF8A5F14"/>
     <SolidColorBrush x:Key="Code.Keyword"   Color="#FF1F4C8F"/>
     <SolidColorBrush x:Key="Code.Control"   Color="#FF6A3A96"/>

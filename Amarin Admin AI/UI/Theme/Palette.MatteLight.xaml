@@ -12,7 +12,6 @@
         невидимые рамки, приглушённая сталь в акценте и припылённые статусы.
     -->
 
-    <!-- Поверхности: ровная шкала, верх остановлен до белого -->
     <SolidColorBrush x:Key="Bg.Window"   Color="#FFEDEEF0"/>
     <SolidColorBrush x:Key="Bg.Sidebar"  Color="#FFE7E8EB"/>
     <SolidColorBrush x:Key="Bg.Panel"    Color="#FFF1F2F4"/>
@@ -28,12 +27,10 @@
     <SolidColorBrush x:Key="Bg.Track"    Color="#FFC9CCD2"/>
     <SolidColorBrush x:Key="Bg.Elevated" Color="#FFBEC2C9"/>
 
-    <!-- Рамки -->
     <SolidColorBrush x:Key="Border.Subtle"  Color="#FFE4E6E9"/>
     <SolidColorBrush x:Key="Border.Default" Color="#FFD2D5DA"/>
     <SolidColorBrush x:Key="Border.Strong"  Color="#FFA9AEB6"/>
 
-    <!-- Текст и иконки -->
     <SolidColorBrush x:Key="Text.Primary"   Color="#FF1A1C1F"/>
     <SolidColorBrush x:Key="Text.Bright"    Color="#FF212429"/>
     <SolidColorBrush x:Key="Text.Body"      Color="#FF2A2E33"/>
@@ -45,12 +42,10 @@
     <SolidColorBrush x:Key="Text.OnAccent"  Color="#FFFFFFFF"/>
     <SolidColorBrush x:Key="Text.PrimaryTranslucent" Color="#E6000000"/>
 
-    <!-- Акцент: та же сталь, притемнённая до читаемости белого на ней -->
     <SolidColorBrush x:Key="Accent.Fill"        Color="#FF4A6E96"/>
     <SolidColorBrush x:Key="Accent.FillHover"   Color="#FF3C5C80"/>
     <SolidColorBrush x:Key="Accent.FillPressed" Color="#FF5C81AA"/>
 
-    <!-- Статусы -->
     <SolidColorBrush x:Key="Status.Success"        Color="#FF3F7D55"/>
     <SolidColorBrush x:Key="Status.SuccessSoft"    Color="#FF5F8A70"/>
     <SolidColorBrush x:Key="Status.Danger"         Color="#FFB04A45"/>
@@ -59,11 +54,9 @@
     <SolidColorBrush x:Key="Status.WarningBorder"  Color="#FFE6DCC6"/>
     <SolidColorBrush x:Key="Status.WarningSurface" Color="#FFF6F1E5"/>
 
-    <!-- Оверлеи и прочее -->
     <SolidColorBrush x:Key="Overlay.Scrim" Color="#59101114"/>
     <SolidColorBrush x:Key="Overlay.Glass" Color="#3A000000"/>
 
-    <!-- Подложка логотипов: одинакова в обеих темах, логотипы вендоров белые -->
     <SolidColorBrush x:Key="Brand.LogoChip" Color="#FF1A1C1F"/>
 
     <!-- Подсветка кода и ссылки в markdown: пыльный Xcode, без чистых спектральных -->

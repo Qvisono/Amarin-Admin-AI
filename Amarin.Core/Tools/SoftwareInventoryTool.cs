@@ -244,7 +244,6 @@ public sealed partial class SoftwareInventoryTool : ITool
         path = string.Empty;
         failMessage = string.Empty;
 
-        // Prefer PATH resolution
         try
         {
             var psi = new ProcessStartInfo
@@ -272,7 +271,6 @@ public sealed partial class SoftwareInventoryTool : ITool
         }
         catch
         {
-            // continue fallbacks
         }
 
         var localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -379,7 +377,6 @@ public sealed partial class SoftwareInventoryTool : ITool
             var stdout = await ReadOrEmpty(stdoutTask).ConfigureAwait(false);
             var stderr = await ReadOrEmpty(stderrTask).ConfigureAwait(false);
 
-            // Strip ANSI / progress noise
             stdout = StripAnsi(stdout);
             stderr = StripAnsi(stderr);
 

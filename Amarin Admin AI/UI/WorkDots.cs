@@ -26,7 +26,6 @@ public sealed class WorkDots : FrameworkElement
     /// <summary>Расстояние между центрами соседних точек в ряду.</summary>
     internal const double Spacing = 6;
 
-    /// <summary>Насколько далеко от ряда точки уходят вверх и вниз.</summary>
     internal const double Lift = 6;
 
     private const double Diameter = 4;
@@ -58,7 +57,6 @@ public sealed class WorkDots : FrameworkElement
         IsVisibleChanged += (_, _) => Animate();
     }
 
-    /// <summary>Фигуры точек.</summary>
     internal enum Figure
     {
         /// <summary>Крайняя точка перелетает над или под рядом на другой край, остальные сдвигаются.</summary>
@@ -67,13 +65,11 @@ public sealed class WorkDots : FrameworkElement
         /// <summary>Крайние меняются местами вокруг средней: одна поверху, другая понизу.</summary>
         SwapEnds,
 
-        /// <summary>Ряд делает полный оборот вокруг средней точки.</summary>
         Spin,
 
         /// <summary>Ряд складывается в треугольник, тот поворачивается и раскладывается обратно.</summary>
         Triangle,
 
-        /// <summary>Волна бежит вдоль ряда.</summary>
         Wave,
 
         /// <summary>Две соседние точки меняются местами по кругу.</summary>
@@ -89,14 +85,12 @@ public sealed class WorkDots : FrameworkElement
     /// <param name="Pair">Левая пара (0) или правая (1) у <see cref="Figure.Pair"/>.</param>
     internal readonly record struct Move(Figure Figure, int Direction, int Side, int Pair, TimeSpan Duration, TimeSpan Rest);
 
-    /// <summary>Цвет точек.</summary>
     public Brush? Fill
     {
         get => (Brush?)GetValue(FillProperty);
         set => SetValue(FillProperty, value);
     }
 
-    /// <summary>Играть фигурами или стоять рядом.</summary>
     public bool Active
     {
         get => (bool)GetValue(ActiveProperty);
@@ -240,7 +234,6 @@ public sealed class WorkDots : FrameworkElement
         }
     }
 
-    /// <summary>У волны у каждой точки свой подъём, со сдвигом по очереди.</summary>
     private static Point WaveAt(Move move, int slot, double t)
     {
         var turn = move.Direction > 0 ? slot : 2 - slot;
@@ -267,7 +260,6 @@ public sealed class WorkDots : FrameworkElement
         return new Point(SlotX(slot) + ((x - SlotX(slot)) * weight), y * weight);
     }
 
-    /// <summary>Плавный разгон и торможение.</summary>
     private static double Ease(double u) =>
         u < 0.5 ? 4 * u * u * u : 1 - (Math.Pow((-2 * u) + 2, 3) / 2);
 

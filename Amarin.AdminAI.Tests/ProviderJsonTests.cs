@@ -105,7 +105,6 @@ public sealed class ProviderJsonTests
         Assert.True(LlmProvider.Parse("OPENROUTER") == LlmProvider.OpenRouter);
     }
 
-    /// <summary>Имя в журналах — прежнее: по нему читают журнал скорости.</summary>
     [Fact]
     public void The_name_in_logs_is_unchanged()
     {

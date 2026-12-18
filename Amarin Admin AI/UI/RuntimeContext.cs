@@ -17,7 +17,6 @@ internal static class RuntimeContext
     /// </remarks>
     public static string AppVersion { get; } = UpdateChecker.VersionOf(Assembly.GetExecutingAssembly());
 
-    /// <summary>То же для сравнения с выпусками на GitHub.</summary>
     public static ReleaseVersion AppRelease => ReleaseVersion.Parse(AppVersion) ?? new Version(1, 0, 0);
 
     public static bool IsAdministrator()

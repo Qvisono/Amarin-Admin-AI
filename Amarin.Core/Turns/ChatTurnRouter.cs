@@ -23,7 +23,6 @@ internal interface IChatTurnUi
 
     void TurnError(RunningTurn turn, string message);
 
-    /// <summary>Ход забрал сообщение, дописанное во время работы: обещание «учту» исполнено.</summary>
     void TurnQueuedTaken(RunningTurn turn);
 }
 

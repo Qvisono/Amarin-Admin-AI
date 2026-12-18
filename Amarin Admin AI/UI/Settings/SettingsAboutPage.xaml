@@ -14,7 +14,6 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <!-- ═══════════ О ПРОГРАММЕ ═══════════ -->
     <!--
         Версия и обновления, гайд «Как начать работу ›» и помощь. Гайд — подстраницей: он длиннее
         любой страницы настроек, а нужен один раз, при первом ключе.
@@ -75,7 +74,6 @@
                                Foreground="{DynamicResource Text.Faint}"
                                Margin="0,2,0,0"/>
 
-                    <!-- Полоса загрузки обновления -->
                     <Grid x:Name="UpdateProgress" Height="4" Margin="0,10,0,0" Visibility="Collapsed">
                         <Border CornerRadius="2" Background="{DynamicResource Bg.Track}"/>
                         <Grid>
@@ -102,7 +100,7 @@
                         <Button x:Name="OpenReleaseButton" Style="{StaticResource SecondaryButton}"
                                 Margin="0,0,6,0" Visibility="Collapsed"
                                 Content="{DynamicResource S.Updates.OpenRelease}"/>
-                        <!-- Прошлая версия лежит рядом (.previous) — вернуться к ней (H4). -->
+
                         <Button x:Name="RollbackButton" Style="{StaticResource SecondaryButton}"
                                 Margin="0" Visibility="Collapsed"
                                 Content="{DynamicResource S.Updates.RollbackUnknown}"/>
@@ -151,7 +149,6 @@
                 </Button>
             </Border>
 
-            <!-- Помощь: документация, репозиторий, отчёт об ошибке и журналы — то, что было в конце гайда. -->
             <TextBlock Style="{StaticResource GroupLabel}" Text="{DynamicResource S.About.Help}"/>
             <Border Style="{StaticResource SettingsGroup}" Padding="16,12">
                 <StackPanel>

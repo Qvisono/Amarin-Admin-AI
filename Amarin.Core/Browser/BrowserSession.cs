@@ -70,7 +70,6 @@ internal sealed class BrowserSession : IDisposable
 
     private readonly Dictionary<string, int> _visits = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Сколько раз за прогон открыта эта страница, считая это открытие.</summary>
     public int CountVisit(string url)
     {
         lock (_visits)

@@ -28,8 +28,6 @@ public sealed class ComputerToolTests
     private static Task<ToolResult> Run(ComputerSession session, object arguments, bool canSee = true) =>
         new ComputerTool(session, canSee).ExecuteAsync(Args(arguments));
 
-    // ───────────────────────── куда нажимает ─────────────────────────
-
     [Fact]
     public async Task A_point_of_a_screenshot_of_the_second_monitor_lands_on_its_own_pixels()
     {
@@ -145,8 +143,6 @@ public sealed class ComputerToolTests
 
         Assert.Equal(new ScreenPoint(400, 20), Assert.Single(_stage.Avoided));
     }
-
-    // ───────────────────────── чего не делает ─────────────────────────
 
     [Fact]
     public async Task Every_write_needs_an_explanation()
@@ -292,8 +288,6 @@ public sealed class ComputerToolTests
         Assert.Empty(_stage.Begins);
     }
 
-    // ───────────────────────── «Показать» ─────────────────────────
-
     [Fact]
     public async Task Showing_frames_the_place_and_presses_nothing()
     {
@@ -341,8 +335,6 @@ public sealed class ComputerToolTests
         Assert.False(shot.HasImages);
         Assert.Empty(_computer.Log);
     }
-
-    // ───────────────────────── цепочка ─────────────────────────
 
     [Fact]
     public async Task A_sequence_runs_its_steps_in_order_and_reads_the_window_once_at_the_end()
@@ -461,8 +453,6 @@ public sealed class ComputerToolTests
         Assert.Empty(_computer.Log);
     }
 
-    // ───────────────────────── вставка ─────────────────────────
-
     [Theory]
     [InlineData("ctrl+v", "powershell -NoProfile -Command Get-Date", false)]
     [InlineData("shift+insert", "cmd /c del x", false)]
@@ -480,8 +470,6 @@ public sealed class ComputerToolTests
 
         Assert.Equal(allowed, result.Success);
     }
-
-    // ───────────────────────── сеанс ─────────────────────────
 
     [Fact]
     public async Task Looking_does_not_take_the_mouse_and_the_first_write_does_once()
@@ -589,8 +577,6 @@ public sealed class ComputerToolTests
         Assert.Contains("invoke k1", _computer.Log);
         Assert.False(right.Success);
     }
-
-    // ───────────────────────── шлюз ─────────────────────────
 
     [Theory]
     [InlineData("windows", ToolEffect.Read)]

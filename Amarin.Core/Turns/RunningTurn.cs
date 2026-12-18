@@ -5,19 +5,15 @@ namespace Amarin.Core;
 /// <summary>Откуда взялся ход. Нужно там, где обращение к нему зависит от происхождения.</summary>
 internal enum TurnKind
 {
-    /// <summary>Обычная отправка из композера.</summary>
     Send,
 
-    /// <summary>Команда <c>/agent</c>.</summary>
     AgentCommand,
 
     /// <summary>Регенерация или продолжение после правки сообщения.</summary>
     Continue,
 
-    /// <summary>«Create infographic» по видео.</summary>
     Infographic,
 
-    /// <summary>Отложенная задача: агент, команда или возврат программ в чате, где её поставили.</summary>
     Deferred,
 
     /// <summary>

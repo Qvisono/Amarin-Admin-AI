@@ -183,9 +183,6 @@ internal static class WindowMaximizeFix
         return true;
     }
 
-    /// <summary>
-    /// Ставит перехватчик, если окно уже создано.
-    /// </summary>
     /// <remarks>
     /// Источник ищем по хэндлу, а не через <c>PresentationSource.FromVisual</c>. Окно этого
     /// приложения создаётся раньше показа: <c>UiScale</c> зовёт <c>EnsureHandle</c> ещё из

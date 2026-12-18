@@ -134,7 +134,6 @@ namespace Amarin.UI
                 UpdatePause();
             }
 
-            /// <summary>Своя модель Розы; ответы приходят с рабочего потока и переносятся в поток окна.</summary>
             private FoxMind CreateMind(AppServices services, FoxStore store) =>
                 new(services.Http, services.Options, () => services.Settings, store, reply =>
                     _window.Dispatcher.BeginInvoke(() => Deliver(reply), DispatcherPriority.Background),
@@ -261,7 +260,6 @@ namespace Amarin.UI
 
             private void OnDeactivated(object? sender, EventArgs e) => _inactive.Start();
 
-            /// <summary>Роза замирает в свёрнутом, спрятанном, заблокированном и давно брошенном окне.</summary>
             private void UpdatePause() => _stage?.SetPaused(
                 _locked || !_window.IsVisible || _window.WindowState == WindowState.Minimized ||
                 (!_window.IsActive && !_inactive.IsEnabled));
@@ -480,7 +478,6 @@ namespace Amarin.UI
                 menu.IsOpen = true;
             }
 
-            /// <summary>Пункт меню Розы со значком из её словаря.</summary>
             private MenuItem Item(string key, Action invoke, string icon)
             {
                 var item = AppMenu.Item(_window, Loc.Get(key), invoke);
@@ -594,7 +591,6 @@ namespace Amarin.UI
                 }
             }
 
-            /// <summary>Другой профиль — другая память и другой Роза: приходит заново.</summary>
             public void ProfileChanged()
             {
                 if (_store is null || _stage is null || _window._services is not { } services)

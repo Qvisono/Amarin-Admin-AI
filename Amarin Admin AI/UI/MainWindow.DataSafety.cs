@@ -6,9 +6,6 @@ namespace Amarin.UI
     /// <summary>Сообщение о повреждённых файлах данных, найденных при запуске.</summary>
     public partial class MainWindow
     {
-        /// <summary>
-        /// Показывает, что настройки, профили или ключи были повреждены и чем их заменили.
-        /// </summary>
         /// <remarks>
         /// Файлы читаются до окна (<see cref="GuardedJsonFile"/>), а показать некому — поэтому
         /// находки копятся в <see cref="DataFileIncidents"/> и выходят сюда после первого кадра.

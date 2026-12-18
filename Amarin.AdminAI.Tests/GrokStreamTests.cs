@@ -109,7 +109,6 @@ public sealed class GrokStreamTests
     [Fact]
     public void Tool_call_split_across_chunks_is_reassembled()
     {
-        // Venice sends the id and name once, then argument fragments with neither.
         var accumulator = new ChatStreamAccumulator();
 
         accumulator.Apply(Chunk(

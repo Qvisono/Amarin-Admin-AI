@@ -2,7 +2,6 @@ using DocumentFormat.OpenXml.Packaging;
 
 namespace Amarin.Core;
 
-/// <summary>Запись документа на диск целиком или никак.</summary>
 internal static class DocumentFiles
 {
     /// <summary>

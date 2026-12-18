@@ -22,12 +22,10 @@ internal sealed class ChatMessageHost : Decorator
 {
     public required ChatDisplayMessage Message { get; init; }
 
-    /// <summary>Действия того чата, которому сообщение принадлежит.</summary>
     public required MessageActions Actions { get; init; }
 
     public string Id => Message.Id ?? "";
 
-    /// <summary>Вьюшка уже построена.</summary>
     public bool IsMaterialized => Child is not null;
 
     /// <summary>
@@ -43,17 +41,14 @@ internal sealed class ChatMessageHost : Decorator
         Height = Reserved;
     }
 
-    /// <summary>Поставить построенную вьюшку и отпустить резерв.</summary>
     public void Fill(FrameworkElement view)
     {
         Child = view;
         ClearValue(HeightProperty);
     }
 
-    /// <summary>Ширина, которую сообщение получило на последней раскладке.</summary>
     private double _measuredWidth = double.NaN;
 
-    /// <summary>Ширина, на которой сообщение расставлено последний раз.</summary>
     private double _arrangedWidth = double.NaN;
 
     /// <summary>Ширина, которую держит замороженное сообщение; NaN — не заморожено.</summary>
@@ -64,9 +59,6 @@ internal sealed class ChatMessageHost : Decorator
     /// <summary>Сообщение держит прежнюю ширину, пока окно меняет размер (см. <see cref="Freeze"/>).</summary>
     public bool IsFrozen => !double.IsNaN(_frozenWidth);
 
-    /// <summary>
-    /// Ширина, на которой разложен текст сообщения, — по ней запоминается его высота.
-    /// </summary>
     public double LaidOutWidth => IsFrozen ? _frozenWidth : _measuredWidth;
 
     /// <summary>
@@ -98,7 +90,6 @@ internal sealed class ChatMessageHost : Decorator
         return true;
     }
 
-    /// <summary>Вернуть сообщению ширину ленты: следующая раскладка переложит его по ней.</summary>
     public bool Thaw()
     {
         if (!IsFrozen)

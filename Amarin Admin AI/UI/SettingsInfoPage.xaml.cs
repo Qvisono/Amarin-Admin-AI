@@ -47,7 +47,6 @@ public partial class SettingsInfoPage : UserControl
 
     private void OpenOpenRouterButton_Click(object sender, RoutedEventArgs e) => Open(OpenRouterUrl);
 
-    /// <summary>Тот же адрес, что у ссылки «Получить ключ» в окне добавления ключа.</summary>
     private void OpenOpenRouterKeysButton_Click(object sender, RoutedEventArgs e) =>
         Open(ProviderSpec.For(LlmProvider.OpenRouter).KeysUrl);
 

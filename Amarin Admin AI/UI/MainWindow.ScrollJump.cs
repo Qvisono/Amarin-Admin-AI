@@ -42,7 +42,6 @@ namespace Amarin.UI
         private DispatcherTimer? _scrollBottomHintTimer;
         private bool _scrollBottomHintShown;
 
-        /// <summary>Заводит задержку подсказки «в конец».</summary>
         private void InitializeScrollJump()
         {
             _scrollBottomHintTimer = new DispatcherTimer(DispatcherPriority.Input, Dispatcher)
@@ -196,7 +195,6 @@ namespace Amarin.UI
                 working ? "Accent.Fill" : "Border.Subtle");
         }
 
-        /// <summary>Проявляет или гасит кнопку; у круглой ещё и приподнимает её снизу.</summary>
         private static void Reveal(UIElement button, bool show, TranslateTransform? shift)
         {
             button.IsHitTestVisible = show;

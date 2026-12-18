@@ -46,7 +46,6 @@ public sealed class ComputerSettingsTests : IDisposable
                 window.AttachServices(services);
                 var security = (SettingsSecurityPage)window.FindSetting("SecurityPage");
 
-                // Так страницу наполняет её показ (NavSecurity_Checked).
                 security.Attach(services);
                 security.Load(services.Settings);
                 var toggle = (CheckBox)security.FindName("ComputerControlToggle")!;

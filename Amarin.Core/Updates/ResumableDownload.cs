@@ -94,7 +94,6 @@ internal sealed class ResumableDownload : IAsyncDisposable
         _file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, 0, FileOptions.Asynchronous | FileOptions.SequentialScan);
     }
 
-    /// <summary>Сколько раз соединение меняли.</summary>
     public int Restarts { get; private set; }
 
     /// <summary>Качает до конца. Возвращает SHA-256 скачанного, шестнадцатерично, строчными.</summary>
@@ -288,7 +287,6 @@ internal sealed class ResumableDownload : IAsyncDisposable
         /// <summary>Меньше <see cref="DownloadPolicy.MinBytesPerWindow"/> за окно.</summary>
         Slow,
 
-        /// <summary>Соединение оборвалось или сервер ответил отказом на докачку.</summary>
         Broken
     }
 

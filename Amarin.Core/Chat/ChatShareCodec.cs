@@ -23,7 +23,6 @@ internal static class ChatShareCodec
     /// </summary>
     public const string BundlePrefix = "AMRN2:";
 
-    /// <summary>Расширение файла для кода, слишком длинного для буфера обмена.</summary>
     public const string FileExtension = ".amrnchat";
 
     /// <summary>Больше этого не распаковываем: код «Поделиться» — чужие входные данные.</summary>

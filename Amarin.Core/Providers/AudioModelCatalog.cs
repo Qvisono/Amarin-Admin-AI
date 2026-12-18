@@ -3,7 +3,6 @@ using System.Text.Json;
 
 namespace Amarin.Core;
 
-/// <summary>Что делает аудиомодель: озвучивает текст или распознаёт речь.</summary>
 public enum AudioKind
 {
     Speech,
@@ -34,7 +33,6 @@ public sealed record AudioModel(string Id, string Name, LlmProvider Provider, IR
 /// </remarks>
 public sealed class AudioModelCatalog(HttpClient http)
 {
-    /// <summary>Провайдеры с аудиомоделями, в порядке показа.</summary>
     public static readonly IReadOnlyList<LlmProvider> Providers = [LlmProvider.Venice, LlmProvider.OpenRouter];
 
     private readonly Dictionary<(AudioKind, LlmProvider), IReadOnlyList<AudioModel>> _loaded = [];
@@ -49,7 +47,6 @@ public sealed class AudioModelCatalog(HttpClient http)
         }
     }
 
-    /// <summary>Модель из загруженных списков по полному идентификатору.</summary>
     public AudioModel? Find(AudioKind kind, string? id)
     {
         if (string.IsNullOrWhiteSpace(id))

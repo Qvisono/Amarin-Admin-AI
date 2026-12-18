@@ -22,7 +22,6 @@ public partial class PasswordWindow : Window
 
     private const int MaxAttempts = 5;
 
-    /// <summary>Use the <see cref="Unlock"/> / <see cref="Confirm"/> / <see cref="SetNew"/> entry points.</summary>
     internal PasswordWindow(UserProfile? verifyAgainst = null, bool confirmTwice = false)
     {
         InitializeComponent();

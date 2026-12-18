@@ -76,7 +76,6 @@ public sealed class FoxInstinctTests
         Assert.False(reading.WrongLayout);
     }
 
-    /// <summary>Русское, набранное в английской раскладке, — бред особого рода: Роза так и скажет.</summary>
     [Theory]
     [InlineData("ghbdtn")]
     [InlineData("ghbdtn rfr ltkf")]

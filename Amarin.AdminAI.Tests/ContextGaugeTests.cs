@@ -141,7 +141,6 @@ public sealed class ContextGaugeTests
     [Fact]
     public void A_measurement_taken_past_the_end_of_a_trimmed_history_does_not_read_backwards()
     {
-        // Rolling a turn back shortens ApiMessages below the index the count was taken at.
         var session = new ChatSession { LastPromptTokens = 5000, LastPromptTokensApiIndex = 12 };
         session.ApiMessages.Add(User("что осталось"));
 

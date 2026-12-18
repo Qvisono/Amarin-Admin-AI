@@ -119,7 +119,6 @@ namespace Amarin.UI
             return new SchtasksDeferredWake(exe, sid, marker);
         }
 
-        /// <summary>Сменился профиль: его задачи, его карточки, его Планировщик.</summary>
         private void OnDeferredProfileChanged()
         {
             _reminders?.Clear();
@@ -138,7 +137,6 @@ namespace Amarin.UI
 
         private void OnDeferredTimeChanged(object? sender, EventArgs e) => _deferredRunner?.TimeChanged();
 
-        /// <summary>Книга задач изменилась — из чата, из прогона или с вкладки.</summary>
         private void OnDeferredChanged() => Later(() =>
         {
             RefreshDeferredPanel();
@@ -152,8 +150,6 @@ namespace Amarin.UI
         /// </summary>
         private void Later(Action action) => _ = Dispatcher.BeginInvoke(action, DispatcherPriority.Background);
 
-        // ───────────────────────── карточки ─────────────────────────
-
         private ReminderStack CreateReminders()
         {
             var stack = new ReminderStack(() => _services?.Settings.UiScalePercent ?? 100, OwnHandle);
@@ -161,7 +157,6 @@ namespace Amarin.UI
             return stack;
         }
 
-        /// <summary>Карточка «ответ готов» внизу — стопка напоминаний встаёт над ней.</summary>
         private void KeepRemindersAbove(NotificationToast? toast)
         {
             if (_reminders is null)
@@ -204,7 +199,6 @@ namespace Amarin.UI
             item.Meta = ReminderMeta(task, item.Late, DeferredClock.Now());
         }
 
-        /// <summary>Строка под напоминанием: когда сработало, насколько опоздало, сколько пропущено.</summary>
         internal static string ReminderMeta(DeferredTask task, TimeSpan? late, DeferredFacts facts)
         {
             var parts = new List<string> { Loc.Get("S.Deferred.Toast.Reminder") };
@@ -342,8 +336,6 @@ namespace Amarin.UI
             OpenChat(chatId);
         }
 
-        // ───────────────────────── прогон ─────────────────────────
-
         Task<DeferredOutcome?> IDeferredHost.RunAsync(DeferredTask task, TimeSpan? late, CancellationToken cancellationToken) =>
             Dispatcher.InvokeAsync(() => RunDeferredAsync(task, late, cancellationToken)).Task.Unwrap();
 
@@ -397,13 +389,8 @@ namespace Amarin.UI
             return outcome ?? new DeferredOutcome(false, Loc.Get("S.Deferred.Result.NoReply"), 0m, session.Id);
         }
 
-        /// <summary>
-        /// Чат для прогона: идущий ход, открытый, с диска — или новый, если тот уже удалили.
-        /// </summary>
-        /// <remarks>
-        /// Живой объект раньше файла: движок пишет в свой, и прогон в копии с диска разошёлся бы с
-        /// тем, что на экране.
-        /// </remarks>
+        // Живой объект раньше файла: движок пишет в свой, и прогон в копии с диска разошёлся бы с
+        // тем, что на экране.
         private ChatSession DeferredChatFor(AppServices services, DeferredTask task)
         {
             if ((task.ResultChatId ?? task.ChatId) is { } id)
@@ -561,8 +548,6 @@ namespace Amarin.UI
                 silent: played);
         }
 
-        // ───────────────────────── снимок открытых программ ─────────────────────────
-
         /// <summary>
         /// Пока ждёт задача «вернуть программы», открытые программы записываются раз в несколько
         /// минут: программу могут закрыть раньше выключения, а сбой питания до выключения не дойдёт.
@@ -612,8 +597,6 @@ namespace Amarin.UI
 
             Detached.Run(Task.Run(() => SessionSnapshot.Save(root, OpenWindows.Capture(), atShutdown: false, DateTime.UtcNow)), "programs_snapshot");
         }
-
-        // ───────────────────────── вкладка «Отложенные» ─────────────────────────
 
         /// <summary>Открывает «Автоматизацию» на вкладке «Отложенные» — с отметки задачи в ленте.</summary>
         internal void OpenDeferredTab()

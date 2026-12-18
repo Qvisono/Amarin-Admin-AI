@@ -6,9 +6,6 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Папки, теги, выбор и ширина боковой панели (D5) на живом окне со службами.
-/// </summary>
 /// <remarks>Окно своё, не показывается и закрывается в finally — по образцу <see cref="VariantUiTests"/>.</remarks>
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]

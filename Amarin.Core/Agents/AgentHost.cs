@@ -18,7 +18,6 @@ internal sealed class AgentHost : IAgentHost
     /// <summary>Очередь планов на рассмотрение (C1); null — плана нет, некому его показать.</summary>
     private readonly PlanReviewQueue? _plans;
 
-    /// <summary>Инструменты сверх своих — серверов MCP (C11). Берутся заново на каждый прогон.</summary>
     private readonly Func<IReadOnlyList<ITool>>? _extraTools;
 
     /// <summary>
@@ -674,7 +673,6 @@ internal sealed class AgentHost : IAgentHost
             .ConfigureAwait(false);
     }
 
-    /// <summary>Слот, из которого этот ярус берёт модель, — а вместе с ней и ключ.</summary>
     private static ModelSlot SlotFor(string complexity) =>
         complexity.ToLowerInvariant() switch
         {

@@ -14,8 +14,6 @@ public sealed class ChatListModelTests : IDisposable
 
     public ChatListModelTests() => Directory.CreateDirectory(_root);
 
-    // ───────────────────────── слепок ─────────────────────────
-
     [Fact]
     public void The_signature_describes_the_list_not_the_open_chat()
     {
@@ -52,8 +50,6 @@ public sealed class ChatListModelTests : IDisposable
         var expanded = new ChatOrganizer.State { Folders = [new ChatFolder { Id = "f", Name = "Работа", Collapsed = false }] };
         Assert.NotEqual(Signature(View(), items, collapsed), Signature(View(), items, expanded));
     }
-
-    // ───────────────────────── выбор ─────────────────────────
 
     [Fact]
     public void Ctrl_click_toggles_and_moves_the_anchor()
@@ -141,8 +137,6 @@ public sealed class ChatListModelTests : IDisposable
         Assert.Null(selection.Anchor);
     }
 
-    // ───────────────────────── бросок ─────────────────────────
-
     [Fact]
     public void A_pinned_chat_dropped_into_a_collapsed_folder_is_unpinned_and_the_folder_opens()
     {
@@ -180,8 +174,6 @@ public sealed class ChatListModelTests : IDisposable
         Assert.True(store.List().Single(entry => entry.Id == "a").IsPinned);
         Assert.False(organizer.PlacementOf("a").Archived);
     }
-
-    // ───────────────────────── папки и архив в выборе (1.32.0) ─────────────────────────
 
     [Fact]
     public void The_members_of_a_folder_and_the_archive_match_what_the_layout_counts()

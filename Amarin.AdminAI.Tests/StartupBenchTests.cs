@@ -84,9 +84,6 @@ public sealed class StartupBenchTests
         File.AppendAllText(output, text.ToString());
     }
 
-    /// <summary>
-    /// Шаги запуска с отметками: каждая — время от начала и время процессора потока окна.
-    /// </summary>
     private static void Run(string data, List<(string, double, double)> marks)
     {
         var watch = Stopwatch.StartNew();

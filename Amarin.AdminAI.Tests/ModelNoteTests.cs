@@ -277,8 +277,6 @@ public sealed class ModelNoteTests
             "THINKING OUT LOUD", LegacyTechPrompts.V12, StringComparison.Ordinal);
     }
 
-    // ───────────────────────── helpers ─────────────────────────
-
     private static HttpResponseMessage Sse(string text)
     {
         var payload =

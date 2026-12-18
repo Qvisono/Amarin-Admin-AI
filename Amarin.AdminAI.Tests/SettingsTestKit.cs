@@ -3,9 +3,6 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Доступ тестов к контролам настроек.
-/// </summary>
 /// <remarks>
 /// Настройки больше не часть разметки окна: оболочка и страницы — отдельные UserControl со своими
 /// областями имён, и создаются они по требованию. <c>window.FindName("NavData")</c> их не видит,

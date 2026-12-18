@@ -65,16 +65,12 @@ public sealed class UpdateController : IDisposable
         _time = time ?? TimeProvider.System;
     }
 
-    /// <summary>Всё, что известно об обновлениях сейчас.</summary>
     public UpdateState State { get; private set; } = UpdateState.Initial;
 
-    /// <summary>Состояние поменялось — плашку пора перерисовать. Зовётся на потоке окна.</summary>
     public event Action? Changed;
 
-    /// <summary>Установленная версия.</summary>
     public ReleaseVersion Current => _current;
 
-    /// <summary>Галка «Автообновление» — то, что видит автомат.</summary>
     public bool AutoUpdate => _app.AutoUpdate;
 
     /// <summary>
@@ -95,14 +91,12 @@ public sealed class UpdateController : IDisposable
         Dispatch(new UpdateEvent.Heartbeat());
     }
 
-    /// <summary>Остановить такт: окно закрывается или программа выходит.</summary>
     public void Stop()
     {
         _heartbeat?.Dispose();
         _heartbeat = null;
     }
 
-    /// <summary>Кнопка «Проверить».</summary>
     public void CheckNow() => Dispatch(new UpdateEvent.CheckRequested(Manual: true));
 
     /// <summary>
@@ -153,16 +147,12 @@ public sealed class UpdateController : IDisposable
     /// <summary>Отменить загрузку, которую ждёт человек.</summary>
     public void Cancel() => Dispatch(new UpdateEvent.CancelRequested());
 
-    /// <summary>Галка «Автообновление» поменялась; настройка уже записана.</summary>
     public void SetAutoUpdate(bool on) => Dispatch(new UpdateEvent.AutoUpdateChanged(on));
 
-    /// <summary>Бета-канал поменялся; настройка уже записана.</summary>
     public void ChangeChannel() => Dispatch(new UpdateEvent.ChannelChanged());
 
-    /// <summary>Пошёл возврат к прошлой версии.</summary>
     public void BeginRollback() => Dispatch(new UpdateEvent.RollbackStarted());
 
-    /// <summary>Прошлая версия встала на место программы.</summary>
     public void CompleteRollback() => Dispatch(new UpdateEvent.RollbackDone());
 
     /// <summary>Возврат не удался.</summary>
@@ -171,10 +161,8 @@ public sealed class UpdateController : IDisposable
     /// <summary>Файл подменён (обновлением или откатом), а запустить новую версию не вышло.</summary>
     public void ReportRestartFailed(string error) => Dispatch(new UpdateEvent.RestartFailed(error));
 
-    /// <summary>Разовая строка на плашке.</summary>
     public void ShowNotice(UpdateNoticeKind kind, string? detail = null) => Dispatch(new UpdateEvent.NoticeShown(kind, detail));
 
-    /// <summary>Страницу открыли заново: снять ответы на прошлые нажатия.</summary>
     public void DismissNotices() => Dispatch(new UpdateEvent.NoticesDismissed());
 
     /// <summary>

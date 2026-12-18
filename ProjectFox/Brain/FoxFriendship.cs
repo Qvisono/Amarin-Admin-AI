@@ -2,10 +2,8 @@ using System.Globalization;
 
 namespace Amarin.Fox;
 
-/// <summary>Дружба с Розой: уровни, глаза и то, как растёт и тает привязанность.</summary>
 internal static class FoxFriendship
 {
-    /// <summary>Глаза синеют, когда привязанность ниже этого.</summary>
     public const double ColdBelow = -30;
 
     /// <summary>И розовеют обратно только выше этого: запас, чтобы не мигали туда-обратно.</summary>
@@ -48,7 +46,6 @@ internal static class FoxFriendship
     /// <summary>Убавляется за день втрое больше, чем прибавляется: проступок весит сильнее ласки.</summary>
     public const double MaxLossPerDay = MaxGainPerDay * 3;
 
-    /// <summary>Во сколько раз проступок тяжелее, чем записан у сигнала.</summary>
     public const double WrongWeight = 2;
 
     /// <summary>
@@ -57,7 +54,6 @@ internal static class FoxFriendship
     /// </summary>
     public const double ForgivenPerDay = 4;
 
-    /// <summary>С этой памяти обид Роза их заметно помнит: слова модели, строка в «Нашей дружбе».</summary>
     public const double GrudgeFelt = 15;
 
     /// <summary>
@@ -95,7 +91,6 @@ internal static class FoxFriendship
         state.Affection = Math.Clamp(state.Affection + delta, FoxState.MinAffection, FoxState.MaxAffection);
     }
 
-    /// <summary>Дневной предел прибавки выбран; сотая доля — запас на сложение дробей.</summary>
     public static bool GainedAll(FoxDay day) => day.Gained >= MaxGainPerDay - 0.01;
 
     public static void Resent(FoxState state, double delta) =>
@@ -114,12 +109,10 @@ internal static class FoxFriendship
         return true;
     }
 
-    /// <summary>Сколько дней вместе — для «Нашей дружбы».</summary>
     public static int DaysTogether(FoxState state, DateTime now) =>
         state.MetAt is { } met ? Math.Max(1, (int)(now.Date - met.Date).TotalDays + 1) : 0;
 }
 
-/// <summary>Смена дней: вчерашний день уходит в дневник, забвение копится.</summary>
 internal static class FoxDays
 {
     /// <summary>Дневник догоняет не больше трёх прошедших дней.</summary>
@@ -271,7 +264,6 @@ internal static class FoxPhrases
     public static string Pick(string reason, Random random) =>
         "S.Fox.Say." + reason + "." + random.Next(1, Variants[reason] + 1).ToString(CultureInfo.InvariantCulture);
 
-    /// <summary>Все ключи фраз — для сверки со словарями.</summary>
     public static IEnumerable<string> AllKeys() =>
         Variants.SelectMany(pair => Enumerable.Range(1, pair.Value)
             .Select(n => "S.Fox.Say." + pair.Key + "." + n.ToString(CultureInfo.InvariantCulture)));

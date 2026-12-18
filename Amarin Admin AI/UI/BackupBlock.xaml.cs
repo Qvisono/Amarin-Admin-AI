@@ -23,16 +23,13 @@ public partial class BackupBlock : UserControl
 
     public BackupBlock() => InitializeComponent();
 
-    /// <summary>Что-то поменялось — строка-ссылка на странице перечитывает своё значение.</summary>
     internal event Action? Changed;
 
-    /// <summary>Значение строки-ссылки: как часто, или «выключено».</summary>
     internal static string Summary(BackupSettings? backup) =>
         backup is { Enabled: true }
             ? Loc.Get(backup.Interval == BackupInterval.Weekly ? "S.Backup.Weekly" : "S.Backup.Daily")
             : Loc.Get("S.Common.Off");
 
-    /// <summary>Сделать копию сейчас. Ставит окно.</summary>
     internal Func<Task>? RunNow { get; set; }
 
     internal void Load(AppServices services)
@@ -56,7 +53,6 @@ public partial class BackupBlock : UserControl
         }
     }
 
-    /// <summary>Строка под настройками: последняя копия, ошибка или «идёт».</summary>
     internal void ShowStatus(BackupSettings backup, bool running)
     {
         RunNowButton.IsEnabled = !running;

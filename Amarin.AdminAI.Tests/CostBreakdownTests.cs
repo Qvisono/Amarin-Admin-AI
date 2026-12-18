@@ -21,7 +21,6 @@ public sealed class CostBreakdownTests
 
     private static VeniceCost Usd(decimal amount) => new() { Usd = amount, HasData = true };
 
-    /// <summary>A turn that drew a picture and also ran a sub-agent.</summary>
     private static ChatDisplayMessage Turn() => new()
     {
         Role = "assistant",
@@ -158,7 +157,6 @@ public sealed class CostBreakdownTests
         Assert.DoesNotContain("Итого", lines);
     }
 
-    /// <summary>Ход на «Авто»: маршрутизатор выбирал модель, а чат ещё и получил заголовок.</summary>
     private static ChatDisplayMessage AutoTurn() => new()
     {
         Role = "assistant",

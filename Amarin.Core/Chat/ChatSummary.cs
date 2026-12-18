@@ -92,11 +92,8 @@ internal static class ChatSummary
         return sb.ToString();
     }
 
-    /// <summary>Промпт поиска: модель выбирает подходящие чаты из пронумерованного списка.</summary>
-    /// <remarks>
-    /// Номера, а не идентификаторы: идентификатор — тридцать два случайных знака, который модель
-    /// перепишет с ошибкой, а номер из списка либо попал в диапазон, либо отброшен.
-    /// </remarks>
+    // Номера, а не идентификаторы: идентификатор — тридцать два случайных знака, который модель
+    // перепишет с ошибкой, а номер из списка либо попал в диапазон, либо отброшен.
     internal static string SearchSystemPrompt() =>
         """
         You match chats to a search query. You are not a chatbot and you do not talk to the user.

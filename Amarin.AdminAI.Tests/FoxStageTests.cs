@@ -387,7 +387,6 @@ public sealed class FoxStageTests : IDisposable
         Assert.Equal("column", spot);
     }
 
-    /// <summary>Страх видно сразу: значок над головой и волны по бокам тела.</summary>
     [Fact]
     public void Fear_shows_an_emote_and_waves_beside_him()
     {
@@ -699,7 +698,6 @@ public sealed class FoxStageTests : IDisposable
             var talkField = host.Layer.Children.OfType<Border>().Any(border => border.Child is TextBox && border.IsVisible);
             stage.HideFor(1);
 
-            // Сперва договаривает прощание, потом исчезает.
             host.Now = host.Now.AddSeconds(10);
             stage.Advance(16);
             return (sitsAbove, !talkField, stage.Chat is null && !host.Layer.Children.OfType<FoxChat>().Any());
@@ -745,7 +743,6 @@ public sealed class FoxStageTests : IDisposable
                     .Select(border => ((TextBlock)border.Child).Text).SingleOrDefault() ?? "";
             }
 
-            // Приветствие при приходе тоже договаривается до конца.
             host.Now = host.Now.AddSeconds(10);
             stage.Advance(16);
 
@@ -810,8 +807,6 @@ public sealed class FoxStageTests : IDisposable
         Assert.Equal("lookback", done);
     }
 
-    // ───────────── игры, отказы и укусы (1.36.0) ─────────────
-
     /// <summary>
     /// Догонялки: нажатие на бегущего — «поймал». Прежде поимку ждали на отпускании, а за бегущим рука
     /// не стоит на месте: нажатие становилось «взял на руки», и игра молча кончалась.
@@ -837,7 +832,6 @@ public sealed class FoxStageTests : IDisposable
         Assert.True(handled, "нажатие ушло окну — оно начало бы им перетаскивание окна");
     }
 
-    /// <summary>«Закончить игру» из меню гасит любую игру: указку, догонялки, прятки.</summary>
     [Fact]
     public void Ending_the_game_stops_the_laser_tag_and_hide_and_seek()
     {

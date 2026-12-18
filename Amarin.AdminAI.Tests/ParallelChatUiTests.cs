@@ -44,8 +44,6 @@ public sealed class ParallelChatUiTests : IDisposable
         }
     }
 
-    // ───────────────────────── оснастка ─────────────────────────
-
     private sealed record Harness(MainWindow Window, AppServices Services);
 
     private Harness Build(Func<HttpRequestMessage, string, Task<HttpResponseMessage>> script)
@@ -107,8 +105,6 @@ public sealed class ParallelChatUiTests : IDisposable
     private static RunningTurn Register(MainWindow window, ChatSession session, DateTime? startedAt = null) =>
         window.Turns.TryStart(session, TurnKind.Send, startedAt ?? DateTime.Now).Turn
         ?? throw new InvalidOperationException("ход не завёлся: " + session.Id);
-
-    // ───────────────────────── тесты ─────────────────────────
 
     [Fact]
     public void A_turn_is_registered_while_it_runs_and_gone_after()
@@ -583,7 +579,6 @@ public sealed class ParallelChatUiTests : IDisposable
         Assert.Contains(text, during, StringComparison.Ordinal);
         Assert.Contains(text, after, StringComparison.Ordinal);
 
-        // Снимает строку только её собственный срок.
         Assert.True(timer.IsEnabled);
         Assert.Equal(MainWindow.StatusNoteDuration, timer.Interval);
     }

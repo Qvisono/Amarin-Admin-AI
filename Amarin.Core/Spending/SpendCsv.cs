@@ -3,7 +3,6 @@ using System.Text;
 
 namespace Amarin.Core;
 
-/// <summary>Журнал одного ключа для выгрузки: чей он и что в нём.</summary>
 internal sealed record SpendCsvSource(string KeyLabel, LlmProvider Provider, SpendHistoryFile File);
 
 /// <summary>

@@ -3,11 +3,8 @@ using Amarin.Tools;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>Команды «/» (D9) и сжатие контекста (D10).</summary>
 public sealed class ChatCommandsAndCompactionTests
 {
-    // ───────────────────────── команды ─────────────────────────
-
     [Fact]
     public void The_suggestion_lists_commands_while_the_name_is_being_typed()
     {
@@ -72,8 +69,6 @@ public sealed class ChatCommandsAndCompactionTests
         Assert.Equal("openrouter:anthropic/claude-sonnet-4.5", ChatCommands.MatchModel("anthropic/claude-sonnet-4.5", models));
         Assert.Null(ChatCommands.MatchModel("llama", models));
     }
-
-    // ───────────────────────── сжатие ─────────────────────────
 
     private static ChatMessage User(string text) => new() { Role = "user", Content = ChatContent.Text(text) };
 
@@ -254,8 +249,6 @@ public sealed class ChatCommandsAndCompactionTests
         Assert.True(ContextCompaction.TryApply(session, plan, fingerprint, "summary"));
         Assert.Equal("summary", session.CompactSummary);
     }
-
-    // ───────────────────────── настройки экрана сжатия (1.38.0-beta.4) ─────────────────────────
 
     [Theory]
     [InlineData(10)]

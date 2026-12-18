@@ -27,7 +27,6 @@ internal static class VeniceToolSupport
     /// </summary>
     private static readonly ConcurrentDictionary<string, byte> Broken = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Узнаёт отказ компилятора грамматики среди прочих ошибок Venice.</summary>
     public static bool IsToolGrammarFailure(string? message)
     {
         if (string.IsNullOrWhiteSpace(message))

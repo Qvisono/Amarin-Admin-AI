@@ -8,7 +8,7 @@
     <RootNamespace>Amarin</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.38.0-beta.9</Version>
+    <Version>1.38.0-beta.10</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <SupportedOSPlatform>windows</SupportedOSPlatform>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -163,4 +163,12 @@
     <Using Remove="System.Windows.Shapes" />
   </ItemGroup>
 
+  <!-- IntelliSense probe -->
+  <Target Name="InspectDesignTimeMarkup" BeforeTargets="MarkupCompilePass1" Condition="'$(DesignTimeBuild)' == 'true'">
+    <!-- after -->
+    <WriteLinesToFile File="$(IntermediateOutputPath)design-probe.txt" Lines="@(Page)" Overwrite="true" />
+  </Target>
+  <Target Name="ReportDesignTimeMarkup" AfterTargets="MarkupCompilePass1" Condition="'$(DesignTimeBuild)' == 'true'">
+    <WriteLinesToFile File="$(IntermediateOutputPath)design-results.txt" Lines="Generated;@(_GeneratedCodeFiles)" Overwrite="true" />
+  </Target>
 </Project>

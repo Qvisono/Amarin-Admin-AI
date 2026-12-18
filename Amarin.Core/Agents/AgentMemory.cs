@@ -13,6 +13,5 @@ public enum AgentMemory
     /// <summary>Пока программа открыта: чат пишет агенту любого прошлого ответа.</summary>
     Session,
 
-    /// <summary>Сохраняется в файле чата и переживает перезапуск.</summary>
     Chat
 }

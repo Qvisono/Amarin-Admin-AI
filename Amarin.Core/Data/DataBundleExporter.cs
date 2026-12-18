@@ -18,6 +18,15 @@ public sealed record DataBundlePlan(
     public static DataBundlePlan Empty { get; } = new([], 0, 0);
 }
 
+/// <summary>Отказ до публикации архива, для которого окно может подсказать причину.</summary>
+internal sealed class DataBundleExportException(DataBundleError error, Exception? inner = null)
+    : IOException(Loc.Get(error == DataBundleError.EmptyArchive
+        ? "S.Bundle.Export.Empty"
+        : DataBundle.ErrorKey(error)), inner)
+{
+    public DataBundleError Error { get; } = error;
+}
+
 /// <summary>
 /// Сборка архива с данными пользователя.
 /// </summary>
@@ -79,11 +88,7 @@ public sealed class DataBundleExporter
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(archivePath);
 
-        // Файлы читаются мимо хранилищ: отложенная запись настроек (ползунок оформления) иначе
-        // не попала бы в архив. Резервная копия идёт этим же путём.
-        AppSettingsStore.FlushAll();
-
-        var sources = Collect(categories, cancellationToken);
+        var sources = Collect(categories, cancellationToken, flushSettings: true);
         var manifest = new DataBundleManifest
         {
             AppVersion = AppVersion(),
@@ -92,10 +97,12 @@ public sealed class DataBundleExporter
             Categories = DataBundle.All.Where(c => categories.HasFlag(c)).ToList()
         };
 
-        var temporary = archivePath + ".tmp";
+        // Удалять при сбое можно только созданный нами файл, поэтому открываем его до try.
+        var temporary = Path.Combine(Path.GetDirectoryName(archivePath) ?? "", $".{Guid.NewGuid():N}.tmp");
+        var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None);
         try
         {
-            using (var file = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+            using (file)
             {
                 // Optimal, а не SmallestSize: чаты — это в основном base64 вложений, где разница
                 // между уровнями сжатия исчисляется процентами, а временем — минутами.
@@ -126,6 +133,11 @@ public sealed class DataBundleExporter
                     });
                 }
 
+                if (manifest.Entries.Count == 0)
+                {
+                    throw new DataBundleExportException(DataBundleError.EmptyArchive);
+                }
+
                 var description = archive.CreateEntry(DataBundle.ManifestName, CompressionLevel.Optimal);
                 using var writer = new StreamWriter(description.Open(), new UTF8Encoding(false));
                 writer.Write(JsonSerializer.Serialize(manifest, DataBundle.Json));
@@ -154,7 +166,7 @@ public sealed class DataBundleExporter
         long Bytes,
         byte[]? Payload = null);
 
-    private List<Source> Collect(DataCategory categories, CancellationToken cancellationToken)
+    private List<Source> Collect(DataCategory categories, CancellationToken cancellationToken, bool flushSettings = false)
     {
         var sources = new List<Source>();
         if (categories == DataCategory.None || !Directory.Exists(_root))
@@ -167,11 +179,13 @@ public sealed class DataBundleExporter
 
         // Активный профиль — в корень архива, чем бы он ни был. Так его чаты приезжают к
         // получателю как чаты того профиля, под которым тот работает.
-        AddFolder(sources, activeRoot, DataBundle.DataPrefix, "", "", categories, cancellationToken);
+        var isDefault = ProfileStore.IsDefault(_activeProfileId);
+        var activeCategories = isDefault ? categories : categories & ~DataCategory.Languages;
+        AddFolder(sources, activeRoot, DataBundle.DataPrefix, "", "", activeCategories, cancellationToken, flushSettings);
 
         // Языки общие для всех профилей и лежат только в корне данных, поэтому у неосновного
         // активного профиля их надо забрать отдельным проходом — в его папке их нет.
-        if (!ProfileStore.IsDefault(_activeProfileId))
+        if (!isDefault)
         {
             AddFolder(
                 sources,
@@ -180,7 +194,8 @@ public sealed class DataBundleExporter
                 "languages/",
                 "",
                 categories & DataCategory.Languages,
-                cancellationToken);
+                cancellationToken,
+                flushSettings);
         }
 
         if (!categories.HasFlag(DataCategory.Profiles))
@@ -223,7 +238,8 @@ public sealed class DataBundleExporter
                 // если активен не он, папка languages лежит прямо в его корне данных, и без
                 // этой оговорки переводы попали бы в архив дважды.
                 categories & ~DataCategory.Languages,
-                cancellationToken);
+                cancellationToken,
+                flushSettings);
         }
 
         return sources;
@@ -241,11 +257,31 @@ public sealed class DataBundleExporter
         string classifyPrefix,
         string profileId,
         DataCategory categories,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool flushSettings)
     {
         if (categories == DataCategory.None || !Directory.Exists(folder))
         {
             return;
+        }
+
+        var hasPendingSettings = false;
+        if (categories.HasFlag(DataCategory.Settings))
+        {
+            var store = new AppSettingsStore(folder);
+            if (flushSettings)
+            {
+                // В отличие от тихого сброса при выходе, здесь ошибка должна остановить экспорт.
+                store.Flush();
+            }
+            else if (store.PendingText is { } text)
+            {
+                // Сводка ничего не записывает. Учитываем и первую запись, и замену старого
+                // файла, включая метку UTF-8, которую добавит AppDataFile.WriteAtomic.
+                hasPendingSettings = true;
+                var size = Encoding.UTF8.Preamble.Length + Encoding.UTF8.GetByteCount(text);
+                sources.Add(new Source(store.FilePath, archivePrefix + "settings.json", DataCategory.Settings, profileId, size));
+            }
         }
 
         foreach (var file in FileWalk.Files(folder, cancellationToken))
@@ -267,12 +303,13 @@ public sealed class DataBundleExporter
 
             // Реестр профилей едет отдельно, прочитанным из хранилища (см. Collect): забрать его
             // здесь заодно значило бы положить в архив вторую копию того же файла.
-            if (string.Equals(relative, "profiles.json", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(relative, "profiles.json", StringComparison.OrdinalIgnoreCase) ||
+                (hasPendingSettings && string.Equals(relative, "settings.json", StringComparison.OrdinalIgnoreCase)))
             {
                 continue;
             }
 
-            if (category == DataCategory.Appearance && !IsAllowedImage(file.Name, file.Length))
+            if (category == DataCategory.Appearance && file.Length > DataBundle.MaxImageBytes)
             {
                 continue;
             }
@@ -302,16 +339,14 @@ public sealed class DataBundleExporter
         return DataBundle.All.Count;
     }
 
-    private static bool IsAllowedImage(string name, long bytes) =>
-        bytes <= DataBundle.MaxImageBytes && DataBundle.IsSupportedImageName(name);
-
     private static int CountItems(DataCategory category, IEnumerable<Source> sources) => category switch
     {
-        // Индекс — служебный файл, человек считает чатами переписки. Память и дневник Розы едут
-        // в той же категории, но чатами не считаются.
+        // Человек считает чатами переписки. Индекс, раскладка, память и дневник Розы
+        // едут в той же категории, но чатами не считаются.
         DataCategory.Chats => sources.Count(source =>
-            !source.ArchivePath.EndsWith("/index.json", StringComparison.Ordinal) &&
-            !source.ArchivePath.Contains("/" + FoxData.FolderName + "/", StringComparison.Ordinal)),
+            !source.ArchivePath.EndsWith("/index.json", StringComparison.OrdinalIgnoreCase) &&
+            !source.ArchivePath.EndsWith("/" + ChatOrganizer.FileName, StringComparison.OrdinalIgnoreCase) &&
+            !source.ArchivePath.Contains("/" + FoxData.FolderName + "/", StringComparison.OrdinalIgnoreCase)),
         _ => sources.Count()
     };
 
@@ -329,9 +364,33 @@ public sealed class DataBundleExporter
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Файл занят или исчез между обходом и чтением — обычное дело на живой папке.
-            // Пропустить один файл лучше, чем уронить весь экспорт.
+            // Живые журналы и чаты могут исчезнуть между обходом и чтением. Потеря выбранных
+            // настроек критична: неполная копия могла бы заменить последнюю исправную.
+            if (source.Category == DataCategory.Settings)
+            {
+                throw new DataBundleExportException(DataBundleError.Unreadable, ex);
+            }
+
             return null;
+        }
+
+        if (source.Category == DataCategory.Settings &&
+            string.Equals(Path.GetFileName(source.SourcePath), "settings.json", StringComparison.OrdinalIgnoreCase))
+        {
+            // Проверяем именно те байты, которые попадут в архив. Load() мог бы вместо них
+            // вернуть запасную копию или заводские значения.
+            using var reader = new StreamReader(new MemoryStream(bytes, writable: false));
+            try
+            {
+                if (!AppSettingsStore.IsReadable(reader.ReadToEnd()))
+                {
+                    throw new DataBundleExportException(DataBundleError.Unreadable);
+                }
+            }
+            catch (JsonException ex)
+            {
+                throw new DataBundleExportException(DataBundleError.Unreadable, ex);
+            }
         }
 
         return source.Category switch

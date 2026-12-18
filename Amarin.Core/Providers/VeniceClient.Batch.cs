@@ -8,8 +8,6 @@ namespace Amarin.Core;
 
 public sealed partial class VeniceClient
 {
-    // ───────────────────────── пакетная очередь OpenRouter ─────────────────────────
-
     /// <summary>
     /// Перерыв между опросами заявки. Подменяется в тестах: иначе каждая проверка ожидания
     /// стоила бы несколько настоящих секунд.
@@ -282,7 +280,6 @@ public sealed partial class VeniceClient
         }
     }
 
-    /// <summary>Состояние заявки строкой для человека: сам статус и сколько запросов готово.</summary>
     private static string Describe(OpenRouterBatchObject batch)
     {
         var status = Loc.Get("S.Batch.Status." + (batch.Status ?? "").Trim().ToLowerInvariant(), "");

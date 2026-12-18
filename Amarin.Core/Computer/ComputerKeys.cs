@@ -106,7 +106,6 @@ internal static class ComputerKeys
         return ordered;
     }
 
-    /// <summary>Сочетание одной строкой: «ctrl+shift+s».</summary>
     public static string Join(IReadOnlyList<string> chord) => string.Join('+', chord);
 
     public static bool IsModifier(string name) => Modifiers.Contains(name);

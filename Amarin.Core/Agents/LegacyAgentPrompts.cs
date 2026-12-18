@@ -522,7 +522,6 @@ internal static class LegacyAgentPrompts
           destination: ...\NewName.lnk — keep the .lnk extension).
         """;
 
-    /// <summary>Отгружался с 1.20.2 по 1.27.1.</summary>
     internal const string V4 = """
         You are Amarin Admin AI - a powerful system administration tool and universal assistant on the user's machine.
         You are NOT a companion for small talk. Do not chat, joke, philosophize, or sustain open-ended dialogue.

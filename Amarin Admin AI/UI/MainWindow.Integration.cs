@@ -176,8 +176,6 @@ namespace Amarin.UI
             }
         }
 
-        // ───────────────────────── трей (G1) ─────────────────────────
-
         private void ApplyTray(WindowsIntegrationSettings settings)
         {
             if (settings.ShowTrayIcon && _tray is null && !Exit.Exiting && IsRealApp)
@@ -330,8 +328,6 @@ namespace Amarin.UI
             menu.IsOpen = true;
         }
 
-        // ───────────────────────── уведомления (G4) ─────────────────────────
-
         /// <summary>
         /// Одна точка для всех уведомлений: своя карточка или системное — через значок в трее.
         /// Без значка системное уведомление показать нечем, и тогда — карточка.
@@ -402,7 +398,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Сколько держится строка программы под полем ввода.</summary>
         internal static readonly TimeSpan StatusNoteDuration = TimeSpan.FromSeconds(12);
 
         private string? _statusNote;
@@ -462,8 +457,6 @@ namespace Amarin.UI
                 () => { },
                 warning: true);
         }
-
-        // ───────────────────────── глобальные сочетания (G2) ─────────────────────────
 
         private void RegisterGlobalHotkeys(WindowsIntegrationSettings settings)
         {
@@ -600,9 +593,6 @@ namespace Amarin.UI
             FocusMessageInput();
         }
 
-        // ───────────────────────── действия запуска и список переходов (G6) ─────────────────────────
-
-        /// <summary>Действие из командной строки, второго запуска, меню трея или списка переходов.</summary>
         internal void RunStartupAction(StartupAction action, string? chatId, string? askPath)
         {
             if (action is not (StartupAction.Tray or StartupAction.Wake))

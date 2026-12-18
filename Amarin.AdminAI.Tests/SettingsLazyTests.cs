@@ -109,7 +109,6 @@ public sealed class SettingsLazyTests : IDisposable
         Assert.Equal(SettingsNavNames.All.Length, pages);
         Assert.Equal(Visibility.Collapsed, overlay);
 
-        // Тяжёлое содержимое подстраниц прогрев достраивает своими порциями.
         Assert.Equal(ThemeCatalog.Presets.Count, themes);
         Assert.Equal(HotkeyMap.All.Count, hotkeys);
     }
@@ -324,7 +323,6 @@ public sealed class SettingsLazyTests : IDisposable
                 var page = window.SettingsUi.Page<SettingsDataPage>();
                 var idle = page.UsageSummaryText.Text;
 
-                // Тем же путём, что щелчок по строке «›».
                 page.CareLinkRow.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
                 return (idle, page.UsageSummaryText.Text);
             }

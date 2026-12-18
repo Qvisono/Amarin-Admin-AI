@@ -79,7 +79,6 @@ public sealed class PromptCacheTests
         return (new VeniceClient(new HttpClient(recorder), options) { ResolveModelInfo = _ => info }, recorder, spent);
     }
 
-    /// <summary>Клиент своего сервера: адрес и протоколы едут вместе с ключом.</summary>
     private static (VeniceClient Client, Recorder Recorder) BuildServer(
         ProviderEndpoint endpoint,
         Func<HttpRequestMessage, string, HttpResponseMessage> script,
@@ -181,8 +180,6 @@ public sealed class PromptCacheTests
 
     private static int Marks(string json) => MarkedBlocks(Body(json)).Count;
 
-    // ───────────────────────── метки Anthropic ─────────────────────────
-
     /// <summary>
     /// Системный промпт — общая часть чатов и агентов; конец истории и последний ответ модели —
     /// начало следующего запроса. Верхнее поле ставило только метку конца.
@@ -261,8 +258,6 @@ public sealed class PromptCacheTests
         return string.Join("\n", copy.Take(count).Select(message => message!.ToJsonString()));
     }
 
-    // ───────────────────────── метки OpenAI-формы ─────────────────────────
-
     [Fact]
     public void Marks_leave_the_list_they_were_given_and_every_other_message_alone()
     {
@@ -309,8 +304,6 @@ public sealed class PromptCacheTests
         Assert.Equal(JsonValueKind.Array, marked[0].Content!.Value.ValueKind);
         Assert.Equal(JsonValueKind.String, marked[1].Content!.Value.ValueKind);
     }
-
-    // ───────────────────────── что уходит каждому провайдеру ─────────────────────────
 
     public static TheoryData<string, string> KeyFieldProviders => new()
     {
@@ -447,8 +440,6 @@ public sealed class PromptCacheTests
         Assert.False(recorder.Requests[0].Headers.Contains("anthropic-beta"));
     }
 
-    // ───────────────────────── отказ полям кэша ─────────────────────────
-
     [Fact]
     public async Task A_refused_key_is_dropped_and_the_reasoning_stays()
     {
@@ -528,8 +519,6 @@ public sealed class PromptCacheTests
         Assert.Null(Body(recorder.Bodies[1])["output_config"]);
         Assert.Equal(2, Marks(recorder.Bodies[1]));
     }
-
-    // ───────────────────────── токены и цена ─────────────────────────
 
     [Theory]
     [InlineData("""{"prompt_tokens":10,"prompt_tokens_details":{"cached_tokens":7,"cache_write_tokens":2}}""", 7, 2)]
@@ -676,8 +665,6 @@ public sealed class PromptCacheTests
         Assert.Equal(0.2m, model.ModelSpec?.Pricing?.CacheInput?.Usd);
         Assert.Equal(2.5m, model.ModelSpec?.Pricing?.CacheWrite?.Usd);
     }
-
-    // ───────────────────────── чат и агент ─────────────────────────
 
     private static AppSettings QuietSettings()
     {

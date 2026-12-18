@@ -70,19 +70,16 @@ internal sealed class ComputerStage : IComputerStage
         _confirmations.Changed += OnQueueChanged;
     }
 
-    /// <summary>Плашка — для тестов и снимков.</summary>
     internal ComputerBar? Bar => _bar;
 
     /// <summary>Длина отсчёта; тесты укорачивают её, чтобы не ждать настоящие десять секунд.</summary>
     internal TimeSpan CountdownTime { get; init; } = Countdown;
 
-    /// <summary>Идёт ли сейчас управление.</summary>
     internal bool Active => _active is not null && !_counting;
 
     /// <summary>Идёт ли отсчёт перед началом без человека — тестам.</summary>
     internal bool Counting => _counting;
 
-    /// <summary>Отписывается от очереди: окно сменило службы (другой профиль).</summary>
     public void Detach()
     {
         _confirmations.Changed -= OnQueueChanged;
@@ -217,8 +214,6 @@ internal sealed class ComputerStage : IComputerStage
         });
     }
 
-    // ───────────────────────── отсчёт ─────────────────────────
-
     private async Task<bool> CountDownAsync(ComputerStart start, CancellationToken cancellationToken)
     {
         var decision = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -245,8 +240,6 @@ internal sealed class ComputerStage : IComputerStage
             _decision = null;
         }
     }
-
-    // ───────────────────────── вопросы ─────────────────────────
 
     /// <summary>Вопрос о нажатии этого чата, пока идёт управление, — плашке.</summary>
     private bool Takes(string? sessionId, DangerousActionInfo info) =>
@@ -338,8 +331,6 @@ internal sealed class ComputerStage : IComputerStage
         }
     }
 
-    // ───────────────────────── кнопки плашки ─────────────────────────
-
     private void OnPrimary()
     {
         switch (_bar?.Mode)
@@ -372,8 +363,6 @@ internal sealed class ComputerStage : IComputerStage
                 break;
         }
     }
-
-    // ───────────────────────── окно программы ─────────────────────────
 
     private void MinimizeMain()
     {
@@ -426,8 +415,6 @@ internal sealed class ComputerStage : IComputerStage
     }
 
     private void Later(Action action) => _main.Dispatcher.BeginInvoke(action, DispatcherPriority.Normal);
-
-    // ───────────────────────── мониторы ─────────────────────────
 
     private static ScreenRect WorkAreaOf(IntPtr window) =>
         window == IntPtr.Zero

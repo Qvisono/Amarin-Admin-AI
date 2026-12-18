@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              KeyboardNavigation.TabNavigation="Cycle"
              PreviewKeyDown="Overlay_PreviewKeyDown">
-    <!-- Общие стили диалогов подключены здесь же: StaticResource разбирается до вставки в окно. -->
+
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

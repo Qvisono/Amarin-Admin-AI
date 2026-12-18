@@ -51,7 +51,6 @@ internal sealed class SchtasksDeferredWake : IDeferredWake
     /// <summary>Почему Планировщик отказал в последний раз; null — всё поставлено.</summary>
     public string? Problem { get; private set; }
 
-    /// <summary>Отказ появился или прошёл.</summary>
     public event Action? ProblemChanged;
 
     public void Reconcile(bool pending, DateTime? dueUtc)

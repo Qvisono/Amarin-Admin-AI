@@ -6,7 +6,6 @@ using Amarin.Tools;
 
 namespace Amarin.Core;
 
-/// <summary>Шаг плана агента: что он сделает, каким инструментом и меняет ли это систему.</summary>
 public sealed record PlanStep(
     string Description,
     string Tool,
@@ -27,7 +26,6 @@ public sealed class AgentPlan
     public int ChangingSteps => Steps.Count(step => step.ChangesSystem);
 }
 
-/// <summary>Что решил человек о плане.</summary>
 public enum PlanVerdict
 {
     Execute,
@@ -65,7 +63,6 @@ internal static partial class AgentPlans
     /// <summary>Сколько шагов имеет смысл показывать человеку: длиннее — это уже не план.</summary>
     public const int MaxSteps = 30;
 
-    /// <summary>Поля аргументов, в которых живёт цель вызова.</summary>
     internal static readonly string[] TargetFields =
     [
         "path", "service_name", "name", "adapter", "instance_id", "hostname", "task_name", "user", "group",
@@ -155,7 +152,6 @@ internal static partial class AgentPlans
         return plan.Steps.Count == 0 ? null : plan;
     }
 
-    /// <summary>Покрывает ли одобренный план этот вызов.</summary>
     public static bool Covers(AgentPlan plan, string toolName, JsonElement arguments) =>
         plan.Steps.Any(step => Covers(step, toolName, arguments));
 
@@ -220,7 +216,6 @@ internal static partial class AgentPlans
     private static partial Regex Whitespace();
 }
 
-/// <summary>Для каких уровней агента включён план.</summary>
 internal static class AgentPlanSettings
 {
     public static readonly string[] AllTiers = [ChatCommands.Lite, ChatCommands.Fast, ChatCommands.Heavy];
@@ -251,7 +246,6 @@ internal static class AgentPlanSettings
     }
 }
 
-/// <summary>Просьба рассмотреть план: чей, какой и куда ответить.</summary>
 internal sealed class PlanReviewRequest
 {
     public required string AgentLabel { get; init; }

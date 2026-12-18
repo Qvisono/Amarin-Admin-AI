@@ -39,7 +39,6 @@ internal sealed class FileToolState
     /// </summary>
     public AiDocumentBook? Documents { get; init; }
 
-    /// <summary>Модель прочла файл в этом чате: запомнить, каким он был.</summary>
     public void NoteRead(string? session, string path) => Remember(session, path);
 
     /// <summary>Читала или писала ли модель этот файл в этом чате, каким бы он ни стал с тех пор.</summary>

@@ -35,7 +35,6 @@ public partial class HotkeyField : UserControl
     /// <summary>Человек назначил новое сочетание или вернул заводское.</summary>
     public event EventHandler<string>? GestureChanged;
 
-    /// <summary>Назначенное сейчас сочетание в каноническом виде.</summary>
     public string Gesture => _gesture;
 
     /// <summary>Ставит показываемое сочетание, не поднимая <see cref="GestureChanged"/>.</summary>
@@ -115,9 +114,6 @@ public partial class HotkeyField : UserControl
         e.Handled = true;
     }
 
-    /// <summary>
-    /// Принимает нажатие в режиме записи.
-    /// </summary>
     /// <remarks>
     /// Отдельно от обработчика ради тестов: <c>Keyboard.Modifiers</c> в поднятом
     /// <c>RaiseEvent</c> событии не подделать, и нажатие с Ctrl через события не изобразить.

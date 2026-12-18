@@ -29,13 +29,10 @@ internal sealed partial class FoxStage
 
     private sealed record Chomp(Image Top, Image Bottom, Point At, TimeSpan Start);
 
-    /// <summary>Значок эмоции сейчас над головой — тестам.</summary>
     internal bool EmoteShown => _emote is { Visibility: Visibility.Visible };
 
-    /// <summary>Волны дрожи сейчас по бокам — тестам.</summary>
     internal bool TrembleShown => _trembleLeft is { Visibility: Visibility.Visible };
 
-    /// <summary>Зубы куся сейчас в слое — тестам.</summary>
     internal bool ChompShown => _chomp is not null;
 
     /// <summary>Значок эмоции над головой на <paramref name="ms"/>.</summary>

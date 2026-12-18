@@ -39,9 +39,11 @@ public sealed record DataImportResult(
 {
     public bool Ok => Error == DataBundleError.None;
 
+    public bool LayoutChanged { get; init; }
+
     public bool ChangedAnything =>
         ChatsAdded > 0 || ChatsReplaced > 0 || ProfilesAdded > 0 ||
-        LanguagesAdded > 0 || SettingsChanged || AppearanceChanged;
+        LanguagesAdded > 0 || SettingsChanged || AppearanceChanged || LayoutChanged;
 
     public static DataImportResult Failed(DataBundleError error) =>
         new(error, 0, 0, 0, 0, false, false, 0);
@@ -139,7 +141,6 @@ public sealed class DataBundleImporter
             manifest.ActiveProfileId);
     }
 
-    /// <summary>Раскладывает выбранные категории. Первая фаза — всё или ничего.</summary>
     public DataImportResult Apply(
         string archivePath,
         DataCategory categories,
@@ -174,8 +175,6 @@ public sealed class DataBundleImporter
             TryDeleteFolder(staging);
         }
     }
-
-    // ───────────────────────── опись ─────────────────────────
 
     private (DataBundleManifest? Manifest, DataBundleError Error) ReadManifest(string archivePath)
     {
@@ -256,8 +255,6 @@ public sealed class DataBundleImporter
             return (null, DataBundleError.Unreadable);
         }
     }
-
-    // ───────────────────────── фаза 1: распаковка ─────────────────────────
 
     /// <summary>
     /// Раскладывает архив во временную папку, проверяя каждую запись.
@@ -341,9 +338,6 @@ public sealed class DataBundleImporter
         return DataBundleError.None;
     }
 
-    /// <summary>
-    /// Читает запись архива с жёстким потолком.
-    /// </summary>
     /// <remarks>
     /// Ручной цикл, а не CopyTo, и счёт по реально прочитанным байтам, а не по
     /// <c>entry.Length</c>: заголовок ZIP пишет тот, кто собрал архив, и соврать в нём ничего не
@@ -379,8 +373,6 @@ public sealed class DataBundleImporter
         return buffer.ToArray();
     }
 
-    // ───────────────────────── фаза 2: раскладка ─────────────────────────
-
     private DataImportResult Distribute(
         string staging,
         DataCategory categories,
@@ -395,6 +387,10 @@ public sealed class DataBundleImporter
 
         var state = new ImportState();
         var registry = _profiles.Load();
+        // Замена пересобирает реестр. Папки профилей, которые уже были у человека,
+        // при этом остаются прежними и должны сохранить местные настройки защиты.
+        var existingRoots = registry.Profiles.Select(p => _profiles.DataRootFor(p.Id))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         // Профили идут первыми: пока не известно, под каким id ляжет чужой профиль, непонятно и
         // в какую папку раскладывать его чаты.
@@ -425,7 +421,7 @@ public sealed class DataBundleImporter
                     root,
                     categories,
                     mode,
-                    isNewProfile: true,
+                    isNewProfile: !existingRoots.Contains(root) && !new AppSettingsStore(root).Exists,
                     new SpendLedger(root),
                     liveAudit: null,
                     state,
@@ -447,12 +443,9 @@ public sealed class DataBundleImporter
             state.SettingsChanged,
             state.AppearanceChanged,
             state.Skipped,
-            state.JobsImported);
+            state.JobsImported) { LayoutChanged = state.LayoutChanged };
     }
 
-    /// <summary>
-    /// Заводит приехавшие профили и возвращает карту «id в архиве — id на этой машине».
-    /// </summary>
     private Dictionary<string, string> ApplyProfiles(
         string data,
         ProfileRegistry registry,
@@ -472,8 +465,14 @@ public sealed class DataBundleImporter
             return map;
         }
 
+        if (!ProfileStore.IsValidRegistry(incoming))
+        {
+            state.Skipped++;
+            return map;
+        }
+
         var mine = _profiles.Active(registry);
-        var kept = registry.Profiles.ToDictionary(p => p.Id, StringComparer.Ordinal);
+        var kept = registry.Profiles.ToDictionary(p => p.Id, StringComparer.OrdinalIgnoreCase);
 
         if (mode == DataImportMode.Replace)
         {
@@ -514,9 +513,6 @@ public sealed class DataBundleImporter
         return map;
     }
 
-    /// <summary>
-    /// Свободный id для приехавшего профиля.
-    /// </summary>
     /// <remarks>
     /// Совпадение id ломает <see cref="ProfileStore.DataRootFor"/> — два разных профиля указали бы
     /// в одну папку. Id <c>default</c> не берут никогда: его папка — это сам корень данных, где
@@ -525,7 +521,7 @@ public sealed class DataBundleImporter
     private static string TakeId(string archiveId, ProfileRegistry registry)
     {
         var taken = ProfileStore.IsDefault(archiveId) ||
-                    registry.Profiles.Any(p => p.Id == archiveId);
+                    registry.Profiles.Any(p => string.Equals(p.Id, archiveId, StringComparison.OrdinalIgnoreCase));
 
         return taken ? Guid.NewGuid().ToString("N")[..12] : archiveId;
     }
@@ -669,7 +665,6 @@ public sealed class DataBundleImporter
         new AuditLog(targetRoot) { Encrypt = () => encrypt }.Merge(incoming);
     }
 
-    /// <summary>Хранит ли профиль в этой папке переписку зашифрованной.</summary>
     internal static bool EncryptsAtRest(string targetRoot) =>
         new AppSettingsStore(targetRoot).Load().EncryptChats;
 
@@ -689,21 +684,42 @@ public sealed class DataBundleImporter
         // получить из архива переписку открытым текстом.
         var encrypt = EncryptsAtRest(targetRoot);
         var store = new ChatStore(targetRoot) { Encrypt = () => encrypt };
+        var layoutPath = Path.Combine(source, ChatOrganizer.FileName);
+        var layout = ReadJson<ChatOrganizer.State>(layoutPath, state);
+        if (layout is not null && !ChatOrganizer.IsValid(layout))
+        {
+            state.Skipped++;
+            layout = null;
+        }
+
+        var chatIds = new Dictionary<string, string>(StringComparer.Ordinal);
         if (mode == DataImportMode.Replace)
         {
+            // Старые архивы бывают без раскладки. Повреждённая раскладка не должна
+            // привести к удалению исправной вместе с чатами.
+            if (layout is null && File.Exists(layoutPath))
+            {
+                throw new IOException(Loc.Get("S.Bundle.Error.Unreadable"));
+            }
+
             store.DeleteAll();
+        }
+        else if (!store.IndexReadable())
+        {
+            throw new IOException(Loc.Get("S.Bundle.Error.Unreadable"));
         }
 
         // Индекс — справочник: IsPinned живёт только в нём, в файле самого чата закрепления нет.
         var index = ReadJson<ChatIndex>(Path.Combine(source, "index.json"), state);
-        var pinned = index?.Items.Where(item => item.IsPinned).Select(item => item.Id).ToHashSet(StringComparer.Ordinal)
+        var pinned = index?.Items?.Where(item => item is { IsPinned: true }).Select(item => item.Id).ToHashSet(StringComparer.Ordinal)
                      ?? [];
 
         foreach (var file in Directory.EnumerateFiles(source, "*.json"))
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (string.Equals(Path.GetFileName(file), "index.json", StringComparison.OrdinalIgnoreCase))
+            if (ChatOrganizer.IsLayout(file) ||
+                string.Equals(Path.GetFileName(file), "index.json", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
@@ -715,7 +731,10 @@ public sealed class DataBundleImporter
                 continue;
             }
 
-            if (string.IsNullOrWhiteSpace(session.Id))
+            // Имя проверено при распаковке. Внутренний id должен относиться к тому же
+            // файлу, иначе он может подменить раскладку или чужой чат.
+            if (string.IsNullOrWhiteSpace(session.Id) ||
+                !string.Equals(session.Id, Path.GetFileNameWithoutExtension(file), StringComparison.OrdinalIgnoreCase))
             {
                 state.Skipped++;
                 continue;
@@ -724,7 +743,8 @@ public sealed class DataBundleImporter
             var archiveId = session.Id;
             var replaced = false;
 
-            if (mode == DataImportMode.Merge && store.TryLoad(session.Id) is not null)
+            // Занятый или не расшифрованный чат тоже занимает своё имя.
+            if (mode == DataImportMode.Merge && File.Exists(Path.Combine(targetRoot, "chats", Path.GetFileName(file))))
             {
                 // Отличить «мой же чат, который я сам экспортировал» от «чужой чат с тем же id»
                 // нельзя, а перезаписать свой разговор чужим — худший из исходов. Приём тот же,
@@ -738,6 +758,7 @@ public sealed class DataBundleImporter
             }
 
             store.Save(session);
+            chatIds[archiveId] = session.Id;
             if (pinned.Contains(archiveId))
             {
                 store.SetPinned(session.Id, true);
@@ -755,7 +776,15 @@ public sealed class DataBundleImporter
 
         // Хранилище пишет в фоне, а это хранилище тут же выбрасывается: без этого импорт
         // возвращал бы «готово» ещё до того, как чаты легли на диск.
-        store.Flush();
+        if (!store.TryFlush())
+        {
+            throw new IOException(Loc.Get("S.Bundle.Error.WriteFailed"));
+        }
+
+        if (layout is not null)
+        {
+            state.LayoutChanged |= ChatOrganizer.Restore(targetRoot, layout, chatIds, encrypt, replace: mode == DataImportMode.Replace);
+        }
     }
 
     /// <summary>
@@ -832,6 +861,7 @@ public sealed class DataBundleImporter
 
         // «Подтверждать всё автоматически» — осознанный выбор человека, а не чужого файла.
         incoming.ApprovalMode = mine.ApprovalMode;
+        incoming.SynGuardEnabled = mine.SynGuardEnabled;
 
         // Выключенные инструменты — та же защита: архив с чужой машины не должен молча включить
         // то, что здесь выключили.
@@ -868,9 +898,6 @@ public sealed class DataBundleImporter
         state.SettingsChanged = true;
     }
 
-    /// <summary>
-    /// Библиотека заготовок основного промпта.
-    /// </summary>
     /// <remarks>
     /// В слиянии совпавшие заготовки пропускаются дважды: по <c>Id</c> — это «я экспортировал,
     /// переустановил Windows и вернул своё», и по паре «имя + текст» — это одна и та же
@@ -1198,9 +1225,6 @@ public sealed class DataBundleImporter
         }
     }
 
-    /// <summary>
-    /// Траты за всё время — по файлу на ключ, слиянием по суткам (<see cref="SpendLedger.MergeInto"/>).
-    /// </summary>
     /// <remarks>
     /// Кэша истории Venice (<c>&lt;отпечаток&gt;.json</c>) в архиве нет — он скачивается заново;
     /// файл с именем не того вида подложен и пропускается.
@@ -1226,6 +1250,13 @@ public sealed class DataBundleImporter
             {
                 state.SettingsChanged = true;
             }
+        }
+
+        // При повторном импорте слияние может уже ничего не добавить, хотя предыдущая
+        // запись осталась только в памяти. Проверяем и этот случай перед сменой профиля.
+        if (!ledger.TryFlush())
+        {
+            throw new IOException(Loc.Get("S.Profile.FlushFailed"));
         }
     }
 
@@ -1307,8 +1338,6 @@ public sealed class DataBundleImporter
         }
     }
 
-    // ───────────────────────── мелочи ─────────────────────────
-
     /// <summary>Счётчики по ходу дела: тащить их семью out-параметрами было бы нечитаемо.</summary>
     private sealed class ImportState
     {
@@ -1320,6 +1349,7 @@ public sealed class DataBundleImporter
         public bool AppearanceChanged;
         public int Skipped;
         public int JobsImported;
+        public bool LayoutChanged;
     }
 
     /// <summary>Разбирает файл из временной папки. Битый — не авария, а «пропущено».</summary>
@@ -1371,6 +1401,7 @@ public sealed class DataBundleImporter
         {
             DataCategory.Chats => entries.Count(entry =>
                 !entry.Path.EndsWith("/index.json", StringComparison.Ordinal) &&
+                !entry.Path.EndsWith("/" + ChatOrganizer.FileName, StringComparison.OrdinalIgnoreCase) &&
                 !entry.Path.Contains("/" + FoxData.FolderName + "/", StringComparison.Ordinal)),
             _ => entries.Count()
         };

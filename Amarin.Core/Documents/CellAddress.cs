@@ -3,7 +3,6 @@ namespace Amarin.Core;
 /// <summary>Адреса ячеек Excel: <c>B7</c>, столбцы буквами (<c>A</c> = 1, <c>AA</c> = 27), диапазоны <c>A1:F50</c>.</summary>
 internal static class CellAddress
 {
-    /// <summary>Последний столбец Excel — XFD.</summary>
     public const int MaxColumn = 16_384;
 
     public const int MaxRow = 1_048_576;

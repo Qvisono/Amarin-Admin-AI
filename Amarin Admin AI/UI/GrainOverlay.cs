@@ -70,7 +70,6 @@ internal sealed class GrainOverlay : IDisposable
         return Math.Clamp(settings.Grain ?? ThemeManager.Current.Grain, 0.0, 1.0);
     }
 
-    /// <summary>Тайл шума. Один на процесс, замороженный: он одинаков для всех тем и окон.</summary>
     public static BitmapSource Noise => _noise ??= BuildNoise();
 
     public void Apply(AppearanceSettings settings)

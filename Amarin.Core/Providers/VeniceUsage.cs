@@ -2,8 +2,6 @@ using System.Text.Json.Serialization;
 
 namespace Amarin.Core;
 
-// ───────────────────────── billing/usage-history ─────────────────────────
-
 /// <summary>
 /// Страница журнала трат Venice.
 /// </summary>
@@ -21,7 +19,6 @@ public sealed class VeniceUsagePage
     public string? NextCursor { get; init; }
 }
 
-/// <summary>Одно списание: столько-то такой-то валюты за такой-то товар.</summary>
 public sealed class VeniceUsageRecord
 {
     /// <summary>
@@ -31,7 +28,6 @@ public sealed class VeniceUsageRecord
     [JsonPropertyName("amount")]
     public decimal Amount { get; init; }
 
-    /// <summary><c>USD</c>, <c>DIEM</c> или <c>BUNDLED_CREDITS</c>.</summary>
     [JsonPropertyName("currency")]
     public string? Currency { get; init; }
 
@@ -69,8 +65,6 @@ public sealed class VeniceInferenceDetails
     [JsonPropertyName("inferenceExecutionTime")]
     public double? InferenceExecutionTime { get; init; }
 }
-
-// ───────────────────────── api_keys/rate_limits ─────────────────────────
 
 /// <summary>Остаток и лимиты ключа. Работает с обычным ключом, без прав администратора.</summary>
 public sealed class VeniceRateLimitsResponse

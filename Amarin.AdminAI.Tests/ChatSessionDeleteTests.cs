@@ -10,7 +10,6 @@ namespace Amarin.AdminAI.Tests;
 /// </summary>
 public sealed class ChatSessionDeleteTests
 {
-    /// <summary>Three turns; the middle one answered through a tool call.</summary>
     private static ChatSession ThreeTurns()
     {
         var session = new ChatSession { Id = "s" };

@@ -293,7 +293,6 @@ public sealed class ComputerProcessNameTests
     }
 }
 
-/// <summary>Чистые части исполнения: клавиши, имена типов, виды окон по классу.</summary>
 public sealed class ComputerMappingTests
 {
     [Theory]

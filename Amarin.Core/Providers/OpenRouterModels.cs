@@ -2,8 +2,6 @@ using System.Text.Json.Serialization;
 
 namespace Amarin.Core;
 
-// ───────────────────────── GET /models ─────────────────────────
-
 internal sealed class OpenRouterModelsResponse
 {
     [JsonPropertyName("data")]
@@ -98,8 +96,6 @@ internal sealed class OpenRouterArchitecture
     public string? Tokenizer { get; init; }
 }
 
-// ───────────────────────── GET /key, GET /credits ─────────────────────────
-
 internal sealed class OpenRouterKeyResponse
 {
     [JsonPropertyName("data")]
@@ -142,17 +138,10 @@ internal sealed class OpenRouterCreditsData
     public decimal? TotalUsage { get; init; }
 }
 
-// ───────────────────────── перевод в общий вид ─────────────────────────
-
-/// <summary>
-/// Переводит ответы OpenRouter в те же типы, которыми программа описывает Venice.
-/// </summary>
-/// <remarks>
-/// Так весь остальной код — выпадашка моделей, поиск по ней, чипы «зрение» и «код»,
-/// подсказки, справка о моделях в системном промпте, кольцо контекста и плашка остатка —
-/// продолжает работать без единой правки. Альтернатива, свой тип модели на провайдера,
-/// потребовала бы ветвления в каждом из этих мест.
-/// </remarks>
+// Так весь остальной код — выпадашка моделей, поиск по ней, чипы «зрение» и «код»,
+// подсказки, справка о моделях в системном промпте, кольцо контекста и плашка остатка —
+// продолжает работать без единой правки. Альтернатива, свой тип модели на провайдера,
+// потребовала бы ветвления в каждом из этих мест.
 internal static class OpenRouterMapper
 {
     /// <summary>

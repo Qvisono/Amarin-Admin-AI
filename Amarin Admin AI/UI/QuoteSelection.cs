@@ -300,7 +300,6 @@ internal static class QuoteSelection
         return null;
     }
 
-    /// <summary>Тело ответа внутри построенного сообщения.</summary>
     internal static RichTextBox? FindQuotableBox(DependencyObject root)
     {
         var count = VisualTreeHelper.GetChildrenCount(root);

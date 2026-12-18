@@ -139,8 +139,6 @@ public sealed class ChatExportTests
     public void Only_safe_addresses_survive(string url, bool image, bool safe) =>
         Assert.Equal(safe, ChatExport.IsSafeUrl(url, image));
 
-    // ───────────────────────── отчёт о работе ─────────────────────────
-
     private static ChatSession ChatWithAgent()
     {
         var session = Chat();

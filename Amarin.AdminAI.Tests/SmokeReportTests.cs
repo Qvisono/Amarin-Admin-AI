@@ -3,7 +3,6 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>Прогон инструментов в CI (H6): ключ, пометка SKIP и отчёт для сводки шага.</summary>
 public sealed class SmokeReportTests
 {
     [Fact]

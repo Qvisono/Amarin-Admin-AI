@@ -3,13 +3,8 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Хранилище ключей, когда провайдеров стало два.
-/// </summary>
-/// <remarks>
-/// Цена ошибки здесь — ключ, отправленный не тому серверу: секрет уезжает на посторонний
-/// адрес, а человек видит лишь «ключ не принят».
-/// </remarks>
+// Цена ошибки здесь — ключ, отправленный не тому серверу: секрет уезжает на посторонний
+// адрес, а человек видит лишь «ключ не принят».
 public sealed class ProviderKeyStoreTests : IDisposable
 {
     private const string VeniceKey = "vk-venice-0123456789";
@@ -85,7 +80,6 @@ public sealed class ProviderKeyStoreTests : IDisposable
         Assert.Contains("openRouter", text, StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>Переменная окружения своя у каждого провайдера, и строка в списке тоже.</summary>
     [Fact]
     public void Both_environment_keys_get_their_own_row()
     {

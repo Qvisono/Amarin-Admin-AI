@@ -319,7 +319,8 @@
     <system:String x:Key="S.Bundle.Error.NotOurArchive" xml:space="preserve">This is not an Amarin data archive: it has no manifest.</system:String>
     <system:String x:Key="S.Bundle.Error.TooLarge" xml:space="preserve">The archive is too large, or it would unpack into suspiciously much data.</system:String>
     <system:String x:Key="S.Bundle.Error.Unreadable" xml:space="preserve">Could not read the file. It may be damaged or in use by another program.</system:String>
-    <system:String x:Key="S.Bundle.Error.WriteFailed" xml:space="preserve">Could not write the data to disk. Nothing was changed.</system:String>
+    <system:String x:Key="S.Profile.FlushFailed" xml:space="preserve">Could not save chats or the spending log. Check free disk space and access to profile files, then try again.</system:String>
+    <system:String x:Key="S.Bundle.Error.WriteFailed" xml:space="preserve">Could not save all the data. Check free disk space and file access. Some changes may already have been saved.</system:String>
     <system:String x:Key="S.Bundle.Export" xml:space="preserve">Export</system:String>
     <system:String x:Key="S.Bundle.Export.Desc" xml:space="preserve">Tick what goes into the archive. Without a password it isn't encrypted.</system:String>
     <system:String x:Key="S.Bundle.Export.DialogTitle" xml:space="preserve">Where to save the archive</system:String>
@@ -340,6 +341,7 @@
     <system:String x:Key="S.Bundle.Import.Apply" xml:space="preserve">Import</system:String>
     <system:String x:Key="S.Bundle.Import.Busy" xml:space="preserve">You can import once the reply is finished.</system:String>
     <system:String x:Key="S.Bundle.Import.BusyTitle" xml:space="preserve">A chat is replying</system:String>
+    <system:String x:Key="S.Bundle.Import.Layout" xml:space="preserve">chat folders and tags</system:String>
     <system:String x:Key="S.Bundle.Import.ChatsCount" xml:space="preserve">chats: {0}</system:String>
     <system:String x:Key="S.Bundle.Import.Damaged" xml:space="preserve">The archive is damaged or cut short. It could not be decrypted in full, so nothing was imported.</system:String>
     <system:String x:Key="S.Bundle.Import.DamagedTitle" xml:space="preserve">Can't open the archive</system:String>
@@ -1547,7 +1549,6 @@
     <system:String x:Key="S.Models.VariantFloor" xml:space="preserve">Lowest price</system:String>
     <system:String x:Key="S.Models.VariantExacto" xml:space="preserve">Quality first</system:String>
 
-
     <system:String x:Key="S.Password.Chosen" xml:space="preserve">selected</system:String>
     <system:String x:Key="S.Password.ConfirmAction" xml:space="preserve">Confirm</system:String>
     <system:String x:Key="S.Password.CurrentDesc" xml:space="preserve">Enter the current password to change sign-in.</system:String>
@@ -1740,6 +1741,7 @@
     <system:String x:Key="S.Schedule.BadCap" xml:space="preserve">Enter the cap as a dollar amount, like 0.50.</system:String>
     <system:String x:Key="S.Schedule.BadHours" xml:space="preserve">The interval must be 1 to 168 hours.</system:String>
     <system:String x:Key="S.Schedule.BadTime" xml:space="preserve">Enter the time as HH:mm, such as 09:30.</system:String>
+    <system:String x:Key="S.Schedule.Busy" xml:space="preserve">Wait for the scheduled task to finish and try again.</system:String>
     <system:String x:Key="S.Schedule.CapLabel" xml:space="preserve">Cost cap per run</system:String>
     <system:String x:Key="S.Schedule.ChatTitle" xml:space="preserve">{0} · {1}</system:String>
     <system:String x:Key="S.Schedule.Create" xml:space="preserve">New task</system:String>

@@ -45,7 +45,6 @@
                         </Grid>
                     </Border>
 
-                    <!-- Строк почти две тысячи: список виртуализован, контейнеры переиспользуются. -->
                     <ItemsControl x:Name="Rows" Grid.Row="2" Focusable="False"
                                   VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
                                   VirtualizingPanel.ScrollUnit="Pixel" ScrollViewer.CanContentScroll="True">

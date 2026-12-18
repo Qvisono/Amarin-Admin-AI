@@ -52,7 +52,6 @@ internal static class ContextCompaction
     /// <summary>Сколько последних обменов остаётся дословно, когда человек не выбирал сам.</summary>
     internal const int KeepTurns = 2;
 
-    /// <summary>С какой доли окна кольцо предлагает сжать.</summary>
     internal const double SuggestAt = 0.9;
 
     /// <summary>Сколько знаков переписки уходит на пересказ: дальше берётся конец — он важнее.</summary>
@@ -115,7 +114,6 @@ internal static class ContextCompaction
         return ids;
     }
 
-    /// <summary>Убирает сжатие: история снова уходит модели целиком.</summary>
     public static void Clear(ChatSession session)
     {
         lock (session.Gate)
@@ -312,7 +310,6 @@ internal static class ContextCompaction
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(builder.ToString())))[..24];
     }
 
-    /// <summary>Отпечаток текста и вызовов в сжимаемом участке для проверки во время запроса.</summary>
     public static string SourceFingerprint(ChatSession session, CompactionPlan plan)
     {
         lock (session.Gate)
@@ -362,7 +359,6 @@ internal static class ContextCompaction
         }
     }
 
-    /// <summary>Записывает сжатие в сессию. Кольцо контекста пересчитывает всё заново.</summary>
     public static void Apply(ChatSession session, CompactionPlan plan, string summary)
     {
         lock (session.Gate)

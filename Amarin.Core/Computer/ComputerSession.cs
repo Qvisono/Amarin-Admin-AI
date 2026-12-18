@@ -109,7 +109,6 @@ internal sealed class ComputerSession : IDisposable
 
     public int OwnProcessId { get; }
 
-    /// <summary>Сколько действий уже сделано — номер шага на плашке.</summary>
     public int Steps { get; private set; }
 
     public bool Started { get; private set; }
@@ -172,7 +171,6 @@ internal sealed class ComputerSession : IDisposable
         return text.Length == 0 ? null : text.ToString();
     }
 
-    /// <summary>Id элементов, на которые указывает вызов, в том числе в шагах цепочки.</summary>
     private static IEnumerable<string> TargetIds(JsonElement arguments)
     {
         if (arguments.ValueKind != JsonValueKind.Object)
@@ -243,7 +241,6 @@ internal sealed class ComputerSession : IDisposable
         return null;
     }
 
-    /// <summary>Следующий шаг на плашке.</summary>
     public void Step(string text)
     {
         Steps++;

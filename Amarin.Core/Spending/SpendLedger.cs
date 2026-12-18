@@ -23,7 +23,6 @@ namespace Amarin.Core;
 /// </remarks>
 internal sealed class SpendLedger
 {
-    /// <summary>Папка журналов в папке профиля.</summary>
     internal const string FolderName = "usage";
 
     /// <summary>
@@ -32,10 +31,10 @@ internal sealed class SpendLedger
     /// </summary>
     internal const string FileSuffix = ".local.json";
 
-    /// <summary>Реже трогать диск незачем, чаще — уже слышно на ходу.</summary>
     private static readonly TimeSpan WriteEvery = TimeSpan.FromSeconds(20);
 
     private readonly Lock _gate = new();
+    private readonly Lock _disk = new();
     private readonly Dictionary<string, SpendHistoryFile> _files = new(StringComparer.Ordinal);
     private readonly HashSet<string> _dirty = new(StringComparer.Ordinal);
 
@@ -47,15 +46,18 @@ internal sealed class SpendLedger
 
     public SpendLedger(string root) => _root = root;
 
-    /// <summary>Переезд на другой профиль: у него своя папка и свой журнал.</summary>
     public void UseRoot(string root)
     {
-        Flush();
+        lock (_disk)
         lock (_gate)
         {
+            if (!FlushCore())
+            {
+                throw new IOException(Loc.Get("S.Profile.FlushFailed"));
+            }
+
             _root = root;
             _files.Clear();
-            _dirty.Clear();
             _scanned = false;
         }
     }
@@ -212,9 +214,6 @@ internal sealed class SpendLedger
         return changed;
     }
 
-    /// <summary>
-    /// Слияние двух журналов одного ключа по суткам.
-    /// </summary>
     /// <remarks>
     /// <para>
     /// В журнале лежат суточные корзины без номеров записей, поэтому точного объединения не
@@ -395,7 +394,6 @@ internal sealed class SpendLedger
         return new SpendTotals(keyDay, keyMonth, allDay, allMonth);
     }
 
-    /// <summary>Подгружает журналы всех ключей из папки профиля. Под замком.</summary>
     private void LoadAll()
     {
         if (_scanned)
@@ -516,7 +514,6 @@ internal sealed class SpendLedger
         return duplicates.Count;
     }
 
-    /// <summary>Ключи, которым перенос уже делали, вместе с его отметкой.</summary>
     private List<(string Fingerprint, DateTime BackfilledAt)> BackfilledFiles()
     {
         var marked = new List<(string, DateTime)>();
@@ -677,15 +674,26 @@ internal sealed class SpendLedger
         file.Days.Sort((left, right) => left.Date.CompareTo(right.Date));
     }
 
-    /// <summary>Кладёт на диск всё накопленное. Best-effort, как и остальные файлы рядом.</summary>
-    public void Flush()
+    public void Flush() => TryFlush();
+
+    internal bool TryFlush()
+    {
+        // Пока снимок пишется, можно учитывать следующие ответы. Другой снимок
+        // и смена папки ждут, чтобы старая версия не легла поверх новой.
+        lock (_disk)
+        {
+            return FlushCore();
+        }
+    }
+
+    private bool FlushCore()
     {
         List<(string Fingerprint, string Json)> pending;
         lock (_gate)
         {
             if (_dirty.Count == 0)
             {
-                return;
+                return true;
             }
 
             pending = [];
@@ -701,6 +709,7 @@ internal sealed class SpendLedger
             _lastWrite = DateTime.UtcNow;
         }
 
+        var saved = true;
         foreach (var (fingerprint, json) in pending)
         {
             try
@@ -711,8 +720,16 @@ internal sealed class SpendLedger
             catch (Exception exception) when (
                 exception is IOException or UnauthorizedAccessException or NotSupportedException)
             {
+                lock (_gate)
+                {
+                    _dirty.Add(fingerprint);
+                }
+
+                saved = false;
             }
         }
+
+        return saved;
     }
 
     /// <summary>Читает файл ключа с диска один раз за запуск и дальше держит его в памяти.</summary>

@@ -443,7 +443,6 @@ public sealed class UpdateUiTests
         }
     });
 
-    /// <summary>Проверка кончилась с таким итогом — так, как её итог приходит в автомат.</summary>
     private static void FinishCheck(MainWindow window, UpdateCheckResult result)
     {
         var generation = window.Updates.State.CheckGeneration + 1;
@@ -538,7 +537,6 @@ public sealed class UpdateUiTests
             release.Version);
     }
 
-    /// <summary>Релиз заведомо новее любой собранной версии.</summary>
     private static ReleaseInfo NewerRelease() =>
         new(
             "v99.0.0",

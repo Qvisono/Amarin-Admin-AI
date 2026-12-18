@@ -37,7 +37,6 @@ namespace Amarin.UI
 
         void SpendWarning();
 
-        /// <summary>Заведён новый чат — кнопкой, клавишей или шалостью самого Розы.</summary>
         void ChatCreated();
 
         void ChatsDeleted(int count);
@@ -49,16 +48,13 @@ namespace Amarin.UI
 
         void DangerAsked();
 
-        /// <summary>Сменились настройки Розы (размер): пересесть.</summary>
         void SettingsChanged();
 
-        /// <summary>Отложенное в памяти Розы — на диск: окна дружбы и дневника читают файлы.</summary>
         void Flush();
 
         /// <summary>Позвать спрятавшегося или убежавшего раньше срока.</summary>
         void Unhide();
 
-        /// <summary>«Начать дружбу заново»: память с нуля, дневник остаётся.</summary>
         void ResetFriendship();
 
         /// <summary>«Забыть» в «Нашей дружбе»: заметки и разговоры, дружба остаётся.</summary>
@@ -67,10 +63,8 @@ namespace Amarin.UI
         /// <summary>Открыт другой чат: заголовок (его читает только инстинкт) и сколько в нём сообщений.</summary>
         void ChatOpened(string title, int messages);
 
-        /// <summary>Началась запись голоса.</summary>
         void RecordingStarted();
 
-        /// <summary>К сообщению прикрепили файл или картинку.</summary>
         void AttachmentAdded();
 
         void Locked(bool locked);
@@ -81,7 +75,6 @@ namespace Amarin.UI
 
         void EndImport();
 
-        /// <summary>Окно закрывается: отложенное — на диск.</summary>
         void Stop();
     }
 
@@ -184,7 +177,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>«Наша дружба»: уровень, привязанность, дни вместе, счётчики дня.</summary>
         internal async Task ShowFoxFriendshipAsync()
         {
             if (_services is null)
@@ -196,7 +188,6 @@ namespace Amarin.UI
                 Loc.Get("S.FoxSettings.Ours"), "", Loc.Get("S.Common.Close"), null, NoticeTone.Info, FoxPanels.Friendship(this, _services));
         }
 
-        /// <summary>Дневник Розы: записи по дням, свежие сверху.</summary>
         internal async Task ShowFoxDiaryAsync()
         {
             if (_services is null)
@@ -273,7 +264,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Убирает Розу из окна: выключили в настройках или окно закрывается.</summary>
         internal void StopFox()
         {
             _foxTimer?.Stop();

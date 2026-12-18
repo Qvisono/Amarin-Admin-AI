@@ -4,7 +4,6 @@ using System.Windows.Media;
 
 namespace Amarin.UI;
 
-/// <summary>Акцентная дорожка и точки для дискретного ползунка в меню моделей.</summary>
 internal sealed class EffortTickBar : TickBar
 {
     public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(

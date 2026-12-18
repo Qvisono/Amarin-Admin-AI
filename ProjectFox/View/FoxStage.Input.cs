@@ -3,7 +3,6 @@ using System.Windows.Input;
 
 namespace Amarin.Fox;
 
-/// <summary>Касания: тык в нос, уши, хвост, поглаживание, наведение, перенос и бросок, меню.</summary>
 /// <remarks>
 /// Нажатие на Розу помечается обработанным и берёт мышь: иначе оно ушло бы дальше — заголовок окна
 /// начал бы его двигать, а рамка колонки чатов — выделять. Щелчок мимо рисунка до Розы не доходит
@@ -11,7 +10,6 @@ namespace Amarin.Fox;
 /// </remarks>
 internal sealed partial class FoxStage
 {
-    /// <summary>За шкирку: эта клетка кадра «висит» под курсором.</summary>
     private const int ScruffX = 19;
     private const int ScruffY = 9;
 
@@ -177,7 +175,6 @@ internal sealed partial class FoxStage
         }
     }
 
-    /// <summary>Курсор водят над Розой: поглаживание и дразнилка. Во время игры курсор — её часть.</summary>
     private void Hover(Point onSprite, Point onLayer)
     {
         if (Playing)
@@ -478,7 +475,6 @@ internal sealed partial class FoxStage
         return true;
     }
 
-    /// <summary>Наведение: тёплый виляет хвостом, холодный рычит, а задержишь курсор — кусает.</summary>
     private void Hover(DateTime now)
     {
         if (!_hovering || _pressed || _mode is not (FoxMode.Idle or FoxMode.Peek))
@@ -503,7 +499,6 @@ internal sealed partial class FoxStage
         }
     }
 
-    /// <summary>Часть тела под точкой элемента — по якорю головы нынешнего кадра.</summary>
     private FoxRegion Region(Point onSprite)
     {
         if (_sprite.CellAt(onSprite) is not { } cell)
@@ -553,20 +548,16 @@ internal sealed partial class FoxStage
         return dy >= 20 && dx >= 20 ? FoxRegion.Tail : FoxRegion.Back;
     }
 
-    /// <summary>Погладить из меню.</summary>
     public void Pet() => Signal(FoxSignalKind.Pet);
 
-    /// <summary>Почесать за ухом из меню.</summary>
     public void Scratch() => Signal(FoxSignalKind.Scratch);
 
-    /// <summary>Вкусняшка из меню.</summary>
     public void Treat() => Signal(FoxSignalKind.Treat);
 
     /// <summary>Спрятать на <paramref name="hours"/> часов; 0 — до завтрашнего утра.</summary>
     public void HideFor(double hours) => Signal(new FoxSignal(FoxSignalKind.Hide, Value: hours));
 }
 
-/// <summary>Часть тела Розы под курсором.</summary>
 internal enum FoxRegion
 {
     None,

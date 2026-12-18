@@ -9,15 +9,10 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Плашка файла, который инструмент положил на диск.
-/// </summary>
-/// <remarks>
-/// Прежде о скачанном файле говорила одна строка внутри свёрнутого списка инструментов, и чтобы
-/// добраться до самого файла, человек шёл в проводник руками. Проверяется то, что видно только
-/// в дереве визуалов: карточка появляется, называет файл и не двоится, когда тот же путь
-/// вернули дважды.
-/// </remarks>
+// Прежде о скачанном файле говорила одна строка внутри свёрнутого списка инструментов, и чтобы
+// добраться до самого файла, человек шёл в проводник руками. Проверяется то, что видно только
+// в дереве визуалов: карточка появляется, называет файл и не двоится, когда тот же путь
+// вернули дважды.
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class SavedFileCardTests
@@ -169,7 +164,6 @@ public sealed class SavedFileCardTests
             line.Contains(Loc.Get("S.Tools.SavedFileMissing"), StringComparison.Ordinal));
     }
 
-    /// <summary>Сообщение, где модель назвала путь к файлу куском кода.</summary>
     private static ChatDisplayMessage Mentioning(string text, params SavedFile[] files)
     {
         var message = Answer(files);

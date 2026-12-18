@@ -2,7 +2,6 @@ using System.Collections.Concurrent;
 
 namespace Amarin.Core;
 
-/// <summary>Что сделать с уже работающим агентом.</summary>
 internal enum AgentInterruptKind
 {
     /// <summary>Ничего: агент доводит начатое до конца.</summary>
@@ -11,7 +10,6 @@ internal enum AgentInterruptKind
     /// <summary>Остановить и не перезапускать.</summary>
     Stop,
 
-    /// <summary>Остановить и тут же поднять заново на другой модели.</summary>
     Switch,
 
     /// <summary>Ничего не останавливать: передать агенту новую вводную и дать работать дальше.</summary>
@@ -143,7 +141,6 @@ internal sealed class AgentRegistry
         return agent;
     }
 
-    /// <summary>Следующий номер счётчика на процесс.</summary>
     public string NextId() => "a" + Interlocked.Increment(ref _counter);
 
     public void Unregister(RunningAgent agent) => _running.TryRemove((agent.SessionId, agent.Id), out _);

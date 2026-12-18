@@ -26,7 +26,6 @@ public partial class DeferredPanel : UserControl
         InitializeComponent();
     }
 
-    /// <summary>Открыть чат задачи — хозяин закрывает настройки и переходит в него.</summary>
     internal event Action<string>? OpenChatRequested;
 
     /// <summary>Проверка сроков окна: «Выполнить сейчас», «Отменить», «Возобновить».</summary>
@@ -42,7 +41,6 @@ public partial class DeferredPanel : UserControl
 
     internal void Load() => Refresh();
 
-    /// <summary>Перечитывает задачи.</summary>
     internal void Refresh()
     {
         if (_services is null)
@@ -119,7 +117,6 @@ public partial class DeferredPanel : UserControl
     }
 }
 
-/// <summary>Карточка ждущей задачи.</summary>
 internal sealed class DeferredRow(DeferredTask task, DeferredFacts facts)
 {
     public string Id { get; } = task.Id;
@@ -128,7 +125,6 @@ internal sealed class DeferredRow(DeferredTask task, DeferredFacts facts)
 
     public DeferredKind Kind { get; } = task.Kind;
 
-    /// <summary>Что задача сделает: текст напоминания или поручения, команда.</summary>
     public string? Detail { get; } = (task.Kind == DeferredKind.Command ? task.Command : task.Text) is { Length: > 0 } text ? text : null;
 
     public string When { get; } = DeferredText.When(task, facts);
@@ -174,7 +170,6 @@ internal sealed class DeferredRow(DeferredTask task, DeferredFacts facts)
     }
 }
 
-/// <summary>Строка выполненной задачи.</summary>
 internal sealed class DeferredHistoryRow(DeferredTask task, DateFormat format)
 {
     public string Tone { get; } = task.Status switch
@@ -192,6 +187,5 @@ internal sealed class DeferredHistoryRow(DeferredTask task, DateFormat format)
         task.CostUsd > 0 ? "$" + task.CostUsd.ToString("0.####", CultureInfo.InvariantCulture) : null
     }.Where(part => !string.IsNullOrEmpty(part)));
 
-    /// <summary>Чем кончилось: ошибка или начало отчёта.</summary>
     public string? Detail { get; } = (task.Error ?? task.Output) is { Length: > 0 } text ? text : null;
 }

@@ -7,9 +7,6 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Страницы настроек листают ещё и зажатой кнопкой — той же физикой, что колесо.
-/// </summary>
 /// <remarks>
 /// Жест ведётся через <c>SmoothScroll.ArmDrag</c>/<c>DragTo</c>: положение мыши в поднятом
 /// <c>RaiseEvent</c> событии берётся у настоящего курсора, и подставить его нельзя.
@@ -54,7 +51,6 @@ public sealed class DragScrollTests
     [Fact]
     public void The_chat_feed_does_not_scroll_by_dragging()
     {
-        // В ленте левая кнопка выделяет текст и таскает приближённое лупой.
         var dragging = _wpf.Ui.Invoke(() =>
         {
             var main = Application.Current.Windows.OfType<MainWindow>().Single();
@@ -67,7 +63,6 @@ public sealed class DragScrollTests
     [Fact]
     public void The_chat_list_does_not_scroll_by_dragging()
     {
-        // В колонке чатов зажатая кнопка перетаскивает чат в папку или в закреплённые.
         var (dragging, wheel) = _wpf.Ui.Invoke(() =>
         {
             var main = Application.Current.Windows.OfType<MainWindow>().Single();

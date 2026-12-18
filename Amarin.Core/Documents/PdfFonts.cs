@@ -181,7 +181,6 @@ internal sealed class PdfFonts
         }
     }
 
-    /// <summary>Ширина куска, который этот шрифт точно знает (см. <see cref="Split"/>), в пунктах.</summary>
     public double Width(string text, AddedFont font, double size)
     {
         if (text.Length == 0)

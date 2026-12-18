@@ -2,7 +2,6 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>Автоматические резервные копии (F1): расписание, чистка и сама копия.</summary>
 public sealed class BackupsTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "amarin-backup-" + Guid.NewGuid().ToString("N"));

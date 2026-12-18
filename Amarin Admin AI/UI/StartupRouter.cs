@@ -14,7 +14,6 @@ internal enum StartupRoute
     /// <summary>Программа уже работает: запрос отдан ей, этот процесс больше не нужен.</summary>
     HandedOff,
 
-    /// <summary>Обычный запуск окна.</summary>
     Run
 }
 

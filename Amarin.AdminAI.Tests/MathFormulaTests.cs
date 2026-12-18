@@ -322,7 +322,6 @@ public sealed class MathRendererTests
     [Fact]
     public void An_italic_letter_does_not_run_into_the_bracket_after_it()
     {
-        // В «2(1 − a)» наклонная a заходила на закрывающую скобку.
         var (inkRight, bracketLeft) = _wpf.Ui.Invoke(() =>
         {
             var host = new Window();

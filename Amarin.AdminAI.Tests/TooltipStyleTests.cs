@@ -88,7 +88,6 @@ public sealed class TooltipStyleTests
         Assert.InRange(width, 100, 320);
     }
 
-    /// <summary>Первый Border в дереве шаблона — карточка подсказки.</summary>
     private static T? Descendant<T>(DependencyObject root)
         where T : DependencyObject
     {
@@ -117,7 +116,6 @@ public sealed class TooltipStyleTests
                ?? throw new InvalidOperationException("в шаблоне подсказки нет карточки");
     }
 
-    /// <summary>Карточка разбивки цены — эталон, к которому приведены остальные плашки.</summary>
     private static (Border Card, ShapePath Arrow) CostCard()
     {
         var stack = (Grid)CostBreakdownTooltip.CreateEmpty().Content;
@@ -171,23 +169,15 @@ public sealed class TooltipStyleTests
         Assert.Equal(cost, styled);
     }
 
-    /// <summary>Форма плашки одной строкой — так расхождение видно в самом сообщении теста.</summary>
-    /// <remarks>
-    /// Выравнивание стрелки входит в сравнение не для красоты: подсказка встаёт по центру под
-    /// целью, и стрелка, сдвинутая к краю в одной из двух плашек, показывала бы мимо.
-    /// </remarks>
+    // Выравнивание стрелки входит в сравнение не для красоты: подсказка встаёт по центру под
+    // целью, и стрелка, сдвинутая к краю в одной из двух плашек, показывала бы мимо.
     private static string Shape(Border card, ShapePath arrow) =>
         $"radius={card.CornerRadius} padding={card.Padding} border={card.BorderThickness} " +
         $"arrow={arrow.Data} align={arrow.HorizontalAlignment} offset={arrow.Margin}";
 
-    /// <summary>
-    /// Карточка занимает окно подсказки целиком.
-    /// </summary>
-    /// <remarks>
-    /// Прозрачной полосы по краям быть не должно: именно она и была тем «обрезанием», которое
-    /// человек видел — поля под тень съедали по 8 пикселей слева и справа, а тень в них
-    /// не помещалась. Числами это не поймать, поэтому снимок.
-    /// </remarks>
+    // Прозрачной полосы по краям быть не должно: именно она и была тем «обрезанием», которое
+    // человек видел — поля под тень съедали по 8 пикселей слева и справа, а тень в них
+    // не помещалась. Числами это не поймать, поэтому снимок.
     [Fact]
     public void The_card_reaches_the_edges_of_its_window()
     {

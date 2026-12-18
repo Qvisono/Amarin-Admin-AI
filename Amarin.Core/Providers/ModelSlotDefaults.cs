@@ -169,11 +169,8 @@ public static class ModelSlotDefaults
     public static bool IsShipped(ModelSlot slot, string? modelId) =>
         !string.IsNullOrWhiteSpace(modelId) && Shipped(slot).Equals(modelId.Trim(), StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Значение, с которым программа приезжает к человеку впервые.</summary>
-    /// <remarks>
-    /// Модель чата — всегда «оставить как есть»: заводское «Авто» не модель, и подставить его туда,
-    /// где нужна настоящая модель, значило бы отправить провайдеру запрос к «auto».
-    /// </remarks>
+    // Модель чата — всегда «оставить как есть»: заводское «Авто» не модель, и подставить его туда,
+    // где нужна настоящая модель, значило бы отправить провайдеру запрос к «auto».
     private static string Shipped(ModelSlot slot)
     {
         if (slot == ModelSlot.Chat)

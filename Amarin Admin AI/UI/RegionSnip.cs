@@ -139,7 +139,6 @@ internal static class RegionSnip
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool DeleteObject(IntPtr handle);
 
-    /// <summary>Окно выделения на одном мониторе: его часть снимка, затемнение и рамка.</summary>
     private sealed class SnipWindow : Window
     {
         private readonly ScreenRect _monitor;

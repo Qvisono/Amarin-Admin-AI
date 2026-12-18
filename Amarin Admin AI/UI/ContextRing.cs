@@ -14,7 +14,6 @@ internal sealed class ContextRing
     /// <summary>Отсюда жёлтое: ещё хватает, но перед длинной задачей это стоит знать.</summary>
     private const double WarnFraction = 0.80;
 
-    /// <summary>Отсюда красное: старые сообщения вот-вот начнут выпадать.</summary>
     private const double CriticalFraction = 0.95;
 
     // Кольцо стоит в квадрате 18×18; радиус оставляет место, чтобы обводка в 2 точки не вылезала
@@ -144,7 +143,6 @@ internal sealed class ContextRing
     private static string Tokens(long count) =>
         count.ToString("#,0", CultureInfo.InvariantCulture).Replace(",", " ");
 
-    /// <summary>Дуга от двенадцати часов по часовой стрелке, в градусах.</summary>
     internal static Geometry BuildArc(double fromAngle, double toAngle)
     {
         var figure = new PathFigure { StartPoint = PointOnRing(fromAngle), IsClosed = false };

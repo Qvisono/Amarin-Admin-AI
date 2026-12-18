@@ -1,15 +1,12 @@
 namespace Amarin.Core;
 
-/// <summary>Что делает отложенная задача, когда приходит её срок.</summary>
 public enum DeferredKind
 {
-    /// <summary>Показывает напоминание: карточку с мелодией, которая ждёт «Готово».</summary>
     Reminder,
 
     /// <summary>Выполняет одобренную человеком при создании команду PowerShell.</summary>
     Command,
 
-    /// <summary>Поручает задачу агенту в том чате, где её поставили.</summary>
     Agent,
 
     /// <summary>Открывает программы, которые были открыты при прошлом выключении.</summary>
@@ -31,7 +28,6 @@ public enum DeferredTriggerKind
     /// <summary>При следующем запуске программы.</summary>
     NextAppStart,
 
-    /// <summary>Когда проверочный скрипт впервые ответит «да».</summary>
     Condition
 }
 
@@ -40,7 +36,6 @@ public enum DeferredRepeatKind
 {
     Once,
 
-    /// <summary>Каждые <see cref="DeferredRepeat.EveryMinutes"/> минут.</summary>
     Every,
 
     /// <summary>Каждый день в <see cref="DeferredRepeat.Time"/>.</summary>
@@ -56,10 +51,8 @@ public enum DeferredRepeatKind
     EveryBoot
 }
 
-/// <summary>Где задача сейчас.</summary>
 public enum DeferredStatus
 {
-    /// <summary>Ждёт срока.</summary>
     Pending,
 
     /// <summary>Выполняется: отметка ставится до запуска, чтобы обрыв не прошёл молча.</summary>
@@ -69,7 +62,6 @@ public enum DeferredStatus
     Failed,
     Cancelled,
 
-    /// <summary>Выполнение оборвалось (программу закрыли, ПК выключили): ждёт решения человека.</summary>
     Interrupted,
 
     /// <summary>Повторяющаяся задача три раза подряд не удалась и остановлена.</summary>
@@ -96,18 +88,15 @@ public sealed class DeferredRepeat
 
     public int EveryMinutes { get; set; }
 
-    /// <summary>Время суток «ЧЧ:мм» по местным часам — для ежедневных и еженедельных.</summary>
     public string? Time { get; set; }
 
     public List<DayOfWeek> Days { get; set; } = [];
 }
 
-/// <summary>Отложенная задача: что сделать, когда, сколько раз — и чем всё кончилось.</summary>
 public sealed class DeferredTask
 {
     public string Id { get; set; } = "";
 
-    /// <summary>Чат, где задачу поставили: туда приходит отчёт агента или команды.</summary>
     public string? ChatId { get; set; }
 
     /// <summary>Чат, куда пришёл отчёт, если исходного уже не было.</summary>
@@ -117,7 +106,6 @@ public sealed class DeferredTask
 
     public DeferredKind Kind { get; set; }
 
-    /// <summary>Текст напоминания или задание агенту.</summary>
     public string Text { get; set; } = "";
 
     /// <summary>Скрипт команды — ровно тот, что одобрил человек.</summary>
@@ -185,11 +173,9 @@ public sealed class DeferredTask
 
     public string? Error { get; set; }
 
-    /// <summary>Задача ещё жива: ждёт, идёт или ждёт решения.</summary>
     public bool IsActive => Status is DeferredStatus.Pending or DeferredStatus.Running or DeferredStatus.Interrupted;
 }
 
-/// <summary>Отметка «здесь поставлена отложенная задача» — полоска под ответом в ленте.</summary>
 public sealed record DeferredRef(string Id, string Title, DeferredKind Kind);
 
 /// <summary>Сообщение в чате пришло от отложенной задачи, а не от человека.</summary>

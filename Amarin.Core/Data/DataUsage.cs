@@ -182,7 +182,6 @@ public static class DataUsage
         return OtherKey;
     }
 
-    /// <summary>Куда отнести файл под папкой диагностики.</summary>
     internal static string ClassifyLocalFile(string relative)
     {
         if (InFolder(relative, "snapshots"))
@@ -319,7 +318,6 @@ public static class DataUsage
         return cut < 0 ? relative : relative[(cut + 1)..];
     }
 
-    /// <summary>Лежит ли файл в папке с таким именем на любом уровне вложенности.</summary>
     private static bool InFolder(string relative, string folder)
     {
         var cut = relative.LastIndexOf('/');

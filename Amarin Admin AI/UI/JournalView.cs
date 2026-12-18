@@ -4,14 +4,9 @@ using Amarin.Tools;
 
 namespace Amarin.UI;
 
-/// <summary>
-/// Строка журнала — уже теми словами, какими будет показана.
-/// </summary>
-/// <remarks>
-/// Готовые строки, а не конвертеры на модели: список пересобирается при любом изменении, сообщать
-/// нечего, а форматирование здесь оставляет шаблон строки в XAML без логики. Обе вкладки дают одну
-/// форму, поэтому поля названы по месту, а не по смыслу.
-/// </remarks>
+// Готовые строки, а не конвертеры на модели: список пересобирается при любом изменении, сообщать
+// нечего, а форматирование здесь оставляет шаблон строки в XAML без логики. Обе вкладки дают одну
+// форму, поэтому поля названы по месту, а не по смыслу.
 internal sealed class JournalRow
 {
     /// <summary>Status mark. The template colours it from <see cref="IsFailure"/>/<see cref="IsPending"/>.</summary>
@@ -36,7 +31,6 @@ internal sealed class JournalRow
 
     public required bool IsPending { get; init; }
 
-    /// <summary>Tool name, or the restore point's label.</summary>
     public required string Title { get; init; }
 
     /// <summary>Аргументы от модели или где лежит точка восстановления.</summary>
@@ -60,24 +54,19 @@ internal sealed class JournalRow
 
     public SnapshotEntry? Snapshot { get; init; }
 
-    /// <summary>Сводка чата, если строка пришла с одноимённой вкладки.</summary>
     public ChatSummaryEntry? Summary { get; init; }
 
     /// <summary>Точка восстановления Windows — соседка снимков на той же вкладке.</summary>
     public WindowsRestorePoint? RestorePoint { get; init; }
 
-    /// <summary>Строка журнала аудита, если строка пришла с одноимённой вкладки.</summary>
     public AuditEntry? Audit { get; init; }
 
     /// <summary>Время строки для общей сортировки снимков и точек восстановления.</summary>
     public DateTime SortTime { get; init; }
 }
 
-/// <summary>Сводка одного чата — то, что показывает вкладка «Сводки».</summary>
-/// <remarks>
-/// Собирается из индекса чатов, а не из файлов переписок: вкладке нужны только заголовок,
-/// сводка и время, и все они в индексе уже есть.
-/// </remarks>
+// Собирается из индекса чатов, а не из файлов переписок: вкладке нужны только заголовок,
+// сводка и время, и все они в индексе уже есть.
 internal sealed record ChatSummaryEntry(string ChatId, string Title, string Text, DateTime UpdatedAt);
 
 /// <summary>Превращает данные журнала в строки для показа.</summary>
@@ -328,7 +317,6 @@ internal static class JournalView
         return text;
     }
 
-    /// <summary>Строка пояснения под заголовком на экране подробностей.</summary>
     public static string BuildMeta(JournalEntry entry, DateFormat format = DateFormat.DayMonthShort)
     {
         var parts = new List<string> { FormatTime(entry.StartedAt, entry.TimeIsApproximate, format) };

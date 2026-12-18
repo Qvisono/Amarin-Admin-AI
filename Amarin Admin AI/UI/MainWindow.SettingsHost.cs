@@ -82,7 +82,6 @@ namespace Amarin.UI
 
         private SettingsAboutPage AboutPage => SettingsUi.Page<SettingsAboutPage>();
 
-        /// <summary>Страница, если она уже создана, — для кода, который пишет в неё из фона.</summary>
         private T? BuiltPage<T>() where T : FrameworkElement => _settingsView?.Built<T>();
 
         /// <summary>Видна ли сейчас страница настроек этого типа.</summary>

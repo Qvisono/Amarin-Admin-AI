@@ -107,9 +107,6 @@ namespace Amarin.UI
 
         private static string ChangesPrefix() => Loc.Get("S.Confirm.ScriptChanges").Split("{0}")[0];
 
-        /// <summary>
-        /// Заказывает у модели разъяснение к скрипту и дописывает его в уже открытое окно.
-        /// </summary>
         /// <remarks>
         /// Кнопки «Да» и «Нет» живые с первого кадра: ответ доезжает сам по себе и ни на что,
         /// кроме этой строки, не влияет. Отмена — по образцу <c>AskAboutEntryAsync</c> в журнале,
@@ -191,9 +188,6 @@ namespace Amarin.UI
         private ConfirmationRequest? _confirmExplainFor;
         private CancellationTokenSource? _confirmWhatIf;
 
-        /// <summary>
-        /// Пробный прогон с -WhatIf и его итог над текстом команды.
-        /// </summary>
         /// <remarks>
         /// По образцу <see cref="ExplainConfirmationAsync"/>: свой токен, сверка «окно показывает
         /// тот же вопрос», и кнопки не ждут. Прогона нет (внешняя программа в скрипте, у командлета

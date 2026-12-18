@@ -1,6 +1,5 @@
 namespace Amarin.Core;
 
-/// <summary>Что случилось с обновлениями: нажатие, итог сетевого шага, такт часов, выход.</summary>
 public abstract record UpdateEvent
 {
     private UpdateEvent()
@@ -13,7 +12,6 @@ public abstract record UpdateEvent
     /// <summary>Такт часов: не пора ли автопроверке в сеть.</summary>
     public sealed record Heartbeat : UpdateEvent;
 
-    /// <summary>Проверка с этим номером кончилась.</summary>
     public sealed record CheckFinished(int Generation, UpdateCheckResult Result) : UpdateEvent;
 
     /// <summary>Человек ответил «Применить» в вопросе об обновлении до этой версии.</summary>
@@ -29,7 +27,6 @@ public abstract record UpdateEvent
     /// <summary>Фоновая загрузка спланирована: куда ляжет файл и встанет ли без прав.</summary>
     public sealed record DownloadPlanned(int Generation, UpdatePlan Plan) : UpdateEvent;
 
-    /// <summary>Доля скачанного у загрузки с этим номером.</summary>
     public sealed record DownloadProgress(int Generation, double Share) : UpdateEvent;
 
     /// <summary>Загрузка с этим номером кончилась: файл сверен или причина отказа.</summary>
@@ -44,13 +41,10 @@ public abstract record UpdateEvent
     /// <summary>Файл подменён, а новую версию запустить не вышло.</summary>
     public sealed record RestartFailed(string Error) : UpdateEvent;
 
-    /// <summary>Галка «Автообновление» поменялась (настройка уже записана).</summary>
     public sealed record AutoUpdateChanged(bool On) : UpdateEvent;
 
-    /// <summary>Бета-канал включили или выключили (настройка уже записана).</summary>
     public sealed record ChannelChanged : UpdateEvent;
 
-    /// <summary>Пошёл возврат к прошлой версии.</summary>
     public sealed record RollbackStarted : UpdateEvent;
 
     /// <summary>Прошлая версия встала на место программы: дальше только перезапуск.</summary>
@@ -65,13 +59,11 @@ public abstract record UpdateEvent
     /// </summary>
     public sealed record RetryDownload : UpdateEvent;
 
-    /// <summary>Показать разовую строку.</summary>
     public sealed record NoticeShown(UpdateNoticeKind Kind, string? Detail = null) : UpdateEvent;
 
     /// <summary>Страницу открыли заново: ответы на прошлые нажатия (<see cref="UpdateNotice.Transient"/>) больше не к месту.</summary>
     public sealed record NoticesDismissed : UpdateEvent;
 
-    /// <summary>Начат выход из программы.</summary>
     public sealed record ExitStarted : UpdateEvent;
 
     /// <summary>Выход отменён: программу запустили снова, и окно вернулось.</summary>
@@ -88,14 +80,12 @@ public abstract record UpdateEffect
     {
     }
 
-    /// <summary>Пойти в GitHub; итог — <see cref="UpdateEvent.CheckFinished"/> с этим номером.</summary>
     public sealed record StartCheck(int Generation) : UpdateEffect;
 
     /// <summary>Скачать выпуск; итог — <see cref="UpdateEvent.DownloadFinished"/> с этим номером.</summary>
     /// <param name="Plan">Готовый план (из вопроса человеку); null — спланировать самому.</param>
     public sealed record StartDownload(int Generation, ReleaseInfo Release, UpdatePlan? Plan, bool AllowUnverified) : UpdateEffect;
 
-    /// <summary>Оборвать загрузку с этим номером.</summary>
     public sealed record CancelDownload(int Generation) : UpdateEffect;
 
     /// <summary>Сохранить чат и подменить файл; итог — <see cref="UpdateEvent.SwapFinished"/>.</summary>
@@ -104,11 +94,9 @@ public abstract record UpdateEffect
     /// <summary>Запустить подменённый exe и закрыться.</summary>
     public sealed record Restart(string ExePath) : UpdateEffect;
 
-    /// <summary>Запомнить в настройках время проверки — для строки «Последняя проверка».</summary>
     public sealed record RememberCheck : UpdateEffect;
 }
 
-/// <summary>Новое состояние и что сделать снаружи.</summary>
 public sealed record UpdateTransition(UpdateState State, IReadOnlyList<UpdateEffect> Effects)
 {
     public static UpdateTransition Stay(UpdateState state) => new(state, []);

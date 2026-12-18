@@ -15,10 +15,8 @@ namespace Amarin.Tools;
 /// </summary>
 public sealed partial class YouTubeTranscriptTool : ITool
 {
-    /// <summary>Generous: yt-dlp negotiates with YouTube before it downloads anything.</summary>
     private const int TimeoutSeconds = 120;
 
-    /// <summary>A long video's transcript can be enormous; past this it stops fitting a prompt.</summary>
     private const int MaxCharacters = 120_000;
 
     public string Name => "youtube_transcript";
@@ -121,7 +119,6 @@ public sealed partial class YouTubeTranscriptTool : ITool
         }
     }
 
-    /// <summary>Stated once so the tool and the infographic flow refuse identically.</summary>
     public const string MissingYtDlpMessage =
         "yt-dlp не найден. Он нужен, чтобы получить субтитры видео.\n" +
         "Установите его одним из способов и повторите:\n" +
@@ -343,7 +340,6 @@ public sealed partial class YouTubeTranscriptTool : ITool
         return string.IsNullOrEmpty(value) || !LanguageCode().IsMatch(value) ? null : value;
     }
 
-    /// <summary>PATH first, then next to the app, then the repo's bin folder.</summary>
     private static string? FindYtDlp()
     {
         foreach (var candidate in Candidates())

@@ -58,7 +58,6 @@ public sealed record ChatCompletionRequest
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ThinkingSwitch? Thinking { get; init; }
 
-    /// <summary>Выключатель размышления у Qwen (Alibaba Model Studio).</summary>
     [JsonPropertyName("enable_thinking")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? EnableThinking { get; init; }
@@ -123,7 +122,6 @@ public sealed record ChatCompletionRequest
     [JsonIgnore]
     public string? CacheKey { get; init; }
 
-    /// <summary>Ключ разговора на проводе (<see cref="PromptCaching.KeyField"/>).</summary>
     [JsonPropertyName("prompt_cache_key")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? PromptCacheKey { get; init; }
@@ -239,7 +237,6 @@ public sealed class VeniceUsage
     [JsonConverter(typeof(LenientDecimalConverter))]
     public decimal? CostRub { get; init; }
 
-    /// <summary>Цена пересчитана программой, в том числе по заданному человеком курсу.</summary>
     [JsonIgnore]
     public bool CostEstimated { get; set; }
 
@@ -334,7 +331,6 @@ public sealed class VeniceParameters
 /// </summary>
 public sealed class ReasoningConfig
 {
-    /// <summary>Режим адаптивного размышления у шлюзов, которые его принимают.</summary>
     [JsonPropertyName("type")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Type { get; init; }

@@ -2,9 +2,6 @@ using System.Text.Json;
 
 namespace Amarin.Core;
 
-/// <summary>
-/// Цены и возможности моделей прямых провайдеров — по открытому каталогу OpenRouter.
-/// </summary>
 /// <remarks>
 /// OpenAI, Anthropic, Gemini и прочие в своём списке моделей цен не называют, а OpenAI — и
 /// возможностей тоже. Без цены трата ответа неизвестна, график пустеет, а лимиты трат молчат.
@@ -21,7 +18,6 @@ internal sealed class ModelPriceBook
 {
     private const string CatalogUrl = "https://openrouter.ai/api/v1/models";
 
-    /// <summary>Файл книги — у машины, рядом с профилем компиляции: он общий для всех профилей.</summary>
     public static string DefaultCachePath { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmarinAdminAI", "prices.json");
     private static readonly TimeSpan Fresh = TimeSpan.FromHours(24);
@@ -58,7 +54,6 @@ internal sealed class ModelPriceBook
         [LlmProvider.Qwen] = ["qwen"]
     };
 
-    /// <summary>Есть ли у провайдера цены в этой книге.</summary>
     public static bool Covers(LlmProvider provider) => Vendors.ContainsKey(provider);
 
     /// <summary>
@@ -124,7 +119,6 @@ internal sealed class ModelPriceBook
         return result;
     }
 
-    /// <summary>Кладёт каталог из ответа OpenRouter. Открыт тестам.</summary>
     internal void Load(string json)
     {
         var response = JsonSerializer.Deserialize(json, VeniceJsonContext.Default.OpenRouterModelsResponse);

@@ -31,7 +31,6 @@ internal static class WindowCornerStyle
     private const int DwmwcpRound = 2;
     private const int DwmwcpRoundSmall = 3;
 
-    /// <summary>Значение атрибута DWM для выбора в настройках.</summary>
     internal static int PreferenceFor(WindowCorners corners) => corners switch
     {
         WindowCorners.Round => DwmwcpRound,

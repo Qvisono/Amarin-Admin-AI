@@ -39,7 +39,6 @@ internal static class SavedFileActions
         ".ps1", ".bat", ".cmd", ".reg", ".sh", ".exe", ".com", ".msi", ".vbs", ".js", ".jse", ".wsf", ".lnk"
     };
 
-    /// <summary>Подключает к карточке щелчок, меню по правой кнопке и перетаскивание.</summary>
     public static void Attach(FrameworkElement card, Tools.SavedFile file)
     {
         Point? pressed = null;
@@ -149,7 +148,6 @@ internal static class SavedFileActions
         }
     }
 
-    /// <summary>Копия файла туда, куда укажет человек; сам файл остаётся на месте.</summary>
     public static void SaveAs(FrameworkElement host, Tools.SavedFile file)
     {
         var extension = Path.GetExtension(file.FileName);

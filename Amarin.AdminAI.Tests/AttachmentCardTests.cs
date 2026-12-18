@@ -44,7 +44,6 @@ public sealed class AttachmentCardTests
     private static FileAttachment Doc(string name = "договор.pdf", long size = 2048) =>
         new(Convert.ToBase64String("%PDF-1.4"u8.ToArray()), "application/pdf", name, size);
 
-    /// <summary>Все тексты карточки — вложенные окно даёт их одним списком.</summary>
     private static List<string> Texts(DependencyObject root)
     {
         var found = new List<string>();

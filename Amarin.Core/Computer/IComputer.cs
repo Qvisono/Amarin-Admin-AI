@@ -11,17 +11,14 @@ namespace Amarin.Core;
 /// </remarks>
 internal interface IComputer
 {
-    /// <summary>Открыт ли сеанс человека или на экране вход в Windows и вопрос UAC.</summary>
     ComputerDesk Desk();
 
     IReadOnlyList<ComputerMonitor> Monitors();
 
-    /// <summary>Видимые окна верхнего уровня, сверху вниз.</summary>
     IReadOnlyList<ComputerWindow> Windows();
 
     ComputerWindow? Window(long handle);
 
-    /// <summary>Окно верхнего уровня, которому достанется нажатие в эту точку.</summary>
     ComputerWindow? WindowAt(ScreenPoint point);
 
     ComputerWindow? Foreground();
@@ -47,7 +44,6 @@ internal interface IComputer
 
     Task PointerAsync(ComputerPointer action, CancellationToken cancellationToken);
 
-    /// <summary>Печатает текст туда, где фокус клавиатуры.</summary>
     Task TypeAsync(string text, CancellationToken cancellationToken);
 
     /// <summary>Сочетание клавиш: имена из <see cref="ComputerKeys"/>, модификаторы первыми.</summary>
@@ -93,7 +89,6 @@ internal interface IComputerStage
     /// <returns>false — человек отменил на отсчёте.</returns>
     Task<bool> BeginAsync(ComputerStart start, CancellationToken cancellationToken);
 
-    /// <summary>Текущий шаг на плашке.</summary>
     void Step(int step, string text);
 
     /// <summary>Плашка уходит от точки, куда сейчас нажмут: она поверх всех и забрала бы нажатие.</summary>

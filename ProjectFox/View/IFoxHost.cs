@@ -24,10 +24,8 @@ internal interface IFoxHost
     /// <summary>Что сейчас в окне: печатает ли человек, идёт ли ход, лежит ли что-то поверх.</summary>
     FoxSituation Situation();
 
-    /// <summary>Верхняя кромка поля ввода — дом Розы.</summary>
     FoxEdge Home();
 
-    /// <summary>Верх карточки настроек (мимо крестика), если настройки открыты.</summary>
     FoxEdge? Card();
 
     /// <summary>Нижний край окна — «пол», куда падает брошенный мимо кромок.</summary>
@@ -42,7 +40,6 @@ internal interface IFoxHost
     /// <summary>Верх нижнего блока колонки чатов (профиль и шестерёнка); null — колонка свёрнута.</summary>
     FoxEdge? Column();
 
-    /// <summary>Ширина слоя.</summary>
     double Width();
 
     /// <summary>Размер Розы из настроек: 48, 72 или 96 точек.</summary>
@@ -51,7 +48,6 @@ internal interface IFoxHost
     /// <summary>Можно двигаться плавно: анимации включены, сеанс не удалённый, отрисовка аппаратная.</summary>
     bool Motion();
 
-    /// <summary>Шалость: ткнуть «Новый чат» по-настоящему.</summary>
     void NewChat();
 
     /// <summary>
@@ -75,10 +71,8 @@ internal interface IFoxHost
     /// <summary>Кнопка отправки на слое — шалость «сесть на неё». Пустой прямоугольник — её не видно.</summary>
     Rect SendButton();
 
-    /// <summary>Плашка модели в поле ввода на слое — шалость «погрызть».</summary>
     Rect ModelChip();
 
-    /// <summary>Меню Розы по правому щелчку: собирает окно, его стилями.</summary>
     void ShowMenu(FoxStage stage);
 
     /// <summary>Поле разговора закрылось: фокус — обратно туда, где человек печатает.</summary>

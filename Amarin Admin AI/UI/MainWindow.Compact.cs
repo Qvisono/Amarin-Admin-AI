@@ -145,7 +145,6 @@ namespace Amarin.UI
 
         private HashSet<string> CompactedIds() => _compactedIds ??= ContextCompaction.CompactedMessageIds(_session);
 
-        /// <summary>Перерисовывает сообщения, у которых сжатие поставило или сняло значок.</summary>
         private void RefreshCompactionMarks(HashSet<string> before)
         {
             _compactedIds = null;

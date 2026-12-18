@@ -2,9 +2,6 @@ using System.Text.RegularExpressions;
 
 namespace Amarin.Core;
 
-/// <summary>
-/// Одна и та же модель у разных провайдеров.
-/// </summary>
 /// <remarks>
 /// Claude Haiku 5.5 у Venice — <c>claude-haiku-5-5</c>, у OpenRouter —
 /// <c>anthropic/claude-haiku-5.5</c>, у Anthropic напрямую — снова <c>claude-haiku-5-5</c>, а у
@@ -57,7 +54,6 @@ internal static partial class ModelFamily
         ["deepseek-v4-1-flash-1017"] = ["deepseek-v4-1-flash", "deepseek-flash"]
     };
 
-    /// <summary>Семейство модели по её идентификатору у любого провайдера.</summary>
     public static string KeyOf(string? modelId) =>
         string.IsNullOrWhiteSpace(modelId) ? "" : Normalize(ModelRef.Bare(modelId));
 

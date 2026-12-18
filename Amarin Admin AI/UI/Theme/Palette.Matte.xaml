@@ -23,7 +23,6 @@
         выглядел бурым, и недостаточно, чтобы тема читалась синей.
     -->
 
-    <!-- Поверхности: ровная шкала с постоянным шагом -->
     <SolidColorBrush x:Key="Bg.Window"   Color="#FF17181A"/>
     <SolidColorBrush x:Key="Bg.Sidebar"  Color="#FF141517"/>
     <SolidColorBrush x:Key="Bg.Panel"    Color="#FF1C1D20"/>
@@ -44,7 +43,6 @@
     <SolidColorBrush x:Key="Border.Default" Color="#FF303338"/>
     <SolidColorBrush x:Key="Border.Strong"  Color="#FF4B4F56"/>
 
-    <!-- Текст и иконки -->
     <SolidColorBrush x:Key="Text.Primary"   Color="#FFEDEFF2"/>
     <SolidColorBrush x:Key="Text.Bright"    Color="#FFE4E7EA"/>
     <SolidColorBrush x:Key="Text.Body"      Color="#FFD8DCE0"/>
@@ -73,11 +71,9 @@
     <SolidColorBrush x:Key="Status.WarningBorder"  Color="#FF3A342A"/>
     <SolidColorBrush x:Key="Status.WarningSurface" Color="#FF262219"/>
 
-    <!-- Оверлеи и прочее -->
     <SolidColorBrush x:Key="Overlay.Scrim" Color="#8C101114"/>
     <SolidColorBrush x:Key="Overlay.Glass" Color="#3AFFFFFF"/>
 
-    <!-- Подложка логотипов: одинакова в обеих темах, логотипы вендоров белые -->
     <SolidColorBrush x:Key="Brand.LogoChip" Color="#FF212326"/>
 
     <!-- Подсветка кода и ссылки в markdown: пастель, а не Xcode -->

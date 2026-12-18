@@ -41,8 +41,6 @@ public sealed class InstructionUiTests : IDisposable
         }
     }
 
-    // ───────────────────────── оснастка ─────────────────────────
-
     private static MainWindow SharedWindow() =>
         Application.Current.Windows.OfType<MainWindow>().Single();
 
@@ -106,8 +104,6 @@ public sealed class InstructionUiTests : IDisposable
         element.UpdateLayout();
     }
 
-    // ───────────────────────── логотип колонки ─────────────────────────
-
     [Fact]
     public void The_logo_of_an_open_sidebar_starts_a_new_chat()
     {
@@ -145,8 +141,6 @@ public sealed class InstructionUiTests : IDisposable
         Assert.Equal(Loc.Get("S.Sidebar.Expand"), tipFolded);
         Assert.Equal(Loc.Get("S.ChatList.NewChat"), tipOpen);
     }
-
-    // ───────────────────────── навигация настроек ─────────────────────────
 
     [Fact]
     public void Instructions_sit_in_the_model_group_after_prompts()
@@ -199,8 +193,6 @@ public sealed class InstructionUiTests : IDisposable
 
         Assert.True(itemBottom <= cardTop, $"пункт кончается на {itemBottom}, плашка начинается на {cardTop}");
     }
-
-    // ───────────────────────── страница «Инструкции» ─────────────────────────
 
     /// <summary>
     /// Страница копирует стили настроек к себе, и опечатка в ключе видна только при разборе —
@@ -534,8 +526,6 @@ public sealed class InstructionUiTests : IDisposable
     public void An_exported_file_name_has_nothing_windows_refuses(string name, string expected) =>
         Assert.Equal(expected, SettingsInstructionsPage.SafeFileName(name));
 
-    // ───────────────────────── отметка в чате ─────────────────────────
-
     private static ChatDisplayMessage Answer(params InstructionRef?[] read) => new()
     {
         Role = "assistant",
@@ -611,8 +601,6 @@ public sealed class InstructionUiTests : IDisposable
         Assert.Equal(
             Visibility.Collapsed,
             _wpf.Ui.Invoke(() => ChatMessageViews.CreateAssistant(SharedWindow(), Answer([null])).InstructionsHost.Visibility));
-
-    // ───────────────────────── подсказки плашки моделей ─────────────────────────
 
     [Fact]
     public void Model_rows_wait_before_their_tip_and_do_not_chain_it()

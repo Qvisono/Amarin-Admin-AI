@@ -218,7 +218,6 @@ internal static partial class LocalUsersSafety
             return true;
         }
 
-        // 2) net localgroup
         try
         {
             var psi = new ProcessStartInfo
@@ -476,7 +475,6 @@ internal static partial class LocalUsersSafety
             return false; // not in group — tool will report "not a member"
         }
 
-        // Enabled members excluding the user being removed
         var otherEnabled = new List<string>();
         foreach (var m in members)
         {

@@ -1,6 +1,5 @@
 namespace Amarin.Tools;
 
-/// <summary>Сборка команд для служб.</summary>
 internal static class ServiceCommands
 {
     /// <summary>Тип запуска от модели → слово <c>sc.exe config start=</c>.</summary>

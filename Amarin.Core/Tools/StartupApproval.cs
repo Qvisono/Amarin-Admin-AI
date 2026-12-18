@@ -5,7 +5,6 @@ using Amarin.Core;
 
 namespace Amarin.Tools;
 
-/// <summary>Где лежит элемент автозагрузки.</summary>
 internal enum StartupLocation
 {
     UserRun,
@@ -15,7 +14,6 @@ internal enum StartupLocation
     CommonFolder
 }
 
-/// <summary>Элемент автозагрузки и его состояние в «Диспетчере задач».</summary>
 internal sealed record StartupItem(StartupLocation Location, string Name, string Command, bool Enabled);
 
 /// <summary>
@@ -78,7 +76,6 @@ internal static class StartupApproval
         _ => "common_folder"
     };
 
-    /// <summary>Раздел StartupApproved для места: (корень, путь).</summary>
     public static (RegistryHive Hive, string SubKey) ApprovedKey(StartupLocation location) => location switch
     {
         StartupLocation.UserRun => (RegistryHive.CurrentUser, ApprovedRoot + "Run"),
@@ -103,7 +100,6 @@ internal static class StartupApproval
 
     public static bool IsEnabled(byte[]? mark) => mark is not { Length: > 0 } || (mark[0] & 1) == 0;
 
-    /// <summary>Все элементы автозагрузки из Run-разделов и папок, с состоянием.</summary>
     public static List<StartupItem> List()
     {
         var items = new List<StartupItem>();

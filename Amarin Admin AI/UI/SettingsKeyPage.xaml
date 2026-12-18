@@ -41,8 +41,6 @@
             <Setter Property="Margin" Value="0,14"/>
         </Style>
 
-        <!-- ===== Своё для этой страницы ===== -->
-
         <!-- Плашка с крупной цифрой: остаток в долларах и он же в кредитах. Карточкой групп
              настроек (SettingsGroup): Bg.Card на подложке Bg.Window в светлой теме проваливался. -->
         <Style x:Key="BalanceTile" TargetType="Border" BasedOn="{StaticResource SettingsGroup}">
@@ -60,7 +58,6 @@
             <Setter Property="Margin" Value="0,2,0,0"/>
         </Style>
 
-        <!-- Отрезок времени. Радиокнопкой: выбран ровно один. -->
         <Style x:Key="PeriodChip" TargetType="RadioButton">
             <Setter Property="GroupName" Value="SpendPeriod"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -141,7 +138,6 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
-        <!-- Мелкая кнопка-иконка: «глаз» и корзина в строке ключа -->
         <Style x:Key="KeyIconButton" TargetType="Button">
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Width" Value="24"/>
@@ -204,7 +200,6 @@
         <StackPanel Margin="20,14,20,16">
             <TextBlock Style="{StaticResource PageTitle}" Text="{DynamicResource S.Settings.Key.Title}"/>
 
-            <!-- ═══ Остаток ═══ -->
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -237,7 +232,6 @@
                 </TextBlock.Style>
             </TextBlock>
 
-            <!-- ═══ График ═══ -->
             <!-- Разделы отделяет воздух и подпись, а не черта: карточки и так держат границы. -->
             <Grid Margin="0,18,0,8">
                 <Grid.ColumnDefinitions>
@@ -247,7 +241,7 @@
                 <TextBlock Style="{StaticResource GroupLabel}" Margin="4,0,8,0" VerticalAlignment="Center"
                            Text="{DynamicResource S.Spend.Title}"/>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <!-- Выгрузка трат в CSV (E5): тот же период и тот же охват, что на графике. -->
+
                     <Button x:Name="SpendExportButton" Style="{StaticResource KeyIconButton}" Margin="0,0,4,0"
                             Content="⤓" Click="SpendExportButton_Click"
                             ToolTip="{DynamicResource S.Spend.ExportTip}"
@@ -270,7 +264,6 @@
                              ToolTip="{DynamicResource S.Spend.Scope.OneTip}" Checked="Scope_Checked"/>
             </WrapPanel>
 
-            <!-- Отрезки времени. Заводской - неделя. -->
             <WrapPanel x:Name="PeriodChips" Margin="0,0,0,10">
                 <RadioButton x:Name="PeriodDay" Style="{StaticResource PeriodChip}" Tag="Day"
                              Content="{DynamicResource S.Spend.Period.Day}" Checked="Period_Checked"/>
@@ -305,7 +298,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- ═══ Разбивка по моделям ═══ -->
             <TextBlock Style="{StaticResource GroupLabel}" Margin="4,18,0,7" Text="{DynamicResource S.Spend.Models.Title}"/>
             <Border Style="{StaticResource SettingsGroup}" Padding="16,10,16,6">
                 <StackPanel>
@@ -319,8 +311,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- ═══ Ключи ═══ -->
-            <!-- Подпись раздела — та же, что у остальных; «Добавить» стоит на её строке справа. -->
             <Grid Margin="0,6,0,8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>

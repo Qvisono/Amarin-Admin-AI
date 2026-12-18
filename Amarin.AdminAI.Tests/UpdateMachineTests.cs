@@ -353,7 +353,6 @@ public sealed class UpdateMachineTests
         Assert.Same(waiting, Next(waiting, new UpdateEvent.NoticesDismissed()).State);
         Assert.Equal(UpdatePhase.Failed, Next(failed, new UpdateEvent.CheckRequested(Manual: false)).State.Phase);
 
-        // Следующая удачная проверка снимает отказ и качает снова.
         var retried = Checked(failed, UpdateTestKit.Found(V130));
         Assert.Null(retried.State.Failure);
         Assert.NotNull(retried.State.Download);
@@ -527,7 +526,6 @@ public sealed class UpdateMachineTests
         return Next(running, new UpdateEvent.CheckFinished(running.CheckGeneration, result), context);
     }
 
-    /// <summary>Идёт загрузка номер один, уже спланированная и скачанная на сорок процентов.</summary>
     private static UpdateState Downloading(
         ReleaseInfo release,
         UpdateDownloadOrigin origin = UpdateDownloadOrigin.Background,

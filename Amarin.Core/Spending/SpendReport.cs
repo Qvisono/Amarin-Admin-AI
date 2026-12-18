@@ -1,12 +1,10 @@
 namespace Amarin.Core;
 
-/// <summary>Одна точка графика: сутки и сколько за них ушло.</summary>
 public sealed record SpendPoint(DateTime Date, decimal Usd, decimal Diem, int Requests, bool Estimated = false);
 
 /// <summary>Строка разбивки: модель или служебная статья и её доля.</summary>
 public sealed record SpendModelRow(string Title, string Detail, decimal Usd, decimal Diem, int Requests, bool Estimated = false);
 
-/// <summary>Чем кончилась попытка собрать отчёт.</summary>
 public enum SpendStatus
 {
     /// <summary>Данные из журнала самого Venice — самые полные, какие бывают.</summary>
@@ -27,7 +25,6 @@ public enum SpendStatus
     Failed
 }
 
-/// <summary>Всё, что нужно странице «Key &amp; Info» для одного периода.</summary>
 public sealed class SpendReport
 {
     public required SpendStatus Status { get; init; }
@@ -42,7 +39,6 @@ public sealed class SpendReport
 
     public decimal TotalDiem { get; init; }
 
-    /// <summary>В выбранном периоде есть суммы, рассчитанные программой.</summary>
     public bool Estimated { get; init; }
 
     /// <summary>Понятная строка, когда сеть отказала. Текста исключения человек не увидит.</summary>

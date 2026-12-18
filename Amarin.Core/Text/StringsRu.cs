@@ -1,8 +1,5 @@
 namespace Amarin.Core;
 
-/// <summary>
-/// Русские строки интерфейса, встроенные в код.
-/// </summary>
 /// <remarks>
 /// Копия <c>UI/Lang/Strings.ru.xaml</c>, и расхождение между ними ловит LocalizationTests.
 /// Копия нужна потому, что WPF-словарь читается только при живом приложении, а строки
@@ -315,7 +312,8 @@ internal static class StringsRu
             ["S.Bundle.Error.NotOurArchive"] = "Это не архив данных Amarin: в нём нет описи.",
             ["S.Bundle.Error.TooLarge"] = "Архив слишком большой или распаковывается в подозрительно много данных.",
             ["S.Bundle.Error.Unreadable"] = "Не удалось прочитать файл. Возможно, он повреждён или занят другой программой.",
-            ["S.Bundle.Error.WriteFailed"] = "Не удалось записать данные на диск. Ничего не изменилось.",
+            ["S.Profile.FlushFailed"] = "Не удалось сохранить переписки или журнал трат. Проверьте свободное место и доступ к файлам профиля и повторите попытку.",
+            ["S.Bundle.Error.WriteFailed"] = "Не удалось записать все данные. Проверьте свободное место и доступ к файлам. Часть изменений могла сохраниться.",
             ["S.Bundle.Export"] = "Экспорт",
             ["S.Bundle.Export.Desc"] = "Отметьте, что положить в архив. Без пароля он не шифруется.",
             ["S.Bundle.Export.DialogTitle"] = "Куда сохранить архив",
@@ -336,6 +334,7 @@ internal static class StringsRu
             ["S.Bundle.Import.Apply"] = "Импортировать",
             ["S.Bundle.Import.Busy"] = "Импорт можно начать, когда ответ закончится.",
             ["S.Bundle.Import.BusyTitle"] = "Чат сейчас отвечает",
+            ["S.Bundle.Import.Layout"] = "папки и метки чатов",
             ["S.Bundle.Import.ChatsCount"] = "чатов: {0}",
             ["S.Bundle.Import.Damaged"] = "Архив повреждён или обрезан. Расшифровать его целиком не удалось, поэтому ничего не импортировано.",
             ["S.Bundle.Import.DamagedTitle"] = "Не удалось открыть архив",
@@ -1732,6 +1731,7 @@ internal static class StringsRu
             ["S.Schedule.BadCap"] = "Укажите потолок суммой в долларах, например 0.50.",
             ["S.Schedule.BadHours"] = "Интервал должен быть от 1 до 168 часов.",
             ["S.Schedule.BadTime"] = "Укажите время в виде ЧЧ:мм, например 09:30.",
+            ["S.Schedule.Busy"] = "Дождитесь завершения задачи по расписанию и повторите попытку.",
             ["S.Schedule.CapLabel"] = "Предел цены прогона",
             ["S.Schedule.ChatTitle"] = "{0} · {1}",
             ["S.Schedule.Create"] = "Новая задача",

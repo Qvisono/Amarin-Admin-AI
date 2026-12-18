@@ -109,7 +109,6 @@ public sealed class WhatIfProbeTests
     }
 }
 
-/// <summary>Блок «Что изменится» в окне подтверждения.</summary>
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class WhatIfConfirmationUiTests

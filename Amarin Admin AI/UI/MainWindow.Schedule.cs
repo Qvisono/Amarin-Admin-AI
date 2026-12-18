@@ -37,12 +37,18 @@ namespace Amarin.UI
             }
 
             _scheduleRunner = new ScheduleRunner(_services.Schedule, RunScheduledJobAsync);
+            _scheduleRunner.StartSaveFailed += () => Ui(() => NotifyStatus(Loc.Get("S.Schedule.SaveFailed")));
             _scheduleRunner.Completed += (job, outcome) => Ui(() => OnScheduledJobCompleted(job, outcome));
             _scheduleRunner.Start(TimeSpan.FromSeconds(30));
             Closed += (_, _) => _scheduleRunner?.Dispose();
         }
 
-        /// <summary>«Запустить сейчас» со страницы.</summary>
+        private bool TryPauseSchedule(out IDisposable? pause)
+        {
+            pause = _scheduleRunner?.TryPause();
+            return _scheduleRunner is null || pause is not null;
+        }
+
         internal Task<bool> RunScheduledJobNowAsync(string id) =>
             _scheduleRunner?.RunNowAsync(id) ?? Task.FromResult(false);
 
@@ -84,7 +90,6 @@ namespace Amarin.UI
         internal static bool UsesComputer(AppServices services, ScheduledJob job) =>
             job.Computer && ComputerHub.Allowed(services.Settings) && services.Deferred.VerifyJob(job);
 
-        /// <summary>Заготовка чата прогона: задание от человека и ответ с блоком агента.</summary>
         internal static ChatSession BuildScheduleChat(
             ChatSession session,
             ScheduledJob job,
@@ -166,6 +171,7 @@ namespace Amarin.UI
                 return;
             }
 
+            var binding = _services!.Schedule.Current;
             Notify(
                 "",
                 IsLocked ? Loc.Get("S.Schedule.ToastLocked") : Loc.Format("S.Schedule.Toast", job.Name),
@@ -175,7 +181,13 @@ namespace Amarin.UI
                     ScheduleStatus.Failed => "S.Schedule.Status.Failed",
                     _ => "S.Schedule.Status.Attention"
                 }),
-                () => OpenChat(chatId),
+                () =>
+                {
+                    if (_services?.Schedule.Current == binding)
+                    {
+                        OpenChat(chatId);
+                    }
+                },
                 warning: outcome.Status != ScheduleStatus.Attention);
         }
     }

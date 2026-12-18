@@ -29,8 +29,6 @@ public sealed class UpdatePatchTests(ITestOutputHelper output) : IDisposable
         }
     }
 
-    // ── формат ──────────────────────────────────────────────────────────────────
-
     [Fact]
     public void A_patch_rebuilds_the_target_and_carries_only_what_changed()
     {
@@ -135,8 +133,6 @@ public sealed class UpdatePatchTests(ITestOutputHelper output) : IDisposable
         Assert.Equal(StartupRoute.Run, StartupRouter.Decide(incomplete, () => true));
     }
 
-    // ── выбор заплатки ──────────────────────────────────────────────────────────
-
     [Fact]
     public void The_patch_is_picked_by_the_installed_version_only()
     {
@@ -175,8 +171,6 @@ public sealed class UpdatePatchTests(ITestOutputHelper output) : IDisposable
         Assert.Null(bare.Patch);
         Assert.Equal(100_000, bare.DownloadSize);
     }
-
-    // ── загрузка ────────────────────────────────────────────────────────────────
 
     [Fact]
     public async Task An_update_with_a_patch_downloads_only_the_patch()
@@ -262,8 +256,6 @@ public sealed class UpdatePatchTests(ITestOutputHelper output) : IDisposable
         Assert.Empty(Directory.GetFiles(plan.WorkDirectory));
     }
 
-    // ── winget ──────────────────────────────────────────────────────────────────
-
     [Fact]
     public void An_exe_started_through_a_link_is_updated_where_it_really_lies()
     {
@@ -292,8 +284,6 @@ public sealed class UpdatePatchTests(ITestOutputHelper output) : IDisposable
 
         Assert.Equal(exe, UpdateInstaller.RealPath(link));
     }
-
-    // ── живой замер ─────────────────────────────────────────────────────────────
 
     /// <summary>
     /// Замер на настоящих выпусках: <c>AMARIN_PATCH_LIVE_BASE</c> и <c>AMARIN_PATCH_LIVE_TARGET</c> —
@@ -327,9 +317,6 @@ public sealed class UpdatePatchTests(ITestOutputHelper output) : IDisposable
             $"made and checked in {made.TotalSeconds:F1} s, applied in {clock.Elapsed.TotalSeconds:F1} s");
     }
 
-    // ── вспомогательное ─────────────────────────────────────────────────────────
-
-    /// <summary>Две «версии»: общие куски сдвинуты, один выброшен, один новый.</summary>
     private static (byte[] Source, byte[] Target) Versions()
     {
         var a = Random(300_000, 10);

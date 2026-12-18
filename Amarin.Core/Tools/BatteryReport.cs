@@ -12,7 +12,6 @@ internal sealed record BatteryInfo(string Name, string Chemistry, long? DesignMw
         DesignMwh is > 0 && FullMwh is { } full ? Math.Max(0, 100.0 * (DesignMwh.Value - full) / DesignMwh.Value) : null;
 }
 
-/// <summary>Точка истории полной ёмкости.</summary>
 internal sealed record BatteryHistoryPoint(string Date, long FullMwh, long DesignMwh);
 
 /// <summary>
@@ -25,7 +24,6 @@ internal sealed record BatteryHistoryPoint(string Date, long FullMwh, long Desig
 /// </remarks>
 internal static class BatteryReport
 {
-    /// <summary>Сколько точек истории показывать: первая, последняя и равномерно между ними.</summary>
     private const int HistoryPoints = 6;
 
     public static (List<BatteryInfo> Batteries, List<BatteryHistoryPoint> History) Parse(string xml)

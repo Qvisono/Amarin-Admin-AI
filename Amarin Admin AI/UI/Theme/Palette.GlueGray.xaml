@@ -7,7 +7,6 @@
         «грязными». Текст — холодный белый, основная кнопка — светлая с тёмной надписью.
     -->
 
-    <!-- Поверхности -->
     <SolidColorBrush x:Key="Bg.Window"   Color="#FF111113"/>
     <SolidColorBrush x:Key="Bg.Sidebar"  Color="#FF0B0B0C"/>
     <SolidColorBrush x:Key="Bg.Panel"    Color="#FF1C1C1F"/>
@@ -26,7 +25,6 @@
     <SolidColorBrush x:Key="Border.Default" Color="#FF27272A"/>
     <SolidColorBrush x:Key="Border.Strong"  Color="#FF3B3B3F"/>
 
-    <!-- Текст и иконки: холодный белый -->
     <SolidColorBrush x:Key="Text.Primary"   Color="#FFEBECEF"/>
     <SolidColorBrush x:Key="Text.Bright"    Color="#FFE2E3E7"/>
     <SolidColorBrush x:Key="Text.Body"      Color="#FFDADBDF"/>
@@ -38,12 +36,10 @@
     <SolidColorBrush x:Key="Text.OnAccent"  Color="#FF0D0D0F"/>
     <SolidColorBrush x:Key="Text.PrimaryTranslucent" Color="#E6EBECEF"/>
 
-    <!-- Акцент: светлая основная кнопка -->
     <SolidColorBrush x:Key="Accent.Fill"        Color="#FFE8E9EC"/>
     <SolidColorBrush x:Key="Accent.FillHover"   Color="#FFF6F7F9"/>
     <SolidColorBrush x:Key="Accent.FillPressed" Color="#FFCBCCD0"/>
 
-    <!-- Статусы -->
     <SolidColorBrush x:Key="Status.Success"       Color="#FF4FBF7F"/>
     <SolidColorBrush x:Key="Status.SuccessSoft"   Color="#FF7A9A84"/>
     <SolidColorBrush x:Key="Status.Danger"        Color="#FFFF6B6B"/>
@@ -52,14 +48,11 @@
     <SolidColorBrush x:Key="Status.WarningBorder" Color="#FF3A2E16"/>
     <SolidColorBrush x:Key="Status.WarningSurface" Color="#FF241C0E"/>
 
-    <!-- Оверлеи и прочее -->
     <SolidColorBrush x:Key="Overlay.Scrim" Color="#8C000000"/>
     <SolidColorBrush x:Key="Overlay.Glass" Color="#48FFFFFF"/>
 
-    <!-- Подложка логотипов: логотипы вендоров белые -->
     <SolidColorBrush x:Key="Brand.LogoChip" Color="#FF19191B"/>
 
-    <!-- Подсветка кода и ссылки в markdown: та же тёмная схема редакторов, что у Carbon -->
     <SolidColorBrush x:Key="Code.Inline"   Color="#FFE5C07B"/>
     <SolidColorBrush x:Key="Code.Keyword"  Color="#FFC678DD"/>
     <SolidColorBrush x:Key="Code.Control"  Color="#FFE06C9F"/>

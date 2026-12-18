@@ -7,10 +7,8 @@ using System.Text.Json.Serialization;
 
 namespace Amarin.Core;
 
-/// <summary>Чем кончился вызов инструмента.</summary>
 public enum AuditOutcome
 {
-    /// <summary>Исполнен и сообщил об успехе.</summary>
     Ok,
 
     /// <summary>Исполнен, но сам сообщил о неудаче.</summary>
@@ -101,7 +99,6 @@ public sealed record AuditChainReport(bool Started, string? BrokenFile, int Brok
     public bool Intact => BrokenFile is null;
 }
 
-/// <summary>Откуда пришёл вызов — чат, его заголовок и агент, если вызывал он.</summary>
 internal sealed record AuditOrigin(string? ChatId, string? ChatTitle, string? Agent);
 
 /// <summary>
@@ -125,7 +122,6 @@ internal sealed class AuditLog
     /// <summary>Потолок аргументов в строке. Скрипт на сотню килобайт журналу не нужен целиком.</summary>
     public const int ArgsLimit = 16 * 1024;
 
-    /// <summary>Потолок краткого итога.</summary>
     public const int ResultLimit = 500;
 
     /// <summary>Звено первой строки файла: до неё в этом месяце ничего не было.</summary>
@@ -168,7 +164,6 @@ internal sealed class AuditLog
     /// </remarks>
     public Action<AuditEntry, string>? Mirror { get; set; }
 
-    /// <summary>Папка журнала — в папке профиля, рядом с чатами.</summary>
     public string Directory
     {
         get
@@ -180,7 +175,6 @@ internal sealed class AuditLog
         }
     }
 
-    /// <summary>Переезд на другой профиль: у него свой журнал.</summary>
     public void UseRoot(string root)
     {
         lock (_gate)
@@ -189,11 +183,9 @@ internal sealed class AuditLog
         }
     }
 
-    /// <summary>Нужна ли строка в журнале: всё, что пишет в систему, и всякий отказ.</summary>
     public static bool Worth(Tools.ToolEffect effect, AuditOutcome outcome) =>
         effect == Tools.ToolEffect.Write || outcome is AuditOutcome.Refused;
 
-    /// <summary>Собирает строку и дописывает её, если она того стоит.</summary>
     public void Record(
         AuditOrigin? origin,
         string? callId,
@@ -350,7 +342,6 @@ internal sealed class AuditLog
         return new AuditChainReport(started, null, 0);
     }
 
-    /// <summary>Все строки журнала, новые сверху. Битые строки пропускаются.</summary>
     public List<AuditEntry> ReadAll(CancellationToken cancellationToken = default)
     {
         var entries = new List<AuditEntry>();
@@ -370,7 +361,6 @@ internal sealed class AuditLog
         return entries;
     }
 
-    /// <summary>Файлы журнала по месяцам, от старых к новым.</summary>
     public List<string> Files()
     {
         var folder = Directory;
@@ -505,7 +495,6 @@ internal sealed class AuditLog
             : text;
     }
 
-    /// <summary>Имя файла месяца. Время местное: человек ищет «что было в марте» по своим часам.</summary>
     internal static string FileName(DateTime time) =>
         time.ToString("yyyy-MM", CultureInfo.InvariantCulture) + ".jsonl";
 
@@ -561,7 +550,6 @@ internal sealed class AuditLog
         }
     }
 
-    /// <summary>Звено к строке: хеш её открытого текста, а у нерасшифровываемой — самой строки.</summary>
     internal static string LinkOf(string line)
     {
         var trimmed = line.Trim();

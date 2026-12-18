@@ -24,7 +24,6 @@ public partial class PlanReviewOverlay : UserControl
         SmoothScroll.SetIsEnabled(StepsScroll, true);
     }
 
-    /// <summary>Решение по показанному плану.</summary>
     internal event Action<PlanReviewRequest, PlanDecision>? Decided;
 
     /// <summary>Показанный запрос; null — карточка пуста.</summary>
@@ -64,7 +63,6 @@ public partial class PlanReviewOverlay : UserControl
         RemarkBox.Text = "";
     }
 
-    /// <summary>Строки шагов для шаблона — с номером и технической строкой.</summary>
     internal static IReadOnlyList<PlanStepRow> Rows(AgentPlan plan) =>
         plan.Steps.Select((step, index) => new PlanStepRow(index + 1, step)).ToList();
 
@@ -113,7 +111,6 @@ public partial class PlanReviewOverlay : UserControl
     }
 }
 
-/// <summary>Шаг плана в том виде, в каком его рисует карточка.</summary>
 internal sealed class PlanStepRow(int number, PlanStep step)
 {
     public int Number { get; } = number;

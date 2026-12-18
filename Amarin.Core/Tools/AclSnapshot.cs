@@ -149,7 +149,6 @@ internal sealed class TokenPrivileges : IDisposable
     {
     }
 
-    /// <summary>Включает те из привилегий, что есть у процесса; остальные молча пропускает.</summary>
     public static TokenPrivileges ForOwnership()
     {
         var result = new TokenPrivileges();
@@ -277,7 +276,6 @@ internal static class AclSnapshot
 {
     private static readonly JsonSerializerOptions Json = new() { MaxDepth = AppJson.MaxDepth };
 
-    /// <summary>Метка шага, снявшего объект вместе со всем вложенным.</summary>
     private const string TreeMark = "tree";
 
     /// <summary>

@@ -286,7 +286,6 @@ namespace Amarin.UI
             JournalAuditChainText.Visibility = Visibility.Visible;
         }
 
-        /// <summary>Выгружает строки аудита, что сейчас в списке, — с поиском это найденное.</summary>
         private void ExportAudit(bool csv)
         {
             var entries = (JournalList.ItemsSource as IEnumerable<JournalRow> ?? [])
@@ -653,8 +652,6 @@ namespace Amarin.UI
             JournalAnswerText.Text = answer;
             JournalAskButton.IsEnabled = true;
         }
-
-        // ───────────────────────── Handlers ─────────────────────────
 
         private void JournalButton_Click(object sender, RoutedEventArgs e) => OpenJournal();
 

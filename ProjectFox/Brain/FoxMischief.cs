@@ -25,7 +25,6 @@ internal static class FoxMischief
     public const string PeekColumn = "peek-column";
     public const string ChewChip = "chew-chip";
 
-    /// <summary>Шалости, которые что-то делают в программе.</summary>
     public static readonly string[] Acting = [NewChat, PushColumn];
 
     /// <summary>Шалости-картинки: поверх окна, ничего не нажимают.</summary>
@@ -34,7 +33,6 @@ internal static class FoxMischief
     /// <summary>Не чаще пяти раз в час.</summary>
     public static readonly TimeSpan Cooldown = TimeSpan.FromMinutes(12);
 
-    /// <summary>Разозлённый шалит вдвое чаще.</summary>
     public static readonly TimeSpan AngryCooldown = TimeSpan.FromMinutes(6);
 
     /// <summary>Сколько человек должен не печатать, чтобы Роза решился.</summary>
@@ -55,7 +53,6 @@ internal static class FoxMischief
         return state.LastMischiefAt is not { } last || now - last >= cooldown;
     }
 
-    /// <summary>Какую шалость выкинуть: разозлённый чаще берётся за настоящие.</summary>
     public static string Choose(FoxState state, Random random)
     {
         var acting = Angry(state) ? 0.5 : 0.2;

@@ -4,7 +4,6 @@ using Microsoft.Win32;
 
 namespace Amarin.Tools;
 
-/// <summary>Чьи переменные: текущего пользователя или всей машины.</summary>
 internal enum EnvironmentScope
 {
     User,

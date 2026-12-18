@@ -4,7 +4,6 @@ using System.Text.Json;
 
 namespace Amarin.Tools;
 
-/// <summary>A restore point the model took before changing something on this machine.</summary>
 public sealed record SnapshotEntry(string Id, DateTime Created, string Label, string Machine, string Path);
 
 /// <summary>

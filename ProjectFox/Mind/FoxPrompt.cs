@@ -19,9 +19,6 @@ internal sealed record FoxReply(string Kind, string Emotion, string Line, int Mo
     public IReadOnlyList<string> Acts { get; init; } = [];
 }
 
-/// <summary>
-/// Промпты своей модели Розы и разбор её ответа.
-/// </summary>
 /// <remarks>
 /// <para>
 /// По правилу памятки — только правила, граница и формат, без разобранных случаев и примеров: у
@@ -36,14 +33,11 @@ internal sealed record FoxReply(string Kind, string Emotion, string Line, int Mo
 /// </remarks>
 internal static class FoxPrompt
 {
-    /// <summary>Предел реплики на сообщение в чате и в разговоре.</summary>
     public const int ReactLimit = 100;
     public const int TalkLimit = 200;
 
-    /// <summary>Предел записи дневника.</summary>
     public const int DiaryLimit = 1200;
 
-    /// <summary>Сколько текста человека уходит модели.</summary>
     public const int InputLimit = 1200;
 
     /// <summary>Мордочки, которые модель может назвать: остальные — служебные (моргнуть, чихнуть, кусь).</summary>
@@ -132,7 +126,6 @@ internal static class FoxPrompt
         "В реплике не говори, что делаешь то, чего ты этими инструментами сейчас не делаешь: этого не случится. " +
         "Если таких инструментов нет, телом ты сейчас ничего не делаешь.";
 
-    /// <summary>Реакция на сообщение человека в чате.</summary>
     public static string ReactSystem(string language, FoxState state) =>
         Base(language, state) + Notes(state) + "\n" + Deeds + "\n" +
         $"""
@@ -144,7 +137,6 @@ internal static class FoxPrompt
         Реплику оставляй пустой чаще, чем пиши: ты отзываешься, только когда сообщение задело чувства.
         """;
 
-    /// <summary>Разговор: человек обратился к Розе сам.</summary>
     public static string TalkSystem(string language, FoxState state, bool search) =>
         Base(language, state) + Notes(state) + "\n" + Deeds + "\n" +
         $"""

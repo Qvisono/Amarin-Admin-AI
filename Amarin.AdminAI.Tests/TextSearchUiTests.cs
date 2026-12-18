@@ -116,7 +116,6 @@ public sealed class TextSearchUiTests : IDisposable
         services.ChatStore.Flush();
     }
 
-    /// <summary>Режим «по тексту» и запрос в поле — тем же путём, что щелчок и набор.</summary>
     private static void Search(MainWindow window, string query)
     {
         Call(window, "SetSearchMode", false, true);

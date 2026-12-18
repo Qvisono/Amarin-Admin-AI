@@ -1,8 +1,5 @@
 namespace Amarin.Core;
 
-/// <summary>
-/// Какие документы имеет смысл отправлять модели и под каким MIME.
-/// </summary>
 /// <remarks>
 /// Список повторяет то, что Venice умеет разбирать сам: PDF, EPUB, офисные документы, таблицы,
 /// текст и большинство исходников. Картинки сюда не входят — у них свой путь через
@@ -69,7 +66,6 @@ internal static class AttachmentTypes
             ? mime
             : "application/octet-stream";
 
-    /// <summary>Расширение заглавными — короткая метка, по которой файл узнают с одного взгляда.</summary>
     public static string Badge(string fileName)
     {
         var extension = Path.GetExtension(fileName);
@@ -92,7 +88,6 @@ internal static class AttachmentTypes
         return extension.Length > 1 ? extension.TrimStart('.').ToUpperInvariant() : "";
     }
 
-    /// <summary>Расширение в том виде, в каком его показывают человеку в отказе.</summary>
     public static string DescribeExtension(string path)
     {
         var extension = Path.GetExtension(path);

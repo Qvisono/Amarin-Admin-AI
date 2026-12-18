@@ -28,7 +28,6 @@ public sealed class FoxSettings
     /// <summary>Сторона кадра на экране в точках: одно из <see cref="Sizes"/>.</summary>
     public int Size { get; set; } = MediumSize;
 
-    /// <summary>Шалить, когда разозлили или скучно: тыкать «Новый чат», толкать колонку чатов.</summary>
     public bool Mischief { get; set; } = true;
 
     /// <summary>
@@ -37,7 +36,6 @@ public sealed class FoxSettings
     /// </summary>
     public bool ReadChat { get; set; } = true;
 
-    /// <summary>Искать в интернете, когда с ним разговаривают.</summary>
     public bool WebSearch { get; set; } = true;
 
     /// <summary>

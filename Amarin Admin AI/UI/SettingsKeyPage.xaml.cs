@@ -70,7 +70,6 @@ public partial class SettingsKeyPage : UserControl
         };
     }
 
-    /// <summary>Ставится главным окном, когда службы уже собраны.</summary>
     internal void Attach(AppServices services)
     {
         _services = services;
@@ -126,8 +125,6 @@ public partial class SettingsKeyPage : UserControl
     private void ShowLimitsSummary() =>
         LimitsLinkRow.Tag = SpendPrompts.LimitsSummary(_services?.Settings.SpendLimits);
 
-    // ───────────────────────── траты ─────────────────────────
-
     private void Period_Checked(object sender, RoutedEventArgs e)
     {
         if (sender is not RadioButton { Tag: string tag } ||
@@ -166,7 +163,6 @@ public partial class SettingsKeyPage : UserControl
     private void SpendRefreshButton_Click(object sender, RoutedEventArgs e) =>
         Detached.Run(ReloadAsync(force: true), "spend_report");
 
-    /// <summary>Сказать человеку о сбое — окном уведомлений главного окна. Ставит окно.</summary>
     internal Action<string>? ShowProblem { get; set; }
 
     private void SpendExportButton_Click(object sender, RoutedEventArgs e) =>
@@ -240,9 +236,6 @@ public partial class SettingsKeyPage : UserControl
         }
     }
 
-    /// <summary>
-    /// Ключи, по которым строится график в режиме «все».
-    /// </summary>
     /// <remarks>
     /// Нерасшифрованные строки пропускаем: платить ими всё равно нечем, а журнал у них пустой.
     /// Повторы по одному и тому же секрету отсеет сам <see cref="SpendService"/> — там это
@@ -473,8 +466,6 @@ public partial class SettingsKeyPage : UserControl
         return column;
     }
 
-    // ───────────────────────── остаток ─────────────────────────
-
     private async Task ShowBalanceAsync(ApiCredential credential, CancellationToken cancellationToken)
     {
         if (_services is null || credential.IsEmpty)
@@ -545,9 +536,6 @@ public partial class SettingsKeyPage : UserControl
         }
     }
 
-    /// <summary>
-    /// Плашки остатка в режиме «все ключи»: сумма по всем, кредиты — по ключам Venice.
-    /// </summary>
     /// <remarks>
     /// Кредиты — величина Venice со своим курсом к доллару; пересчитывать по нему остаток
     /// чужого провайдера значило бы показать число, которого нет нигде.
@@ -697,8 +685,6 @@ public partial class SettingsKeyPage : UserControl
 
         return string.Join("  ·  ", parts);
     }
-
-    // ───────────────────────── ключи ─────────────────────────
 
     internal void RefreshKeyRows()
     {
@@ -984,14 +970,9 @@ public partial class SettingsKeyPage : UserControl
             _services.OpenRouterEnvironmentKey);
     }
 
-    /// <summary>
-    /// Строка убранного ключа окружения: чего лишилась программа и кнопка «Вернуть».
-    /// </summary>
-    /// <remarks>
-    /// Нарочно не карточка ключа: ни кружка выбора, ни глаза, ни трат — этим ключом программа
-    /// не платит. Одна приглушённая строка, которая говорит, что переменная в Windows осталась
-    /// на месте.
-    /// </remarks>
+    // Нарочно не карточка ключа: ни кружка выбора, ни глаза, ни трат — этим ключом программа
+    // не платит. Одна приглушённая строка, которая говорит, что переменная в Windows осталась
+    // на месте.
     private UIElement BuildHiddenKeyRow(ApiKeyEntry entry)
     {
         var caption = new TextBlock
@@ -1027,7 +1008,6 @@ public partial class SettingsKeyPage : UserControl
         };
     }
 
-    /// <summary>Мелкая плашка рядом с названием ключа.</summary>
     private Border Badge(string text, string tip)
     {
         var caption = new TextBlock { Text = text, FontSize = 10 };
@@ -1191,13 +1171,8 @@ public partial class SettingsKeyPage : UserControl
             });
     }
 
-    /// <summary>
-    /// Возвращает убранный ключ окружения.
-    /// </summary>
-    /// <remarks>
-    /// Запрет на середине хода тот же, что и у удаления: слот без назначенного ключа берёт
-    /// ключ по провайдеру, и вернувшаяся строка сменила бы его следующему раунду.
-    /// </remarks>
+    // Запрет на середине хода тот же, что и у удаления: слот без назначенного ключа берёт
+    // ключ по провайдеру, и вернувшаяся строка сменила бы его следующему раунду.
     private void RestoreKey(ApiKeyEntry entry)
     {
         if (_services is null || TurnsRunning)
@@ -1217,13 +1192,8 @@ public partial class SettingsKeyPage : UserControl
         Detached.Run(ReloadAsync(force: true), "spend_report");
     }
 
-    /// <summary>
-    /// Переименование строки списка.
-    /// </summary>
-    /// <remarks>
-    /// Идущий ход этому не помеха: название не решает, чем платят, — в отличие от удаления и
-    /// добавления, которые меняют ключ у слотов, его не назначивших.
-    /// </remarks>
+    // Идущий ход этому не помеха: название не решает, чем платят, — в отличие от удаления и
+    // добавления, которые меняют ключ у слотов, его не назначивших.
     private void RenameKey(ApiKeyEntry entry)
     {
         if (Window.GetWindow(this) is not MainWindow owner)
@@ -1322,7 +1292,6 @@ public partial class SettingsKeyPage : UserControl
         }
     }
 
-    /// <summary>Наводит курсор на точку графика — для снимка в тесте.</summary>
     internal void HoverForShot(int index) => Chart.HoverForShot(index);
 
     private DateFormat DateFormat => _services?.Settings.DateFormat ?? DateFormat.DayMonthShort;

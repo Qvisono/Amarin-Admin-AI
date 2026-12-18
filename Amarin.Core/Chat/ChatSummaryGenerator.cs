@@ -2,19 +2,13 @@ using System.Text;
 
 namespace Amarin.Core;
 
-/// <summary>Дописанная сводка и то, во что обошлось её сочинение.</summary>
-/// <remarks>
-/// Цена возвращается наружу по той же причине, что и у заголовка: платил за неё человек, и она
-/// обязана попасть в разбивку счёта. Сводка могла и не получиться — деньги от этого не вернутся.
-/// </remarks>
+// Цена возвращается наружу по той же причине, что и у заголовка: платил за неё человек, и она
+// обязана попасть в разбивку счёта. Сводка могла и не получиться — деньги от этого не вернутся.
 internal sealed record ChatSummaryDraft(string? Summary, VeniceCost? Cost);
 
 /// <summary>Чат, найденный поиском по смыслу, и цена всего поиска.</summary>
 internal sealed record ChatSearchResult(IReadOnlyList<string> ChatIds, VeniceCost? Cost);
 
-/// <summary>
-/// Пишет сводку переписки и ищет по сводкам — и то и другое моделью «быстрая».
-/// </summary>
 /// <remarks>
 /// Устроен как <see cref="ChatTitleGenerator"/> и по тем же причинам: свой клиент, потому что
 /// поле модели у общего одно на всех, и <see cref="VeniceTurnScope.Suppress"/>, потому что эти

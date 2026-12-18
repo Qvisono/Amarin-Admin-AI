@@ -2,7 +2,6 @@ using System.Text.Json.Nodes;
 
 namespace Amarin.Core;
 
-/// <summary>Правила выбора уровня для Decisions: смысл каждого исхода задан в criteria.</summary>
 internal static class RoutingDecisions
 {
     /// <remarks>

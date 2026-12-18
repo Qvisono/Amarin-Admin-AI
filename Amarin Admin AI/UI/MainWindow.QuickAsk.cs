@@ -21,7 +21,6 @@ namespace Amarin.UI
         /// <summary>Сессия текущего быстрого вопроса; null — вопроса нет или его открыли в чате.</summary>
         private ChatSession? _quickSession;
 
-        /// <summary>Окно быстрого вопроса, если его уже создавали, — для тестов.</summary>
         internal QuickAskWindow? QuickAsk => _quickAsk;
 
         /// <summary>
@@ -147,7 +146,6 @@ namespace Amarin.UI
             return model.Length == 0 ? binding : new ModelBinding(model, null);
         }
 
-        /// <summary>Ответ быстрого вопроса закрыт — окно показывает его набело.</summary>
         private void QuickAskCompleted(RunningTurn turn, ChatDisplayMessage assistant)
         {
             if (_quickAsk is null || _quickSession?.Id != turn.SessionId)

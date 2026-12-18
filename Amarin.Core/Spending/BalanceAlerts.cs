@@ -45,7 +45,6 @@ internal sealed class BalanceWatch
         : low is > 0m && value < low ? BalanceLevel.Low
         : BalanceLevel.Ok;
 
-    /// <summary>Новое показание. Возвращает переходы вниз с прошлого показания.</summary>
     public IReadOnlyList<BalanceAlert> Observe(BalanceThresholds? thresholds, BalanceTotal total, IReadOnlyList<BalanceRow> rows)
     {
         var alerts = new List<BalanceAlert>();

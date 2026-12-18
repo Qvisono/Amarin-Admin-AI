@@ -15,7 +15,6 @@ public sealed class TranscriptReflowTests
     [Fact]
     public void At_the_bottom_the_band_reaches_up()
     {
-        // У низа растущее окно открывает текст сверху.
         Assert.Equal((0.0, 1800.0), TranscriptReflow.LiveBand(1000, 800, 1000, stuckToBottom: true));
     }
 

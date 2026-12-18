@@ -4,7 +4,6 @@ using System.Text.RegularExpressions;
 
 namespace Amarin.Core;
 
-/// <summary>Как часто задача запускается.</summary>
 public enum ScheduleKind
 {
     Daily,
@@ -13,7 +12,6 @@ public enum ScheduleKind
     AtStartup
 }
 
-/// <summary>Чем кончился прогон по отметке агента в последней строке отчёта.</summary>
 public enum ScheduleStatus
 {
     Unknown,
@@ -23,22 +21,18 @@ public enum ScheduleStatus
     Failed
 }
 
-/// <summary>Задача по расписанию: что поручить агенту и когда.</summary>
 public sealed class ScheduledJob
 {
     public string Id { get; set; } = "";
 
     public string Name { get; set; } = "";
 
-    /// <summary>Задание агенту — как если бы его написал человек.</summary>
     public string Prompt { get; set; } = "";
 
     public ScheduleKind Kind { get; set; } = ScheduleKind.Daily;
 
-    /// <summary>Время суток «ЧЧ:мм» — для ежедневных и еженедельных.</summary>
     public string Time { get; set; } = "09:00";
 
-    /// <summary>Дни недели для еженедельных.</summary>
     public List<DayOfWeek> Days { get; set; } = [DayOfWeek.Monday];
 
     public int EveryHours { get; set; } = 6;
@@ -63,7 +57,6 @@ public sealed class ScheduledJob
     /// </summary>
     public bool Computer { get; set; }
 
-    /// <summary>Печать галочки и текста задания (<see cref="DeferredBook.SealJob"/>).</summary>
     public string? ComputerSeal { get; set; }
 }
 
@@ -94,7 +87,6 @@ internal static class ScheduleClock
         _ => null
     };
 
-    /// <summary>Пора ли запускать задачу.</summary>
     public static bool IsDue(ScheduledJob job, DateTime now, DateTime appStartedAt)
     {
         if (!job.Enabled || string.IsNullOrWhiteSpace(job.Prompt))
@@ -134,10 +126,8 @@ internal static class ScheduleClock
     }
 }
 
-/// <summary>Что дописывается к заданию агента по расписанию, и как читается его отметка.</summary>
 internal static partial class ScheduleReport
 {
-    /// <summary>Правило для агента — формат последней строки, без разбора случаев.</summary>
     public const string Rule = """
 
         This task runs on a schedule with nobody watching. Only read and inspect: nothing on this PC may be changed.
@@ -157,7 +147,6 @@ internal static partial class ScheduleReport
         OK means nothing needs the user; ATTENTION means something is worth a look; PROBLEM means something is wrong.
         """;
 
-    /// <summary>Отметка из отчёта: последняя строка вида STATUS: … .</summary>
     public static ScheduleStatus Parse(string? report)
     {
         if (string.IsNullOrWhiteSpace(report))
@@ -180,7 +169,6 @@ internal static partial class ScheduleReport
         };
     }
 
-    /// <summary>Отчёт без служебной строки — человеку она ни к чему.</summary>
     public static string Strip(string? report) =>
         StatusLine().Replace(report ?? "", "").TrimEnd();
 
@@ -193,7 +181,6 @@ internal static partial class ScheduleReport
     private static partial Regex StatusLine();
 }
 
-/// <summary>Строка журнала прогонов.</summary>
 public sealed record ScheduleRunEntry(
     DateTime Time,
     string JobId,
@@ -212,47 +199,53 @@ internal sealed class ScheduleBook
     internal const string LogName = "schedule-runs.jsonl";
 
     private readonly Lock _gate = new();
-    private string _root;
+    // У одного и того же пути может быть уже другая очередь после импорта или возврата
+    // к профилю. Сравнение по ссылке отличает её от ожидавших в старой очереди заданий.
+    internal sealed class Binding(string root)
+    {
+        public string Root { get; } = root;
+    }
 
-    public ScheduleBook(string root) => _root = root;
+    private Binding _binding;
+
+    public ScheduleBook(string root) => _binding = new Binding(root);
 
     public void UseRoot(string root)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(root);
         lock (_gate)
         {
-            _root = root;
+            _binding = new Binding(root);
         }
     }
 
-    private string Root
+    internal Binding Current
     {
         get
         {
             lock (_gate)
             {
-                return _root;
+                return _binding;
             }
         }
     }
 
     /// <summary>Все задачи. Нет файла или он битый — пусто; никогда не бросает.</summary>
-    public List<ScheduledJob> Load() => LoadFrom(Root);
+    public List<ScheduledJob> Load() => LoadFrom(Current.Root);
 
     public bool Save(IReadOnlyList<ScheduledJob> jobs)
     {
         lock (_gate)
         {
-            return SaveTo(_root, jobs);
+            return SaveTo(_binding.Root, jobs);
         }
     }
 
-    /// <summary>Меняет одну задачу под замком: прогон и страница пишут файл из разных мест.</summary>
     public bool Update(string id, Action<ScheduledJob> change)
     {
         lock (_gate)
         {
-            var jobs = LoadFrom(_root);
+            var jobs = LoadFrom(_binding.Root);
             var job = jobs.FirstOrDefault(item => item.Id == id);
             if (job is null)
             {
@@ -260,26 +253,110 @@ internal sealed class ScheduleBook
             }
 
             change(job);
-            return SaveTo(_root, jobs);
+            return SaveTo(_binding.Root, jobs);
         }
     }
 
-    private static List<ScheduledJob> LoadFrom(string root)
+    /// <summary>Редактор не должен затереть отметку о прогоне, начавшемся, пока он был открыт.</summary>
+    public bool SaveJob(ScheduledJob job, bool creating)
+    {
+        lock (_gate)
+        {
+            if (ReadJobs(_binding.Root) is not { } jobs)
+            {
+                return false;
+            }
+
+            var index = jobs.FindIndex(item => item.Id == job.Id);
+            if (creating != (index < 0))
+            {
+                return false;
+            }
+
+            if (index >= 0)
+            {
+                var stored = jobs[index];
+                job.LastRun = stored.LastRun;
+                job.LastStatus = stored.LastStatus;
+                job.LastChatId = stored.LastChatId;
+                jobs[index] = job;
+            }
+            else
+            {
+                jobs.Add(job);
+            }
+
+            return SaveTo(_binding.Root, jobs);
+        }
+    }
+
+    public bool Delete(string id)
+    {
+        lock (_gate)
+        {
+            var jobs = LoadFrom(_binding.Root);
+            return jobs.RemoveAll(item => item.Id == id) > 0 && SaveTo(_binding.Root, jobs);
+        }
+    }
+
+    internal ScheduledJob? TryStart(Binding binding, string id, DateTime now, DateTime? autoStartedAt, out bool saveFailed)
+    {
+        lock (_gate)
+        {
+            saveFailed = false;
+            if (_binding != binding)
+            {
+                return null;
+            }
+
+            var jobs = LoadFrom(binding.Root);
+            var job = jobs.FirstOrDefault(item => item.Id == id);
+            if (job is null || string.IsNullOrWhiteSpace(job.Prompt) ||
+                (autoStartedAt is { } startup && !ScheduleClock.IsDue(job, now, startup)))
+            {
+                return null;
+            }
+
+            job.LastRun = now;
+            saveFailed = !SaveTo(binding.Root, jobs);
+            return saveFailed ? null : job;
+        }
+    }
+
+    internal void Finish(Binding binding, ScheduleRunEntry entry)
+    {
+        lock (_gate)
+        {
+            // Не переносим результат в другую папку даже при совпадении id задачи.
+            var jobs = LoadFrom(binding.Root);
+            if (jobs.FirstOrDefault(job => job.Id == entry.JobId && job.LastRun == entry.Time) is { } stored)
+            {
+                stored.LastStatus = entry.Status;
+                stored.LastChatId = entry.ChatId ?? stored.LastChatId;
+                SaveTo(binding.Root, jobs);
+            }
+
+            AppendTo(binding.Root, entry);
+        }
+    }
+
+    private static List<ScheduledJob> LoadFrom(string root) => ReadJobs(root) ?? [];
+
+    private static List<ScheduledJob>? ReadJobs(string root)
     {
         var path = Path.Combine(root, FileName);
         try
         {
-            if (!File.Exists(path))
-            {
-                return [];
-            }
-
-            var jobs = JsonSerializer.Deserialize<List<ScheduledJob>>(File.ReadAllText(path), AppJson.Options) ?? [];
-            return jobs.Where(job => job is not null && !string.IsNullOrWhiteSpace(job.Id)).ToList();
+            var jobs = JsonSerializer.Deserialize<List<ScheduledJob>>(File.ReadAllText(path), AppJson.Options);
+            return jobs?.Where(job => job is not null && !string.IsNullOrWhiteSpace(job.Id)).ToList();
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return [];
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            return [];
+            return null;
         }
     }
 
@@ -298,13 +375,18 @@ internal sealed class ScheduleBook
 
     public void Append(ScheduleRunEntry entry)
     {
+        lock (_gate)
+        {
+            AppendTo(_binding.Root, entry);
+        }
+    }
+
+    private static void AppendTo(string root, ScheduleRunEntry entry)
+    {
         try
         {
-            lock (_gate)
-            {
-                File.AppendAllText(Path.Combine(_root, LogName),
-                    JsonSerializer.Serialize(entry, CompactJson) + Environment.NewLine);
-            }
+            File.AppendAllText(Path.Combine(root, LogName),
+                JsonSerializer.Serialize(entry, CompactJson) + Environment.NewLine);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -315,7 +397,7 @@ internal sealed class ScheduleBook
     /// <summary>Последние прогоны, новые первыми. Битые строки пропускаются.</summary>
     public List<ScheduleRunEntry> Recent(int count)
     {
-        var path = Path.Combine(Root, LogName);
+        var path = Path.Combine(Current.Root, LogName);
         var entries = new List<ScheduleRunEntry>();
         try
         {
@@ -365,7 +447,7 @@ internal sealed class ScheduleBook
 
         lock (_gate)
         {
-            var path = Path.Combine(_root, LogName);
+            var path = Path.Combine(_binding.Root, LogName);
             var known = new HashSet<(long, string)>();
             try
             {
@@ -422,7 +504,6 @@ internal sealed class ScheduleBook
     private static readonly JsonSerializerOptions CompactJson = new(AppJson.Options) { WriteIndented = false };
 }
 
-/// <summary>Итог одного прогона — от того, кто его выполнял.</summary>
 internal sealed record ScheduleRunOutcome(ScheduleStatus Status, decimal CostUsd, string? ChatId, string? Error = null);
 
 /// <summary>
@@ -454,8 +535,22 @@ internal sealed class ScheduleRunner : IDisposable
         _startedAt = _clock();
     }
 
-    /// <summary>Прогон закончился — страница перечитывает список, окно показывает уведомление.</summary>
     public event Action<ScheduledJob, ScheduleRunOutcome>? Completed;
+
+    public event Action? StartSaveFailed;
+
+    /// <summary>
+    /// Смена профиля и импорт используют те же службы, что и агент. Проверка без захвата
+    /// семафора оставила бы таймеру возможность стартовать посреди переключения.
+    /// </summary>
+    public IDisposable? TryPause() => _busy.Wait(0) ? new Pause(_busy) : null;
+
+    private sealed class Pause(SemaphoreSlim busy) : IDisposable
+    {
+        private SemaphoreSlim? _semaphore = busy;
+
+        public void Dispose() => Interlocked.Exchange(ref _semaphore, null)?.Release();
+    }
 
     /// <summary>
     /// Запускает таймер. Первая проверка — через <paramref name="firstDelay"/>: запуск программы и
@@ -477,7 +572,6 @@ internal sealed class ScheduleRunner : IDisposable
         }
     }
 
-    /// <summary>Одна проверка сроков: наступившие задачи — по очереди.</summary>
     internal async Task TickAsync()
     {
         if (!await _busy.WaitAsync(0).ConfigureAwait(false))
@@ -487,15 +581,16 @@ internal sealed class ScheduleRunner : IDisposable
 
         try
         {
+            var binding = _book.Current;
             var now = _clock();
             foreach (var job in _book.Load().Where(job => ScheduleClock.IsDue(job, now, _startedAt)))
             {
-                if (_stop.IsCancellationRequested)
+                if (_stop.IsCancellationRequested || _book.Current != binding)
                 {
                     return;
                 }
 
-                await RunOneAsync(job).ConfigureAwait(false);
+                await RunOneAsync(binding, job.Id, manual: false).ConfigureAwait(false);
             }
         }
         finally
@@ -507,16 +602,12 @@ internal sealed class ScheduleRunner : IDisposable
     /// <summary>«Запустить сейчас»: вне очереди сроков, но не параллельно идущему прогону.</summary>
     public async Task<bool> RunNowAsync(string id)
     {
-        if (_book.Load().FirstOrDefault(job => job.Id == id) is not { } job || string.IsNullOrWhiteSpace(job.Prompt))
-        {
-            return false;
-        }
-
+        // Запрос принадлежит профилю на момент нажатия. Текст задания читаем уже после ожидания.
+        var binding = _book.Current;
         await _busy.WaitAsync(_stop.Token).ConfigureAwait(false);
         try
         {
-            await RunOneAsync(job).ConfigureAwait(false);
-            return true;
+            return await RunOneAsync(binding, id, manual: true).ConfigureAwait(false);
         }
         finally
         {
@@ -524,11 +615,19 @@ internal sealed class ScheduleRunner : IDisposable
         }
     }
 
-    private async Task RunOneAsync(ScheduledJob job)
+    private async Task<bool> RunOneAsync(ScheduleBook.Binding binding, string id, bool manual)
     {
         var started = _clock();
-        _book.Update(job.Id, stored => stored.LastRun = started);
-        job.LastRun = started;
+        var job = _book.TryStart(binding, id, started, manual ? null : _startedAt, out var saveFailed);
+        if (job is null)
+        {
+            if (saveFailed)
+            {
+                StartSaveFailed?.Invoke();
+            }
+
+            return false;
+        }
 
         ScheduleRunOutcome outcome;
         try
@@ -537,20 +636,20 @@ internal sealed class ScheduleRunner : IDisposable
         }
         catch (OperationCanceledException) when (_stop.IsCancellationRequested)
         {
-            return;
+            return false;
         }
         catch (Exception ex)
         {
             outcome = new ScheduleRunOutcome(ScheduleStatus.Failed, 0m, null, ex.Message);
         }
 
-        _book.Update(job.Id, stored =>
+        _book.Finish(binding, new ScheduleRunEntry(started, job.Id, job.Name, outcome.Status, outcome.CostUsd, outcome.ChatId, outcome.Error));
+        if (binding == _book.Current)
         {
-            stored.LastStatus = outcome.Status;
-            stored.LastChatId = outcome.ChatId ?? stored.LastChatId;
-        });
-        _book.Append(new ScheduleRunEntry(started, job.Id, job.Name, outcome.Status, outcome.CostUsd, outcome.ChatId, outcome.Error));
-        Completed?.Invoke(job, outcome);
+            Completed?.Invoke(job, outcome);
+        }
+
+        return true;
     }
 
     public void Dispose()
@@ -561,10 +660,8 @@ internal sealed class ScheduleRunner : IDisposable
     }
 }
 
-/// <summary>Готовые задачи.</summary>
 internal static class ScheduleTemplates
 {
-    /// <summary>«Проверка здоровья ПК» — текст задания агенту.</summary>
     public static ScheduledJob HealthCheck() => new()
     {
         Name = Loc.Get("S.Schedule.HealthName"),

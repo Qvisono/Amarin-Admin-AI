@@ -16,7 +16,6 @@ internal sealed class FakeComputer : IComputer
         new(2, new ScreenRect(1920, 0, 2560, 1440), Primary: false, Scale: 1.5)
     ];
 
-    /// <summary>Окна сверху вниз.</summary>
     public List<ComputerWindow> WindowList { get; } = [];
 
     public Dictionary<long, List<ComputerElement>> Trees { get; } = [];
@@ -92,7 +91,6 @@ internal sealed class FakeComputer : IComputer
         return Task.CompletedTask;
     }
 
-    /// <summary>Что случается на экране от нажатия — например, вперёд выходит другое окно.</summary>
     public Action<IReadOnlyList<string>>? AfterKeys { get; set; }
 
     public Task<bool> FocusWindowAsync(long window, CancellationToken cancellationToken)

@@ -104,7 +104,6 @@ namespace Amarin.UI
         /// <summary>Открыто ли уведомление: пока открыто, горячие клавиши и набор идут не в чат.</summary>
         internal bool IsNoticeOpen => NoticeOverlay.Visibility == Visibility.Visible;
 
-        /// <summary>Есть ли чем платить за ответ. Одна проверка на все места, где начинается ход.</summary>
         private bool HasUsableKey() => !string.IsNullOrWhiteSpace(_services?.Options.ApiKey);
 
         /// <summary>

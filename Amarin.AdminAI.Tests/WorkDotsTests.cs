@@ -17,7 +17,6 @@ public sealed class WorkDotsTests
 
     private static readonly double[] Row = [-WorkDots.Spacing, 0, WorkDots.Spacing];
 
-    /// <summary>Каждая фигура в каждом варианте.</summary>
     private static IEnumerable<WorkDots.Move> AllMoves() =>
         from figure in Enum.GetValues<WorkDots.Figure>()
         from direction in new[] { -1, 1 }
@@ -148,7 +147,6 @@ public sealed class WorkDotsTests
     }
 }
 
-/// <summary>Кнопка «В конец чата» сохраняет играющие точки вместе с акцентной рамкой.</summary>
 [Collection(WpfCollection.Name)]
 [Trait(WpfCollection.Category, WpfCollection.Trait)]
 public sealed class ScrollBottomWorkTests

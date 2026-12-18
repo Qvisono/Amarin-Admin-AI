@@ -49,7 +49,6 @@ public sealed class VeniceSkuTests
     public void The_longest_matching_model_wins() =>
         Assert.Equal("grok-4-6-fast", VeniceSku.Resolve("grok-4-6-fast-llm-output-mtoken", Catalogue).ModelId);
 
-    /// <summary>Venice предваряет id вендором, а каталог держит короткое имя.</summary>
     [Fact]
     public void A_vendor_prefix_does_not_hide_the_model() =>
         Assert.Equal("claude-sonnet-5", VeniceSku.Resolve("anthropic-claude-sonnet-5-llm-output-mtoken", Catalogue).ModelId);

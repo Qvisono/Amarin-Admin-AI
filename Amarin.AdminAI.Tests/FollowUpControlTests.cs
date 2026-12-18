@@ -24,8 +24,6 @@ public sealed class FollowUpControlTests
     private static RunningAgent Agent(AgentRegistry registry, CancellationTokenSource cts) =>
         registry.Register("s", "проверь диск C", "lite", "grok-4-3", cts);
 
-    // ───────────────────────── the registry ─────────────────────────
-
     [Fact]
     public void A_running_agent_is_reachable_by_the_chat_it_was_started_from()
     {
@@ -59,8 +57,6 @@ public sealed class FollowUpControlTests
         // The turn itself survives: the whole point is that the answer goes on without the agent.
         Assert.False(turn.IsCancellationRequested);
     }
-
-    // ───────────────────────── the decision ─────────────────────────
 
     [Fact]
     public void The_question_lists_the_agents_that_are_actually_running()
@@ -222,8 +218,6 @@ public sealed class FollowUpControlTests
         Assert.Equal(AgentInterruptKind.None, decision.Kind);
     }
 
-    // ───────────────────────── what reaches the agent ─────────────────────────
-
     [Fact]
     public async Task A_correction_reaches_the_agent_at_its_next_step_in_a_place_the_api_accepts()
     {
@@ -352,8 +346,6 @@ public sealed class FollowUpControlTests
             .Select(message => message.GetProperty("role").GetString() ?? "")
             .ToList();
 
-    // ───────────────────────── the agent itself ─────────────────────────
-
     /// <remarks>
     /// <c>Route</c> подменён вместе с <c>Attempt</c>: живой выбор уровня уходит в сеть, а здесь
     /// проверяется то, что вокруг агента, — остановка, пересадка и доставка уточнений.
@@ -419,7 +411,6 @@ public sealed class FollowUpControlTests
         Assert.True(result.Success);
         Assert.Contains("Готово, места хватает.", result.Output, StringComparison.Ordinal);
 
-        // И слот агента показывает ту модель, на которой он в итоге работал.
         Assert.Equal("fast-model", call.NestedAgent!.ModelId);
         Assert.Equal(AgentRunStatus.Complete, call.NestedAgent.Status);
 
@@ -532,8 +523,6 @@ public sealed class FollowUpControlTests
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => running);
     }
-
-    // ───────────────────────── the seam, end to end ─────────────────────────
 
     [Fact]
     public async Task A_line_typed_while_an_agent_works_stops_it_without_stopping_the_turn()
@@ -751,7 +740,6 @@ public sealed class FollowUpControlTests
 
         var assistants = session.Messages.Where(message => message.Role == "assistant").ToList();
 
-        // Оба вопроса получают самостоятельные завершённые ответы.
         Assert.Equal(2, assistants.Count);
         Assert.Equal("Теперь про диск D.", assistants[0].Text);
         Assert.Single(assistants[0].ToolRounds);
@@ -803,8 +791,6 @@ public sealed class FollowUpControlTests
         var roles = session.ApiMessages.Select(message => message.Role).ToList();
         Assert.Equal(["user", "assistant", "tool", "user"], roles);
     }
-
-    // ───────────────────────── helpers ─────────────────────────
 
     /// <summary>
     /// Кладёт строку в очередь, ждёт, пока её заберёт наблюдатель движка, и отменяет ход.
@@ -1012,7 +998,6 @@ public sealed class FollowUpControlTests
         }
     }
 
-    /// <summary>Стоит на месте окна: держит очередь и отдаёт её движку.</summary>
     private sealed class QueueingObserver : IChatTurnObserver
     {
         private readonly System.Collections.Concurrent.ConcurrentQueue<string> _queued = new();

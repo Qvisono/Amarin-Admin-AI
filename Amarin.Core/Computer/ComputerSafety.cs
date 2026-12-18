@@ -36,7 +36,6 @@ internal static class ComputerSafety
 
     private static readonly string[] Executable = [".exe", ".com", ".bat", ".cmd"];
 
-    /// <summary>Открыт ли сеанс человека. Null — да.</summary>
     public static string? Desk(ComputerDesk desk) => desk switch
     {
         ComputerDesk.Locked => Loc.Get("S.Computer.Locked"),

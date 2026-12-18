@@ -168,7 +168,6 @@ namespace Amarin.UI
         public static void SetPanScroll(DependencyObject obj, bool value) =>
             obj.SetValue(PanScrollProperty, value);
 
-        /// <summary>Идёт автопрокрутка средней кнопкой.</summary>
         public static bool IsPanScrolling(ScrollViewer viewer) =>
             ((Hook?)viewer.GetValue(HookProperty))?.IsPanScrolling ?? false;
 
@@ -178,7 +177,6 @@ namespace Amarin.UI
         internal static bool BeginPanScroll(ScrollViewer viewer, Point origin, bool held = false) =>
             ((Hook?)viewer.GetValue(HookProperty))?.BeginPanScroll(origin, held) ?? false;
 
-        /// <summary>Метка автопрокрутки на этом списке — для тестов и снимков.</summary>
         internal static FrameworkElement? PanScrollMarkerOf(ScrollViewer viewer) =>
             ((Hook?)viewer.GetValue(HookProperty))?.Marker;
 
@@ -235,7 +233,6 @@ namespace Amarin.UI
         private const double PanGain = 5;
         private const double PanExponent = 1.25;
 
-        /// <summary>С этого расстояния (за мёртвой зоной) скорость разгоняется экспоненциально.</summary>
         internal const double PanRushStart = 250;
 
         /// <summary>
@@ -253,7 +250,6 @@ namespace Amarin.UI
         /// <summary>Хуки с автопрокруткой, чьи списки сейчас в дереве, — кандидаты для нажатия на пустом месте.</summary>
         private static readonly HashSet<Hook> PanHooks = [];
 
-        /// <summary>Автопрокрутка, которая идёт сейчас: она одна на программу, как и мышь.</summary>
         private static Hook? _activePan;
 
         private static bool _routerRegistered;
@@ -365,7 +361,6 @@ namespace Amarin.UI
         private static void OnWindowPreviewMouseWheel(object sender, MouseWheelEventArgs e) =>
             _activePan?.EndPanScroll();
 
-        /// <summary>Кнопка, чьё отпускание надо погасить: ею закончили автопрокрутку.</summary>
         private static MouseButton? _swallowRelease;
 
         /// <summary>
@@ -459,7 +454,6 @@ namespace Amarin.UI
             arrived?.Invoke();
         }
 
-        /// <summary>Идёт доезд к краю (<see cref="GlideTo"/>).</summary>
         public static bool IsGliding(ScrollViewer viewer) =>
             ((Hook?)viewer.GetValue(HookProperty))?.IsGliding ?? false;
 
@@ -612,7 +606,6 @@ namespace Amarin.UI
             private bool _autoCapturing;
             private Point _autoOrigin;
 
-            /// <summary>Средняя кнопка ещё зажата с того нажатия, что начало автопрокрутку.</summary>
             private bool _autoHeld;
 
             /// <summary>Пока кнопку держали, мышь ушла из мёртвой зоны: отпускание заканчивает прокрутку.</summary>
@@ -653,7 +646,6 @@ namespace Amarin.UI
 
             public FrameworkElement? Marker => _panMarker;
 
-            /// <summary>Автопрокрутка включена у этого списка; список в дереве — значит, он кандидат.</summary>
             public bool PanEnabled
             {
                 get => _panEnabled;
@@ -911,9 +903,6 @@ namespace Amarin.UI
                     ? VisualTreeHelper.GetParent(node)
                     : LogicalTreeHelper.GetParent(node);
 
-            /// <summary>
-            /// Отдаёт колесо ближайшему прокручиваемому предку.
-            /// </summary>
             /// <remarks>
             /// Не «оставить событие как есть»: пузырьковый <c>MouseWheel</c> до предка всё равно
             /// не дойдёт — его по дороге забирает собственный <c>OnMouseWheel</c> этого
@@ -1092,8 +1081,6 @@ namespace Amarin.UI
                 }
             }
 
-            // ───────────────────────── доезд к краю ─────────────────────────
-
             public void Glide(ScrollEdge edge, Action? arrived)
             {
                 EndDrag(fling: false);
@@ -1158,8 +1145,6 @@ namespace Amarin.UI
                 _glideArrived = null;
                 arrived?.Invoke();
             }
-
-            // ───────────────────────── перетаскивание ─────────────────────────
 
             private void OnDragPress(object sender, MouseButtonEventArgs e)
             {
@@ -1381,8 +1366,6 @@ namespace Amarin.UI
 
                 return false;
             }
-
-            // ───────────────────────── автопрокрутка ─────────────────────────
 
             /// <summary>Начинает автопрокрутку с меткой в этой точке (координаты списка).</summary>
             /// <returns><c>false</c> — листать нечего, и нажатие остаётся тому, кому шло.</returns>
@@ -1616,7 +1599,6 @@ namespace Amarin.UI
                     _translate.Y = ty;
             }
 
-            /// <summary>Прокручивать в эту сторону нечего: содержимое влезло целиком или мы на краю.</summary>
             private bool IsStuckFor(int delta)
             {
                 // Пока идёт инерция, краем это не считается: там ещё не отработала резинка, и
@@ -1636,9 +1618,6 @@ namespace Amarin.UI
                 return delta > 0 ? offset <= 0.5 : offset >= max - 0.5;
             }
 
-            /// <summary>
-            /// Берёт позицию, от которой поедет бросок.
-            /// </summary>
             /// <remarks>
             /// Своя позиция имеет смысл только пока идёт бросок: тогда она и точнее живой (в ней
             /// учтён разгон за кадр) и умеет заходить за край, где работает резинка. Как только

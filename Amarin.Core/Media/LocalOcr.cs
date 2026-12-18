@@ -3,7 +3,6 @@ using System.Text;
 
 namespace Amarin.Core;
 
-/// <summary>Распознанный текст страницы (у картинки страница одна).</summary>
 internal sealed record OcrPage(int Number, string Text);
 
 /// <summary>

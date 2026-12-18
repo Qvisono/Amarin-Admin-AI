@@ -18,10 +18,8 @@ internal sealed class HandoffRequest
     /// <summary>Чат, который открыть (<c>--open-chat</c>).</summary>
     public string? ChatId { get; init; }
 
-    /// <summary>Путь из «Спросить Amarin» в Проводнике.</summary>
     public string? AskPath { get; init; }
 
-    /// <summary>Есть ли что делать: текст, действие или чат.</summary>
     public bool IsEmpty =>
         string.IsNullOrWhiteSpace(Prompt) && Action == StartupAction.None && string.IsNullOrWhiteSpace(ChatId);
 
@@ -57,7 +55,6 @@ internal static class SingleInstanceHandoff
 {
     private const string FolderName = "handoff";
 
-    /// <summary>Разводит запросы этого процесса, записанные в один и тот же тик часов.</summary>
     private static long _sequence;
 
     public static string DirectoryFor(string root) => Path.Combine(root, FolderName);
@@ -96,7 +93,6 @@ internal static class SingleInstanceHandoff
         }
     }
 
-    /// <summary>Забирает всё накопившееся и стирает файлы. Битые молча пропускает.</summary>
     public static List<HandoffRequest> TryTakeAll(string root)
     {
         var found = new List<HandoffRequest>();

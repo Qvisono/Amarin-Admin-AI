@@ -246,7 +246,6 @@ public sealed class UiShotTests : IDisposable
 
                 await ShootSelection(window, panel, folder);
 
-                // Боковая панель с включённым фильтром по тегу.
                 var tag = services.Organizer.Snapshot().Tags.First();
                 Call(window, "SetTagFilter", tag.Id);
                 await Settle(250);
@@ -502,7 +501,6 @@ public sealed class UiShotTests : IDisposable
         UiMotion.Enabled = false;
         try
         {
-            // Лист страниц настроек оставляет их открытыми, а Роза снимается сперва над чатом.
             if (((UIElement)window.FindName("SettingsOverlay")!).IsVisible)
             {
                 Call(window, "SettingsCloseButton_Click", window, new RoutedEventArgs());
@@ -1053,7 +1051,6 @@ public sealed class UiShotTests : IDisposable
         services.Organizer.ToggleTag(["e1"], test.Id);
     }
 
-    /// <summary>Вопрос человека и ответ модели с раундом инструментов и блоком кода.</summary>
     private static ChatSession SampleConversation(DateTime now)
     {
         var session = new ChatSession
@@ -1257,7 +1254,6 @@ public sealed class UiShotTests : IDisposable
         await Settle(300);
     }
 
-    /// <summary>Чат, где поставили напоминание, и сообщение, которое написала наступившая задача.</summary>
     private static ChatSession DeferredConversation(DateTime now, bool ru, DeferredTask reboot, DeferredTask disks)
     {
         var session = new ChatSession

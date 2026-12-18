@@ -181,8 +181,6 @@ public sealed class QueuedFollowUpTests
         Assert.False(turn.TryTakeQueued(out _));
     }
 
-    // ───────────────────────── helpers ─────────────────────────
-
     private static HttpResponseMessage Sse(string text)
     {
         var payload =

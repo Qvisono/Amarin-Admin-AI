@@ -4,7 +4,6 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>Сочетания D8: новые действия, Ctrl+Tab, шпаргалка и «↑ — последнее отправленное».</summary>
 public sealed class HotkeyShortcutTests
 {
     [Fact]

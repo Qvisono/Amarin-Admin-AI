@@ -12,7 +12,6 @@ internal interface ICursorSystem
     /// <summary>Ставит картинку всем стандартным курсорам Windows.</summary>
     void Replace(BitmapSource image, int hotspotX, int hotspotY);
 
-    /// <summary>Возвращает курсоры из схемы, выбранной человеком.</summary>
     void Reset();
 }
 
@@ -143,7 +142,6 @@ internal sealed class ComputerCursor
         return bitmap;
     }
 
-    /// <summary>Сетка рисунка и место кончика в ней.</summary>
     private const double Grid = 24;
 
     private const double Tip = 2.6;

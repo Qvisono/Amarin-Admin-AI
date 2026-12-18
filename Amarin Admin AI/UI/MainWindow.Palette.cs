@@ -103,7 +103,6 @@ namespace Amarin.UI
                 StartTemporaryChat));
         }
 
-        /// <summary>Новый чат и сразу временный — как кнопка-инкогнито в строке заголовка.</summary>
         private void StartTemporaryChat()
         {
             StartNewChatFromUi();
@@ -239,7 +238,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Открывает настройки на странице строки, её подстраницу и прокручивает к строке.</summary>
         private void OpenSettingAt(RadioButton nav, FrameworkElement? sub, ButtonBase? link, ButtonBase? opener, FrameworkElement target)
         {
             OpenSettings(nav);
@@ -271,7 +269,6 @@ namespace Amarin.UI
             }
         }
 
-        /// <summary>Команда встаёт в поле ввода: аргумент дописывает человек, отправляет — Enter.</summary>
         private void PutCommandInComposer(string command)
         {
             MessageTextBox.Text = command + " ";

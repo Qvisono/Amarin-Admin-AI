@@ -6,7 +6,6 @@ using Markdig.Syntax.Inlines;
 
 namespace Amarin.Core;
 
-/// <summary>Блок документа, собранного из Markdown: из этих блоков пишутся и Word, и PDF.</summary>
 internal abstract record DocBlock;
 
 internal sealed record DocHeading(int Level, IReadOnlyList<DocSpan> Spans) : DocBlock;
@@ -30,7 +29,6 @@ internal sealed record DocPageBreak : DocBlock;
 /// <param name="Source">Путь к картинке на диске или ссылка <c>amarin-image:</c> из чата.</param>
 internal sealed record DocImage(string Source, string Caption) : DocBlock;
 
-/// <summary>Кусок текста с одним начертанием.</summary>
 internal sealed record DocSpan(
     string Text,
     bool Bold = false,
@@ -39,9 +37,6 @@ internal sealed record DocSpan(
     bool Strike = false,
     string? Link = null);
 
-/// <summary>
-/// Markdown, который пишет модель, — в простые блоки документа.
-/// </summary>
 /// <remarks>
 /// Модель пишет Markdown свободно и хорошо, а разметку Word или PDF — плохо и дорого. Поэтому
 /// <c>create_document</c> принимает Markdown, и одна и та же разборка ведёт и Word, и PDF, и

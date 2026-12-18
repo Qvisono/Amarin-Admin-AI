@@ -49,7 +49,6 @@ internal sealed partial class WebViewBrowser : IWebBrowser
     private readonly Lock _notesGate = new();
     private readonly List<string> _notes = [];
 
-    /// <summary>Сколько заметок об окнах страницы передать модели за одно действие.</summary>
     private const int MaxDialogNotes = 5;
 
     private int _dialogNotes;
@@ -234,8 +233,6 @@ internal sealed partial class WebViewBrowser : IWebBrowser
             _window?.Close();
         });
 
-    // ───────────────────────── окно и переходы ─────────────────────────
-
     private Task<T> OnUi<T>(Func<Task<T>> work) => _dispatcher.InvokeAsync(work).Task.Unwrap();
 
     private async Task<CoreWebView2> EnsureAsync()
@@ -339,7 +336,6 @@ internal sealed partial class WebViewBrowser : IWebBrowser
         _navigation?.TrySetResult();
     }
 
-    /// <summary>Новое окно страницы открывается в этом же: у агента одна страница.</summary>
     private void OnNewWindowRequested(object? sender, CoreWebView2NewWindowRequestedEventArgs e)
     {
         e.Handled = true;
@@ -451,8 +447,6 @@ internal sealed partial class WebViewBrowser : IWebBrowser
     private static Task<string> DevToolsAsync(CoreWebView2 core, string method, string json, CancellationToken cancellationToken) =>
         core.CallDevToolsProtocolMethodAsync(method, json).WaitAsync(PageTimeout, cancellationToken);
 
-    // ───────────────────────── загрузки ─────────────────────────
-
     /// <summary>
     /// Файл со страницы — через тот же белый список, что у <c>download_file</c>: сайта нет в
     /// списке — человек решает, как и там. Ложится в «Загрузки» под свободным именем.
@@ -543,8 +537,6 @@ internal sealed partial class WebViewBrowser : IWebBrowser
 
     private static string Shorten(string? url) =>
         url is null ? "" : url.Length <= 120 ? url : url[..120] + "…";
-
-    // ───────────────────────── скрипты страницы ─────────────────────────
 
     private async Task<BrowserPage> ReadCoreAsync(int maxText, int maxElements, CancellationToken cancellationToken)
     {

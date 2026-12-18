@@ -8,9 +8,6 @@ internal static class PowerShellProcessRunner
     /// <summary>Потолок обычного вызова PowerShell.</summary>
     internal const int DefaultMaxSeconds = 600;
 
-    /// <summary>
-    /// Потолок долгих системных операций: DISM, SFC, chkdsk.
-    /// </summary>
     /// <remarks>
     /// Общий потолок в десять минут молча урезал их: <c>system_repair</c> просил для DISM
     /// 900 секунд, а получал 600, и восстановление образа обрывалось на середине.

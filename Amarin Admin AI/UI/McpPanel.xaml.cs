@@ -23,7 +23,6 @@ public partial class McpPanel : UserControl
         InitializeComponent();
     }
 
-    /// <summary>Открыт или закрыт редактор — страница прячет над ним свой заголовок и вкладки.</summary>
     internal event Action<bool>? EditingChanged;
 
     internal void Attach(AppServices services) => _services = services;
@@ -110,8 +109,6 @@ public partial class McpPanel : UserControl
 
         Refresh();
     }
-
-    // ───────────────────────── редактор ─────────────────────────
 
     private void OpenEditor(McpServerConfig server)
     {
@@ -326,7 +323,6 @@ public partial class McpPanel : UserControl
     }
 }
 
-/// <summary>Карточка сервера.</summary>
 internal sealed class McpServerRow(McpServerConfig server, int? tools, string? status)
 {
     public string Id { get; } = server.Id;

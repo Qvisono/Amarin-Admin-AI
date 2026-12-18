@@ -176,7 +176,6 @@ internal sealed partial class FoxStage
         Canvas.SetTop(_talk, Math.Round(top));
     }
 
-    /// <summary>Ждёт ответа своей модели: думает, над головой — многоточие.</summary>
     private void Ponder()
     {
         if (_mode != FoxMode.Idle)

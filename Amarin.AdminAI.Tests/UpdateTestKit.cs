@@ -3,13 +3,8 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Подделки для тестов автомата обновлений: часы, очередь потока окна и порты.
-/// </summary>
-/// <remarks>
-/// Всё ручное: время двигает тест, очередь разбирает тест, сетевые шаги кончаются, когда тест
-/// завершит их задачу. Поэтому гонки воспроизводятся порядком вызовов, а не удачей планировщика.
-/// </remarks>
+// Всё ручное: время двигает тест, очередь разбирает тест, сетевые шаги кончаются, когда тест
+// завершит их задачу. Поэтому гонки воспроизводятся порядком вызовов, а не удачей планировщика.
 internal static class UpdateTestKit
 {
     public static readonly ReleaseVersion Current = new Version(1, 29, 0);
@@ -54,9 +49,6 @@ internal static class UpdateTestKit
 
     public static UpdateCheckResult Found(ReleaseInfo release) => new() { Latest = release, UpdateAvailable = true };
 
-    /// <summary>
-    /// Завершить сетевой шаг так, как его завершает сеть, — вне потока окна.
-    /// </summary>
     /// <remarks>
     /// Продолжение <c>await … ConfigureAwait(false)</c> не встраивается туда, где стоит свой
     /// контекст синхронизации (<c>IsValidLocationForInlining</c>), а уходит в пул потоков. Завершай
@@ -178,7 +170,6 @@ internal sealed class UiQueue : SynchronizationContext
 
     public override void Send(SendOrPostCallback d, object? state) => d(state);
 
-    /// <summary>Разобрать всё, что уже стоит, и то, что встанет по ходу.</summary>
     public void Run()
     {
         var previous = Current;
@@ -229,7 +220,6 @@ internal sealed class UiQueue : SynchronizationContext
         }
     }
 
-    /// <summary>Сделать очередь контекстом этого потока на время теста.</summary>
     public IDisposable Install()
     {
         var previous = Current;
@@ -243,7 +233,6 @@ internal sealed class UiQueue : SynchronizationContext
     }
 }
 
-/// <summary>GitHub, который отвечает, когда тест скажет.</summary>
 internal sealed class FakeUpdateSource : IUpdateSource
 {
     public List<(bool Beta, TaskCompletionSource<UpdateCheckResult> Answer, CancellationToken Token)> Calls { get; } = [];
@@ -324,7 +313,6 @@ internal sealed class FakeUpdateFiles : IUpdateFiles
     }
 }
 
-/// <summary>Программа вокруг обновлений: настройки и ходы задаёт тест, действия записываются.</summary>
 internal sealed class FakeUpdateApp : IUpdateApp
 {
     public bool AutoUpdate { get; set; } = true;
@@ -354,7 +342,6 @@ internal sealed class FakeUpdateApp : IUpdateApp
     }
 }
 
-/// <summary>Окно вокруг выхода: что с ним сделали, записывается.</summary>
 internal sealed class FakeExitHost : IExitHost
 {
     public bool OwnsApplication { get; set; } = true;

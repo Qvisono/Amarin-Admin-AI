@@ -24,7 +24,6 @@ public sealed class ChatStoreTimestampTests
             session.Messages.Add(new ChatDisplayMessage { Role = "user", Id = "m1", Text = "привет" });
             store.Save(session);
 
-            // What opening another chat does to this one.
             store.Save(session);
             store.Save(session);
 

@@ -32,13 +32,11 @@ namespace Amarin.Core;
 /// </remarks>
 internal static class DocumentDigest
 {
-    /// <summary>Сколько знаков одного документа идёт вместе с сообщением, если он один или их два.</summary>
     public const int FileBudget = 8_000;
 
     /// <summary>Сколько знаков всех документов сообщения вместе: пять файлов по восемь тысяч — это много.</summary>
     public const int MessageBudget = 20_000;
 
-    /// <summary>Начало блока документа в тексте сообщения — по нему его узнаёт сжатие истории.</summary>
     public const string OpenTag = "<document ";
 
     public const string CloseTag = "</document>";

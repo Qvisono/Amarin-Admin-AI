@@ -28,10 +28,8 @@ namespace Amarin.UI;
 /// </remarks>
 public partial class SettingsInstructionsPage : UserControl
 {
-    /// <summary>С этого числа инструкций над списком появляется поиск.</summary>
     internal const int SearchThreshold = 6;
 
-    /// <summary>Сколько триггеров помещается в карточку; остальные — «+N».</summary>
     internal const int CardTriggerLimit = 5;
 
     private AppServices? _services;
@@ -61,13 +59,11 @@ public partial class SettingsInstructionsPage : UserControl
         UpdateCounter();
     }
 
-    /// <summary>Открыт ли редактор. Для окна и тестов.</summary>
     internal bool IsEditing => EditorPane.Visibility == Visibility.Visible;
 
     /// <summary>Идентификатор правящейся инструкции; null у новой и при закрытом редакторе.</summary>
     internal string? EditingId => IsEditing ? _editing?.Id : null;
 
-    /// <summary>Ставится главным окном, когда службы уже собраны.</summary>
     internal void Attach(AppServices services) => _services = services;
 
     /// <summary>
@@ -91,9 +87,6 @@ public partial class SettingsInstructionsPage : UserControl
         }
     }
 
-    /// <summary>
-    /// Открывает инструкцию в редакторе — по отметке «по инструкции» под ответом модели.
-    /// </summary>
     internal void OpenInstruction(string id)
     {
         Reload();
@@ -110,8 +103,6 @@ public partial class SettingsInstructionsPage : UserControl
 
         ConfirmLeave(() => OpenEditor(found));
     }
-
-    // ───────────────────────── список ─────────────────────────
 
     private void Reload()
     {
@@ -143,7 +134,6 @@ public partial class SettingsInstructionsPage : UserControl
         SearchPlaceholder.Visibility = SearchBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>Поиск по названию, триггерам и тексту: человек помнит то одно, то другое.</summary>
     internal static bool Matches(Instruction instruction, string query) =>
         instruction.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
         instruction.Triggers.Any(trigger => trigger.Contains(query, StringComparison.CurrentCultureIgnoreCase)) ||
@@ -261,8 +251,6 @@ public partial class SettingsInstructionsPage : UserControl
         StatusText.Visibility = Visibility.Visible;
     }
 
-    // ───────────────────────── редактор ─────────────────────────
-
     private void OpenEditor(Instruction? instruction)
     {
         _editing = instruction;
@@ -315,7 +303,6 @@ public partial class SettingsInstructionsPage : UserControl
         HideEditorMessage();
     }
 
-    /// <summary>Уходит из редактора, спросив, если в нём есть несохранённые правки.</summary>
     private void ConfirmLeave(Action then)
     {
         if (!IsEditing || !IsDirty)
@@ -629,8 +616,6 @@ public partial class SettingsInstructionsPage : UserControl
 
     private static string FormatNumber(int value) => value.ToString("N0", CultureInfo.CurrentCulture);
 
-    // ───────────────────────── триггеры ─────────────────────────
-
     /// <summary>Добавляет триггеры, отбрасывая повторы и лишние сверх предела.</summary>
     /// <returns>Прибавилось ли хоть что-то.</returns>
     internal bool AddTriggers(IEnumerable<string> raw)
@@ -750,7 +735,6 @@ public partial class SettingsInstructionsPage : UserControl
         }
     }
 
-    /// <summary>Запятая или точка с запятой в наборе закрывают триггер, как Enter.</summary>
     private void TriggerInput_TextChanged(object sender, TextChangedEventArgs e)
     {
         var text = TriggerInput.Text;
@@ -791,7 +775,6 @@ public partial class SettingsInstructionsPage : UserControl
         }
     }
 
-    /// <summary>Щелчок по рамке ставит курсор в поле: рамка выглядит полем целиком.</summary>
     private void TriggerFrame_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (!TriggerInput.IsKeyboardFocusWithin)
@@ -807,13 +790,8 @@ public partial class SettingsInstructionsPage : UserControl
     }
 }
 
-/// <summary>
-/// Строка списка инструкций: всё, что рисует карточка, уже разложенное по полям.
-/// </summary>
-/// <remarks>
-/// Отдельный объект, а не сама инструкция: шаблону нужны готовые видимости и «+N», а считать
-/// их конвертерами на каждую перерисовку незачем.
-/// </remarks>
+// Отдельный объект, а не сама инструкция: шаблону нужны готовые видимости и «+N», а считать
+// их конвертерами на каждую перерисовку незачем.
 internal sealed class InstructionRow
 {
     public required string Id { get; init; }

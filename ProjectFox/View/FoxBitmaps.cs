@@ -24,7 +24,6 @@ internal sealed class FoxBitmaps
     /// </summary>
     public int Prescale { get; set; } = 1;
 
-    /// <summary>Картинка кадра анимации с мордочкой и предметом.</summary>
     public BitmapSource Frame(FoxAnimation animation, int frame, string? face, string? item, bool cold, bool flip)
     {
         var key = string.Join('|', animation.Name, frame, face, item, cold, flip, Prescale);
@@ -43,7 +42,6 @@ internal sealed class FoxBitmaps
         return bitmap;
     }
 
-    /// <summary>Картинка частицы.</summary>
     public BitmapSource Particle(string name)
     {
         var key = "particle|" + name + "|" + Prescale;
@@ -176,7 +174,6 @@ internal sealed class FoxSprite : FrameworkElement
     /// <summary>Сколько пикселей экрана на пиксель рисунка; бывает дробным.</summary>
     public double DeviceScale { get; private set; } = 1;
 
-    /// <summary>Во сколько раз увеличивать картинку заранее: 1 — масштаб целый, рисуется как есть.</summary>
     public int Prescale { get; private set; } = 1;
 
     /// <summary>Сторона кадра в единицах раскладки.</summary>

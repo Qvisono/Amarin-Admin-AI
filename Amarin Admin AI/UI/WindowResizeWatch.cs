@@ -46,10 +46,8 @@ internal sealed class WindowResizeWatch
 
     private WindowResizeWatch(Window window) => _window = window;
 
-    /// <summary>Размер вот-вот поменяется жестом.</summary>
     public event Action? Began;
 
-    /// <summary>Жест кончился, и новый размер разложен.</summary>
     public event Action? Ended;
 
     /// <summary>Идёт жест: между <see cref="Began"/> и <see cref="Ended"/>.</summary>

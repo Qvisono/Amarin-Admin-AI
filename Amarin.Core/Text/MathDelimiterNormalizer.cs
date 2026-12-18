@@ -136,7 +136,6 @@ public static class MathDelimiterNormalizer
 
             if (c == '`')
             {
-                // Вставка кода целиком, вместе с её кавычками.
                 var run = 0;
                 while (index + run < line.Length && line[index + run] == '`')
                 {

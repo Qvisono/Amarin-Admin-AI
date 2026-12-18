@@ -66,7 +66,6 @@ public sealed class ComposerCompactLayoutTests
         Assert.Equal(36, actual, 1);
     }
 
-    /// <summary>Where the send button sits inside the composer, and how big it is.</summary>
     private static (double W, double H, double X, double Y) SendBox(MainWindow window)
     {
         var send = (FrameworkElement)window.FindName("SendButton");

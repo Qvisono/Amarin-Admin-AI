@@ -61,7 +61,6 @@ internal static class ImageBlockView
             return frame;
         }
 
-        // Ссылка, которой модель ставит только что нарисованную картинку.
         if (ChatImageRegistry.IsHandle(url))
         {
             if (ChatImageRegistry.Find(url) is not { } attachment ||
@@ -146,9 +145,6 @@ internal static class ImageBlockView
         return block;
     }
 
-    /// <summary>
-    /// Скачивает в фоне и ставит картинку во все ждущие её рамки.
-    /// </summary>
     private static void BeginFetch(FrameworkElement host, Border frame, Uri target, string url, string? alt)
     {
         if (Pending.TryGetValue(url, out var waiting))

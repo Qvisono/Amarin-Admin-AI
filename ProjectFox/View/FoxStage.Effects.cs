@@ -35,7 +35,6 @@ internal sealed partial class FoxStage
     private DateTime _laserUntil;
     private DateTime _nextPounce;
 
-    /// <summary>Точка лазера на слое — тестам.</summary>
     internal bool LaserShown => _laser is not null;
 
     private sealed class Mote(Image image, double x, double y, double vx, double vy, double life)
@@ -135,7 +134,6 @@ internal sealed partial class FoxStage
         PlaceBubble();
     }
 
-    /// <summary>Пузырь над головой, внутри окна и ниже заголовка.</summary>
     private void PlaceBubble()
     {
         if (_bubble is null || _bubble.Visibility != Visibility.Visible)
@@ -520,7 +518,6 @@ internal sealed partial class FoxStage
         shift.Y = Math.Round(_ballY);
     }
 
-    /// <summary>Бежит к мячику, берёт в зубы и несёт на место.</summary>
     private void Fetch(string spot, double x)
     {
         void Grab()
@@ -602,7 +599,6 @@ internal sealed partial class FoxStage
         }
     }
 
-    /// <summary>Как высоко над телом точка ещё досягаема прыжком — в сторонах кадра.</summary>
     private const double LeapReach = 1.8;
 
     /// <summary>
@@ -767,7 +763,6 @@ internal sealed partial class FoxStage
         }
     }
 
-    /// <summary>Тающий след лапы на поле ввода под Розой.</summary>
     private void Footprint(double x)
     {
         var source = _bitmaps.Particle("paw");

@@ -5,14 +5,9 @@ using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// Заготовки основного промпта: свой файл в папке профиля, как у остатка на счету.
-/// </summary>
-/// <remarks>
-/// Файл человек не открывает руками, но переживает он ровно то же, что и остальные: его могут
-/// оборвать на середине записи, снести или подсунуть чужой. Ни один из этих случаев не повод
-/// показывать окно аварии посреди настроек — библиотека просто оказывается пустой.
-/// </remarks>
+// Файл человек не открывает руками, но переживает он ровно то же, что и остальные: его могут
+// оборвать на середине записи, снести или подсунуть чужой. Ни один из этих случаев не повод
+// показывать окно аварии посреди настроек — библиотека просто оказывается пустой.
 public sealed class PromptLibraryTests : IDisposable
 {
     private readonly string _root = Path.Combine(
@@ -82,7 +77,6 @@ public sealed class PromptLibraryTests : IDisposable
         Assert.NotEqual("", Assert.Single(new PromptLibrary(_root).Load()).Id);
     }
 
-    /// <summary>Библиотека — вещь личная: у каждого профиля своя папка и свой файл.</summary>
     [Fact]
     public void Two_profiles_do_not_share_a_library()
     {

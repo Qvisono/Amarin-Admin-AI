@@ -19,10 +19,8 @@ namespace Amarin.UI;
 /// </remarks>
 internal static class MessageHeightEstimate
 {
-    /// <summary>У ответа: строка модели над текстом, ряд кнопок под ним и поля.</summary>
     private const double AssistantChrome = 81;
 
-    /// <summary>У вопроса: поля пузыря и ряд кнопок под ним.</summary>
     private const double UserChrome = 66;
 
     private const double ParagraphGap = 8;
@@ -39,7 +37,6 @@ internal static class MessageHeightEstimate
     private const double UserImages = 120;
     private const double InlineImage = 260;
 
-    /// <summary>Колонка логотипа модели слева от ответа.</summary>
     private const double LogoColumn = 40;
 
     /// <summary>Пузырь вопроса не шире этого, сколько бы места ни было.</summary>

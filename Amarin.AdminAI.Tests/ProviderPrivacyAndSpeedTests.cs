@@ -16,8 +16,6 @@ namespace Amarin.AdminAI.Tests;
 /// </remarks>
 public sealed class ProviderPrivacyAndSpeedTests
 {
-    // ───────────────────────── приватность OpenRouter ─────────────────────────
-
     [Fact]
     public async Task With_no_retention_every_OpenRouter_request_asks_for_providers_that_keep_no_data()
     {
@@ -84,8 +82,6 @@ public sealed class ProviderPrivacyAndSpeedTests
         Assert.Equal(Loc.Get("S.Provider.NoPrivateEndpoint"), error.Message);
         Assert.Equal(404, error.StatusCode);
     }
-
-    // ───────────────────────── скорость ─────────────────────────
 
     [Theory]
     [InlineData("openai:gpt-5.6-sol", "flex,fast")]
@@ -255,7 +251,6 @@ public sealed class ProviderPrivacyAndSpeedTests
         Assert.Null(AnthropicMessages.ServedTier(standard.RootElement));
     }
 
-    /// <summary>Каталог знает обычную цену; оценка поправляется на уровень, каким ответ обслужили.</summary>
     [Theory]
     [InlineData("flex", 0.5)]
     [InlineData("priority", 2)]
@@ -278,8 +273,6 @@ public sealed class ProviderPrivacyAndSpeedTests
         slot.Apply(new ReasoningChoice(false, "high"));
         Assert.Null(slot.Speed);
     }
-
-    // ───────────────────────── обвязка ─────────────────────────
 
     private const string Completion =
         """{"choices":[{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}""";

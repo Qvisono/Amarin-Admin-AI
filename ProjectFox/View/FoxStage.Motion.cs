@@ -26,7 +26,6 @@ internal sealed partial class FoxStage
     private DateTime _nextHabit;
     private DateTime _reactUntil = DateTime.MaxValue;
 
-    /// <summary>Когда кончится реакция, показанная по сигналу (<see cref="Reacting"/>).</summary>
     private DateTime _reactionEnds;
     private DateTime _peekUntil;
     private DateTime _nextZ;
@@ -36,7 +35,6 @@ internal sealed partial class FoxStage
     private double _vy;
     private double _squashLeft;
 
-    /// <summary>Самый сильный удар этого полёта и сколько раз уже отскочил.</summary>
     private double _impact;
     private int _bounces;
 
@@ -246,7 +244,6 @@ internal sealed partial class FoxStage
         var t = (_jumpElapsed - 120) / _jumpLength;
         if (t < 0)
         {
-            // Присел перед прыжком.
             _frame = 0;
             return;
         }
@@ -449,7 +446,6 @@ internal sealed partial class FoxStage
         return best;
     }
 
-    /// <summary>Сидит на полу над кнопкой — отходит в свободный промежуток.</summary>
     private void OffTheButtons()
     {
         if (_spot == FoxSpot.Floor && FreeFloorFoot(_foot) is { } free && Math.Abs(free - _foot) > Px(2))
@@ -458,7 +454,6 @@ internal sealed partial class FoxStage
         }
     }
 
-    /// <summary>Под какой кромкой Роза сейчас: туда он сядет, если окно свернут посреди полёта.</summary>
     private (string Spot, double Foot) NearestSpot()
     {
         var foot = (Airborne ? _x : CornerAt(_foot, _edgeY, _flip).X) + Px(_flip ? FoxSprites.FrameSize - 1 - FootColumn : FootColumn);
@@ -616,7 +611,6 @@ internal sealed partial class FoxStage
         _faceUntil = _clock().AddMilliseconds(1400);
     }
 
-    /// <summary>Убегает за правый край: побег (<see cref="FoxMode.Away"/>) или «спрячься» (<see cref="FoxMode.Hidden"/>).</summary>
     private void RunOff(DateTime until, FoxMode then)
     {
         Replan();
@@ -858,7 +852,6 @@ internal sealed partial class FoxStage
         }
     }
 
-    /// <summary>Ложится: просто полежать или повилять хвостом.</summary>
     private void LieDown(bool wag)
     {
         _lieAnim = wag ? "liewag" : "lie";

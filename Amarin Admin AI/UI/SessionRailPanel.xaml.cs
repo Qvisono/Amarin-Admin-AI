@@ -34,13 +34,11 @@ public sealed record SessionRailSnapshot(
 public sealed record SessionRailCompaction(
     string ModelId, string? KeyId, Func<SessionRailCompactOptions, SessionRailCompactPreview?> Preview);
 
-/// <summary>Настройки объёма сжатия, выбранные на экране.</summary>
 public sealed record SessionRailCompactOptions(int KeepMessages, bool CompactFirst);
 
 /// <summary>Контекст после сжатия и число сообщений ленты под сводкой (ноль — неизвестно).</summary>
 public sealed record SessionRailCompactPreview(long UsedAfter, int CompactedMessages, int TotalMessages, long? TokensToCompact = null);
 
-/// <summary>Просьба сжать открытый чат с настройками экрана.</summary>
 public sealed class SessionRailCompactRequestedEventArgs(
     SessionRailCompactOptions options, string modelId, string? keyId, string instructions) : EventArgs
 {
@@ -53,7 +51,6 @@ public sealed class SessionRailCompactRequestedEventArgs(
     public string Instructions { get; } = instructions;
 }
 
-/// <summary>Просьба показать файл в проводнике.</summary>
 public sealed class SessionRailFileEventArgs(string path) : EventArgs
 {
     public string Path { get; } = path;
@@ -80,10 +77,8 @@ public sealed record SessionRailContext(long UsedTokens, long CapacityTokens, IR
     }
 }
 
-/// <summary>Одна подтверждённая составляющая измеренного контекста.</summary>
 public sealed record SessionRailContextPart(SessionRailContextCategory Category, long Tokens);
 
-/// <summary>Категория контекста, которую измеряет ядро.</summary>
 public enum SessionRailContextCategory
 {
     Conversation,
@@ -92,7 +87,6 @@ public enum SessionRailContextCategory
     System
 }
 
-/// <summary>Агент текущего запуска или сохранённой истории чата.</summary>
 public sealed record SessionRailAgent(string Id, string Name, string ModelId, bool IsWorking, bool IsSuccessful = true);
 
 /// <summary>Файл, создание или изменение которого подтвердил структурированный результат инструмента.</summary>
@@ -109,7 +103,6 @@ public sealed record SessionRailSettings(
 /// <summary>Новые локальные настройки после нажатия переключателя панели.</summary>
 public sealed class SessionRailSettingsChangedEventArgs(SessionRailSettings settings) : EventArgs
 {
-    /// <summary>Полное новое значение обеих настроек.</summary>
     public SessionRailSettings Settings { get; } = settings;
 }
 
@@ -144,10 +137,8 @@ public partial class SessionRailPanel : UserControl
         };
     }
 
-    /// <summary>Просьба сжать открытый чат с настройками экрана сжатия.</summary>
     public event EventHandler<SessionRailCompactRequestedEventArgs>? CompactionRequested;
 
-    /// <summary>Человек щёлкнул по файлу: владелец показывает его в проводнике.</summary>
     public event EventHandler<SessionRailFileEventArgs>? FileOpenRequested;
 
     internal bool IsCompactOpen => CompactView.Visibility == Visibility.Visible;

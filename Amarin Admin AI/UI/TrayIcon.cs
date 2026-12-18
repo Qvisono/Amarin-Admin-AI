@@ -6,7 +6,6 @@ using System.Windows.Media.Imaging;
 
 namespace Amarin.UI;
 
-/// <summary>Что показывает точка на значке в трее.</summary>
 internal enum TrayState
 {
     Idle,
@@ -54,7 +53,6 @@ internal sealed class TrayIcon : IDisposable
     private bool _added;
     private Action? _onBalloonClick;
 
-    /// <summary>Левый щелчок (или Enter с клавиатуры) — показать или спрятать окно.</summary>
     public event Action? Activated;
 
     /// <summary>Правый щелчок — меню. Точка — где показать, в пикселях экрана.</summary>

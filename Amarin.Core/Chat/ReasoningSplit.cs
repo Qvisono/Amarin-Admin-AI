@@ -2,9 +2,6 @@ using System.Text;
 
 namespace Amarin.Core;
 
-/// <summary>
-/// Отделяет размышление модели от ответа, когда оба приходят одним потоком.
-/// </summary>
 /// <remarks>
 /// <para>
 /// Аккуратные рассуждающие модели шлют размышление в <c>reasoning_content</c>, и в ленту оно не

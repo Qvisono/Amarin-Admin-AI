@@ -30,7 +30,6 @@ public readonly struct LlmProvider : IEquatable<LlmProvider>
     private const string VeniceId = "venice";
     private const string CustomPrefix = "custom-";
 
-    /// <summary>Идентификаторы встроенных провайдеров и их имена в коде и журналах.</summary>
     private static readonly (string Id, string Name)[] Known =
     [
         (VeniceId, "Venice"),
@@ -70,15 +69,12 @@ public readonly struct LlmProvider : IEquatable<LlmProvider>
 
     public static LlmProvider DeepSeek { get; } = new("deepSeek");
 
-    /// <summary>Moonshot AI — модели Kimi.</summary>
     public static LlmProvider Moonshot { get; } = new("moonshot");
 
     public static LlmProvider Mistral { get; } = new("mistral");
 
-    /// <summary>Z.ai — модели GLM.</summary>
     public static LlmProvider ZAi { get; } = new("zAi");
 
-    /// <summary>Alibaba Cloud Model Studio — модели Qwen.</summary>
     public static LlmProvider Qwen { get; } = new("qwen");
 
     public static LlmProvider Groq { get; } = new("groq");
@@ -86,7 +82,6 @@ public readonly struct LlmProvider : IEquatable<LlmProvider>
     /// <summary>Polza.ai: единый API моделей разных производителей.</summary>
     public static LlmProvider Polza { get; } = new("polza");
 
-    /// <summary>Строка, которой провайдер записан в файлах.</summary>
     public string Id => _id ?? VeniceId;
 
     /// <summary>Свой сервер человека, заданный адресом, а не встроенный провайдер.</summary>
@@ -95,7 +90,6 @@ public readonly struct LlmProvider : IEquatable<LlmProvider>
     /// <summary>Идентификатор своего сервера без приставки. <c>null</c> — провайдер встроенный.</summary>
     public string? CustomId => IsCustom ? Id[CustomPrefix.Length..] : null;
 
-    /// <summary>Провайдер-сервер человека с этим идентификатором.</summary>
     public static LlmProvider Custom(string id)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);

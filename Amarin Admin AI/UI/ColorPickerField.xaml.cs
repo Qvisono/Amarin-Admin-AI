@@ -242,8 +242,6 @@ public partial class ColorPickerField : UserControl
 
     private void ClearButton_Click(object sender, RoutedEventArgs e) => Commit("");
 
-    // ───────────────────────── HSV ─────────────────────────
-
     internal static (double Hue, double Saturation, double Value) ToHsv(Color color)
     {
         double r = color.R / 255.0, g = color.G / 255.0, b = color.B / 255.0;

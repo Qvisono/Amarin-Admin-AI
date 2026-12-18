@@ -28,7 +28,6 @@ public sealed class ImageRedrawGuardTests
         ArgumentsJson = JsonSerializer.Serialize(new { prompt })
     };
 
-    /// <summary>Puts the finished calls in an earlier round and the new one in the current round.</summary>
     private static string? Judge(ToolCallRecord asking, params ToolCallRecord[] earlier)
     {
         var assistant = new ChatDisplayMessage { Role = "assistant", Id = "m1" };
@@ -49,7 +48,6 @@ public sealed class ImageRedrawGuardTests
     [Fact]
     public void A_reworded_retry_of_the_same_picture_is_refused()
     {
-        // The two prompts the model actually sent when asked once for a photo of space.
         var handle = Judge(
             Asking("Photorealistic deep space photograph, dense starfield, magenta purple teal nebula, distant galaxies"),
             Drawn(

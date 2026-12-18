@@ -48,7 +48,6 @@ public sealed class AppearancePersistenceTests
             Assert.Equal(45, loaded.Appearance.CompactWidthPercent);
             Assert.Equal(0.3, loaded.Appearance.Grain);
 
-            // Untouched fields keep their shipped defaults.
             Assert.True(loaded.Appearance.AnimationsEnabled);
             Assert.Equal(1070, loaded.Appearance.ChatColumnWidth);
         }
@@ -118,7 +117,6 @@ public sealed class AppearancePersistenceTests
             Assert.Equal("", loaded.Appearance.AccentColor);
             Assert.Equal(2, loaded.Appearance.GradientColors.Count);
 
-            // Load rewrites the file when it had to correct something, so the next launch is clean.
             var reloaded = new AppSettingsStore(root).Load();
             Assert.Equal(0.15, reloaded.Appearance.GlassOpacity);
         }
