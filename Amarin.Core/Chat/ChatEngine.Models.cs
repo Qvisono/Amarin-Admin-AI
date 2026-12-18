@@ -69,14 +69,6 @@ internal sealed partial class ChatEngine
         return [FastModelId(lite), lite, FirstNonEmpty(_settings().HeavyModelId, lite)];
     }
 
-    /// <summary>
-    /// Модель для одиночного служебного запроса. «Авто» здесь нельзя: это не модель, а просьба
-    /// выбрать её, и Venice отвечает на неё 404. Гонять ради одного запроса маршрутизатор
-    /// незачем - берём ту же дешёвую модель, на которую он и сам сваливается при отказе.
-    /// </summary>
-    private string ResolveForSingleShot(string modelId) =>
-        VeniceModelCatalog.IsAuto(modelId) ? LiteModelId() : modelId;
-
     /// <remarks>
     /// Не голая строка, потому что у выбора модели есть цена, и в разбивке под сообщением она
     /// должна стоять отдельной строкой, а не растворяться в «Модели».

@@ -80,8 +80,8 @@ public sealed class Wave3ChatToolsTests
     [Fact]
     public void Default_tech_prompt_names_chat_tools_and_not_ask_user()
     {
-        Assert.Contains("read_file", ChatEngine.DefaultTechPrompt, StringComparison.Ordinal);
-        Assert.Contains("write_file", ChatEngine.DefaultTechPrompt, StringComparison.Ordinal);
+        Assert.Contains("read_file", ChatEngine.FileRules, StringComparison.Ordinal);
+        Assert.Contains("write_file", ChatEngine.FileRules, StringComparison.Ordinal);
         Assert.Contains("search_web", ChatEngine.DefaultTechPrompt, StringComparison.Ordinal);
         Assert.Contains("init_agent", ChatEngine.DefaultTechPrompt, StringComparison.Ordinal);
         // Уровень агента модель чата больше не называет, и слов уровня в промпте быть не должно:
@@ -95,7 +95,7 @@ public sealed class Wave3ChatToolsTests
         Assert.DoesNotContain("list services", ChatEngine.DefaultTechPrompt, StringComparison.OrdinalIgnoreCase);
         // Перенос строки внутри фразы модель читает как пробел.
         Assert.Contains("user's actual request", System.Text.RegularExpressions.Regex.Replace(ChatEngine.DefaultTechPrompt, @"\s+", " "), StringComparison.Ordinal);
-        Assert.Contains("re-run init_agent", ChatEngine.DefaultTechPrompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("re-run init_agent", ChatEngine.DefaultTechPrompt, StringComparison.Ordinal);
         Assert.Contains("ASCII", ChatEngine.DefaultTechPrompt, StringComparison.Ordinal);
         Assert.Contains("Never refuse", ChatEngine.DefaultTechPrompt, StringComparison.Ordinal);
         Assert.Contains("blank slate", ChatEngine.DefaultTechPrompt, StringComparison.Ordinal);

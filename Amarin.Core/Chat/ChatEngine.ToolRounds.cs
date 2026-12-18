@@ -6,87 +6,6 @@ namespace Amarin.Core;
 
 internal sealed partial class ChatEngine
 {
-    /// <summary>
-    /// Ловит повторное рисование картинки, уже сделанной в этом ходе. Модель видит свой результат,
-    /// решает, что он не совсем тот, и зовёт generate_image снова с перефразированным запросом —
-    /// а вставляет в ответ одну из двух, хотя человек платит за обе. По-настоящему другая картинка
-    /// почти не делит слов с прежней и проходит. Возвращает ссылку для повторного использования
-    /// или null.
-    /// </summary>
-    internal static string? RedrawOf(ChatDisplayMessage assistant, ToolRound current, ToolCallRecord call)
-    {
-        if (!call.Name.Equals("generate_image", StringComparison.OrdinalIgnoreCase))
-        {
-            return null;
-        }
-
-        var words = PromptWords(call.ArgumentsJson);
-        if (words.Count == 0)
-        {
-            return null;
-        }
-
-        foreach (var round in assistant.ToolRounds)
-        {
-            foreach (var earlier in round.Calls)
-            {
-                if (ReferenceEquals(earlier, call) ||
-                    !earlier.Success ||
-                    earlier.Images.Count == 0 ||
-                    !earlier.Name.Equals("generate_image", StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                // Вызовы одного раунда идут параллельно; дублем можно счесть только вызов из
-                // завершённого раунда — соседний ещё ничего не нарисовал.
-                if (ReferenceEquals(round, current))
-                {
-                    continue;
-                }
-
-                if (Overlap(words, PromptWords(earlier.ArgumentsJson)) >= 0.55 &&
-                    earlier.Images[0].Label is { Length: > 0 } handle)
-                {
-                    return handle;
-                }
-            }
-        }
-
-        return null;
-    }
-
-    private static HashSet<string> PromptWords(string argumentsJson)
-    {
-        try
-        {
-            using var document = JsonDocument.Parse(argumentsJson);
-            if (!document.RootElement.TryGetProperty("prompt", out var prompt) ||
-                prompt.GetString() is not { } text)
-            {
-                return [];
-            }
-
-            return new HashSet<string>(
-                text.ToLowerInvariant()
-                    .Split([' ', ',', '.', ';', ':', '-', '(', ')', '\n', '\r', '\t', '"', '\''],
-                        StringSplitOptions.RemoveEmptyEntries)
-                    .Where(word => word.Length > 3),
-                StringComparer.Ordinal);
-        }
-        catch (JsonException)
-        {
-            return [];
-        }
-    }
-
-    /// <summary>Доля слов меньшего запроса, общих для обоих.</summary>
-    private static double Overlap(HashSet<string> left, HashSet<string> right)
-    {
-        var smaller = Math.Min(left.Count, right.Count);
-        return smaller == 0 ? 0 : left.Count(right.Contains) / (double)smaller;
-    }
-
     private const int EarlierWords = 2;
 
     /// <summary>
@@ -159,6 +78,7 @@ internal sealed partial class ChatEngine
         ChatSession session,
         ChatDisplayMessage assistant,
         IChatTurnObserver observer,
+        List<string> taken,
         CancellationToken cancellationToken,
         string? forcedAgentTier = null,
         bool planAllowed = true)
@@ -223,12 +143,12 @@ internal sealed partial class ChatEngine
                     {
                         result = ToolResult.Fail(decision.Refusal ?? ToolGate.DeniedReply);
                     }
-                    else if (RedrawOf(assistant, toolRound, call) is { } already)
+                    else if (!ToolCatalog.IsAgentCall(call.Name) && CollectFollowUps(observer, taken))
                     {
-                        result = ToolResult.Fail(
-                            "Эта картинка уже нарисована в этом ходе — вставь готовый хэндл " +
-                            $"{already} вместо повторного вызова. Каждая генерация стоит денег, " +
-                            "и переделывать только потому, что тебе не понравился результат, не надо.");
+                        // Пока шлюз ждал решения, человек мог изменить задание. Агент получает
+                        // поправки отдельно через наблюдателя и проверяет их перед своим шагом.
+                        result = ToolResult.Fail("Not executed. Read the new user instruction and reassess before acting.");
+                        outcome = AuditOutcome.Cancelled;
                     }
                     else
                     {

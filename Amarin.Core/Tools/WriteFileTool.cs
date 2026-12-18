@@ -126,7 +126,7 @@ public sealed class WriteFileTool : ITool
             DocumentKind.Slides =>
                 $"write_file writes plain text only, and {extension} is a PowerPoint file. Make a .pptx with create_document (Markdown content, a heading per slide); to change an existing one use edit_document.",
             DocumentKind.Image =>
-                $"write_file writes plain text only, and {extension} is a picture. Draw it with generate_image and save it with save_image; an SVG picture is text and can be written here.",
+                $"write_file writes plain text only, and {extension} is a picture. Save a picture already in this chat with save_image; an SVG picture is text and can be written here.",
             DocumentKind.Binary =>
                 $"write_file writes plain text only, and {extension} is a binary format. Do not retry; tell the user what you can make instead.",
             _ => null

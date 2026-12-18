@@ -982,30 +982,6 @@ public sealed class OpenRouterClientTests
     }
 
     /// <summary>
-    /// Картинки живут только у Venice. При активном ключе OpenRouter они обязаны уйти в Venice
-    /// сохранённым ключом — и никак иначе: ключ OpenRouter на сервере Venice был бы и отказом,
-    /// и секретом, уехавшим не туда.
-    /// </summary>
-    [Fact]
-    public async Task Drawing_uses_the_stored_venice_key()
-    {
-        var recorder = new Recorder((_, _) => Json("{\"images\":[\"AAA\"]}"));
-        var keys = new ApiKeyProvider();
-        keys.Use(
-            new ApiCredential(LlmProvider.OpenRouter, OpenRouterKey),
-            new ApiCredential(LlmProvider.Venice, VeniceKey));
-
-        var client = new VeniceClient(
-            new HttpClient(recorder),
-            new AgentOptions { Keys = keys, BaseUrl = "https://api.venice.ai/api/v1" });
-
-        await client.GenerateImageAsync("кот");
-
-        Assert.Equal("https://api.venice.ai/api/v1/image/generate", recorder.Urls[0]);
-        Assert.Equal("Bearer " + VeniceKey, recorder.Authorizations[0]);
-    }
-
-    /// <summary>
     /// Ключа Venice нет — отказ, который читает модель. В нём сказано, что делать дальше:
     /// без этого она повторяет вызов раунд за раундом, и человек платит за каждый.
     /// </summary>
@@ -1016,15 +992,11 @@ public sealed class OpenRouterClientTests
         var keys = new ApiKeyProvider(OpenRouterKey, LlmProvider.OpenRouter);
         var client = new VeniceClient(new HttpClient(recorder), new AgentOptions { Keys = keys });
 
-        var drawing = await Assert.ThrowsAsync<VeniceApiException>(() => client.GenerateImageAsync("кот"));
         var reading = await Assert.ThrowsAsync<VeniceApiException>(
             () => client.ScrapeUrlAsync("https://example.com"));
 
-        foreach (var message in new[] { drawing.Message, reading.Message })
-        {
-            Assert.Contains("Venice", message, StringComparison.Ordinal);
-            Assert.Contains("Не повторяй", message, StringComparison.Ordinal);
-        }
+        Assert.Contains("Venice", reading.Message, StringComparison.Ordinal);
+        Assert.Contains("Не повторяй", reading.Message, StringComparison.Ordinal);
 
         Assert.Empty(recorder.Urls);
     }

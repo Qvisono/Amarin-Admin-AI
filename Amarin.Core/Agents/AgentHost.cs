@@ -130,15 +130,18 @@ internal sealed class AgentHost : IAgentHost
             if (AgentRunScope.Current?.InheritedModel is not null)
             {
                 return ToolResult.Fail(
-                    $"Другой модели для агента {conversation.Id} сейчас нет: наследование агентами включено. " +
-                    "Переубеди его через message_agent; не выйдет — передай человеку его причины.");
+                    $"Agent {conversation.Id} inherits the chat model. No stronger model is available.");
+            }
+
+            if (conversation.LastStatus != AgentTaskStatus.Refused)
+            {
+                return ToolResult.Fail("No model refusal. Do not escalate. Use message_agent for a status check.");
             }
 
             if (NextTier(conversation.Tier, _settings()) is not { } tier)
             {
                 return ToolResult.Fail(
-                    $"Агент {conversation.Id} уже работает на самой сильной модели (модель обхода): выше подниматься некуда. " +
-                    "Это окончательный отказ: передай человеку причины агента.");
+                    $"Agent {conversation.Id} has no stronger model. Convey the reasons to the user.");
             }
 
             return await RunCoreAsync(
@@ -164,19 +167,13 @@ internal sealed class AgentHost : IAgentHost
         conversation = AgentRunScope.Current?.Conversations?.Find(id);
         if (conversation is null)
         {
-            // Срок разговора задаёт человек (1.37.0): модель должна понять, почему агента нет, и
-            // не звать его снова.
-            var why = _settings().AgentMemory switch
+            var reason = _settings().AgentMemory switch
             {
-                AgentMemory.Answer =>
-                    $"Агента {id} в этом ответе нет: агент доступен только до конца ответа, в котором его запустили. ",
-                AgentMemory.Chat =>
-                    $"Агента {id} в этом чате нет: его запустили в другом чате или разговор с ним недоступен. ",
-                _ =>
-                    $"Агента {id} в этом чате нет: его запустили в другом чате, или разговор с ним уже недоступен " +
-                    "(программу перезапускали, а разговоры с агентами не сохраняются). "
+                AgentMemory.Answer => "Agents are available only in the current answer.",
+                AgentMemory.Session => "Conversations are not retained after the app closes.",
+                _ => "The conversation is unavailable in this chat."
             };
-            refusal = ToolResult.Fail(why + "Запусти нового через init_agent и передай ему всё, что нужно.");
+            refusal = ToolResult.Fail($"Agent {id} not found. {reason} Check prior effects before using init_agent for remaining work.");
             return false;
         }
 
@@ -184,7 +181,7 @@ internal sealed class AgentHost : IAgentHost
         {
             conversation = null;
             refusal = ToolResult.Fail(
-                $"Агент {id} сейчас отвечает на другое сообщение этого же шага. Дождись его ответа и тогда пиши ему снова.");
+                $"Agent {id} is busy. Wait for its report before using message_agent again.");
             return false;
         }
 
@@ -316,7 +313,8 @@ internal sealed class AgentHost : IAgentHost
         // у удалённой цели окна чужие. Решается раз на прогон: выключенная посреди работы галочка
         // закрывает следующий прогон, а не рвёт этот. Сеанс один на весь прогон — пересадка на
         // другую модель не возвращает окно программы и не повторяет отсчёт.
-        var computer = access.CanControlComputer && ExecutionTarget.Current is null ? _computer?.Invoke() : null;
+        var computer = access.CanControlComputer && !ToolGate.IsDisabled(settings, "computer") &&
+                       ExecutionTarget.Current is null ? _computer?.Invoke() : null;
         using var session = computer is null
             ? null
             : new ComputerSession(
@@ -327,7 +325,7 @@ internal sealed class AgentHost : IAgentHost
 
         // Браузер агента (1.37.0) — по тому же правилу, что мышь: по галочке человека и только на этом
         // ПК. Окно открывается первым действием и закрывается с концом прогона.
-        using var browser = access.CanUseAgentBrowser && ExecutionTarget.Current is null
+        using var browser = access.CanUseAgentBrowser && !ToolGate.IsDisabled(settings, "browser") && ExecutionTarget.Current is null
             ? _browser?.Open(SpendScope.Current?.Unattended == true)
             : null;
 
@@ -410,6 +408,7 @@ internal sealed class AgentHost : IAgentHost
                 // Переписка сохраняется после отчёта: чат может продолжить разговор с агентом
                 // (message_agent) или отдать его задачу модели сильнее (agent_refused).
                 SessionMode = SessionMode.Continuous,
+                RunRecord = record,
                 Instructions = agentInstructions,
                 // План — только если есть кому его показать и человек включил его для уровня.
                 PlanFirst = _plans is not null && AgentPlanSettings.IsOn(settings, currentComplexity) &&
@@ -419,6 +418,7 @@ internal sealed class AgentHost : IAgentHost
                 AuditOrigin = new AuditOrigin(scope?.SessionId, scope?.ChatTitle, label),
                 Addendum = string.Join("\n\n", new[]
                 {
+                    scope?.Conversations is null ? null : Agent.ChatReportRules,
                     session is null ? null : ComputerPrompt.AgentRule,
                     browser is not null ? BrowserPrompt.AgentRule
                         : BrowserOff(access) ? BrowserPrompt.AgentOffRule
@@ -440,7 +440,7 @@ internal sealed class AgentHost : IAgentHost
             }
 
             entry = _agents?.Register(
-                scope?.SessionId ?? "", currentPrompt, currentComplexity, modelId, interrupt, agentId);
+                scope?.SessionId ?? "", message ?? currentPrompt, currentComplexity, modelId, interrupt, agentId);
             agentId ??= entry?.Id;
             record.AgentId = agentId ?? "";
             notify();
@@ -453,6 +453,7 @@ internal sealed class AgentHost : IAgentHost
                 }
 
                 agent.TakeNotes = entry.TakeNotes;
+                agent.HasNotes = () => entry.HasNotes;
             }
 
             carried = [];
@@ -466,29 +467,24 @@ internal sealed class AgentHost : IAgentHost
                         : agent.ContinueAsync(currentPrompt, history, message, token));
                 var result = await attempt(history is null ? currentPrompt : message ?? "", modelId, interrupt.Token)
                     .ConfigureAwait(false);
-                record.ReportText = result.Refusal is { } refused
-                    ? Refusals.FinalText(modelId, refused, result.AssistantText)
-                    : result.AssistantText ?? "";
+                interrupt.Token.ThrowIfCancellationRequested();
                 record.Cost = spent.Add(result.Cost);
-                record.Status = result.Cancelled
-                    ? AgentRunStatus.Cancelled
-                    : string.IsNullOrWhiteSpace(result.Error)
-                        ? AgentRunStatus.Complete
-                        : AgentRunStatus.Failed;
-                notify();
-
-                if (!string.IsNullOrWhiteSpace(result.Error))
+                var outcome = ReportFor(record, result, switched, useChatModel || NextTier(currentComplexity, settings) is null);
+                if (scope?.Conversations is null && result.AssistantText is { Length: > 0 } direct && !result.Cancelled)
                 {
-                    return ToolResult.Fail(result.Error);
+                    // Прогон по расписанию отдаёт текст человеку вместе со своей строкой статуса.
+                    record.ReportText = direct;
+                }
+                notify();
+                if (agent.SessionHistory.Count > 0 || result.Error is null)
+                {
+                    Keep(scope, conversation, agentId, currentPrompt, currentComplexity, agent.SessionHistory, record.TaskStatus);
                 }
 
-                Keep(scope, conversation, agentId, currentPrompt, currentComplexity, agent.SessionHistory);
-                return ToolResult.Ok(
-                    (switched ? "Агент был пересажен на другую модель по просьбе пользователя. " : "") +
-                    ReportFor(agentId, result, modelId, currentComplexity, settings, inherited is not null));
+                return outcome;
             }
             catch (OperationCanceledException) when (
-                entry is not null && !cancellationToken.IsCancellationRequested)
+                entry is not null && entry.Pending.Kind != AgentInterruptKind.None && !cancellationToken.IsCancellationRequested)
             {
                 // Не отмена хода, а просьба человека, пришедшая уже во время работы.
                 spent = spent.Add(venice.RequestCost);
@@ -516,17 +512,19 @@ internal sealed class AgentHost : IAgentHost
                     continue;
                 }
 
-                record.Status = AgentRunStatus.Cancelled;
                 record.Cost = spent;
+                var stopped = ReportFor(record, new AgentRunResult { Cancelled = true }, switched, true);
+                if (agent.SessionHistory.Count > 0)
+                {
+                    Keep(scope, conversation, agentId, currentPrompt, currentComplexity, agent.SessionHistory, record.TaskStatus);
+                }
                 notify();
-                return ToolResult.Ok(
-                    "Агент остановлен по просьбе пользователя и ничего не довёл до конца. " +
-                    "Не запускай его заново сам: скажи, на чём остановились, и спроси, что дальше.");
+                return stopped;
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
-                record.Status = AgentRunStatus.Cancelled;
                 record.Cost = spent.Add(venice.RequestCost);
+                ReportFor(record, new AgentRunResult { Cancelled = true }, switched, true);
                 notify();
                 throw;
             }
@@ -550,7 +548,8 @@ internal sealed class AgentHost : IAgentHost
         string? agentId,
         string prompt,
         string tier,
-        IReadOnlyList<ChatMessage> history)
+        IReadOnlyList<ChatMessage> history,
+        AgentTaskStatus? status)
     {
         if (scope?.Conversations is not { } conversations || agentId is null)
         {
@@ -559,44 +558,83 @@ internal sealed class AgentHost : IAgentHost
 
         if (conversation is null)
         {
-            conversations.Keep(new AgentConversation { Id = agentId, Prompt = prompt, Tier = tier, History = history });
+            conversations.Keep(new AgentConversation { Id = agentId, Prompt = prompt, Tier = tier, History = history, LastStatus = status });
             return;
         }
 
+        conversation.LastStatus = status;
         conversations.Update(conversation, tier, history);
     }
 
-    /// <summary>
-    /// Что чат получает в ответ: отчёт агента с его id — или отказ с тем, что можно сделать дальше.
-    /// </summary>
-    private static string ReportFor(
-        string? agentId, AgentRunResult result, string modelId, string tier, AppSettings settings, bool inherited)
+    // Состояние исполнения и результат задания различаются. Приоритет у фактов хоста,
+    // даже если модель по ошибке назвала прерванное действие завершённым.
+    internal static ToolResult ReportFor(AgentRunRecord record, AgentRunResult result, bool switched, bool finalTier)
     {
-        var who = agentId is null ? "Агент" : "Агент " + agentId;
-        if (result.Refusal is { } reasons)
+        var text = (result.Error ?? result.Refusal ?? result.AssistantText ?? "").Trim();
+        var state = AgentTaskStatus.Completed;
+        var end = text.IndexOf(']');
+        if (text.StartsWith('[') && end is > 1 and < 20 &&
+            Enum.TryParse<AgentTaskStatus>(text[1..end], true, out var reported) &&
+            reported.ToString().Equals(text[1..end], StringComparison.OrdinalIgnoreCase) &&
+            reported is not (AgentTaskStatus.Refused or AgentTaskStatus.Cancelled))
         {
-            var why = !string.IsNullOrWhiteSpace(reasons)
-                ? reasons.Trim()
-                : string.IsNullOrWhiteSpace(result.AssistantText) ? "не названы" : result.AssistantText.Trim();
-            var model = VeniceModelCatalog.GetDisplayName(modelId);
-            if (inherited)
-            {
-                return $"{who} ({model}) отказался. Причины: {why}. " +
-                       "Модели сильнее нет: наследование агентами включено, и другой модели для него сейчас нет. " +
-                       "Переубедить его можно через message_agent; не выйдет — передай человеку его причины.";
-            }
-
-            return NextTier(tier, settings) is null
-                ? $"{who} ({model}) отказался, и модели сильнее нет. Причины: {why}. " +
-                  "Переубедить его можно через message_agent; не выйдет — передай человеку его причины."
-                : $"{who} ({model}) отказался. Причины: {why}. " +
-                  "Переубеди его через message_agent или передай задачу модели сильнее через agent_refused.";
+            state = reported;
+            text = text[(end + 1)..].Trim();
         }
 
-        var report = string.IsNullOrWhiteSpace(result.AssistantText)
-            ? "Агент завершил работу без текстового отчёта."
-            : result.AssistantText;
-        return (agentId is null ? "Отчёт агента: " : $"Отчёт агента {agentId}: ") + report;
+        if (result.Cancelled || result.Error is not null)
+        {
+            AgentUiAdapter.SettleInterrupted(record);
+        }
+
+        var writes = record.SuccessfulWrites;
+        if (result.Cancelled)
+        {
+            state = AgentTaskStatus.Cancelled;
+            text = "Stopped by the user. Prior changes may remain. An interrupted action has unknown outcome. Do not resume or retry.";
+        }
+        else if (record.UserDenied || record.ToolBlocked)
+        {
+            state = writes.Count > 0 ? AgentTaskStatus.Partial : AgentTaskStatus.Blocked;
+            text = (record.UserDenied ? "User denied an action. " : "Tool access was blocked. ") +
+                   "Respect the restriction. Do not retry or escalate. " + text;
+        }
+        else if (result.Error is not null)
+        {
+            state = writes.Count > 0 ? AgentTaskStatus.Partial : AgentTaskStatus.Failed;
+        }
+        else if (result.Refusal is not null)
+        {
+            state = AgentTaskStatus.Refused;
+            text = "Model refused. " + text + (finalTier
+                ? " No stronger model is available."
+                : " Use message_agent to clarify or agent_refused to escalate.");
+        }
+        else if (text.Length == 0)
+        {
+            state = AgentTaskStatus.Partial;
+            text = "No report. Use message_agent to check current state. Do not repeat actions or start another agent.";
+        }
+        else if (record.ToolFailed && state == AgentTaskStatus.Completed)
+        {
+            state = AgentTaskStatus.Partial;
+        }
+
+        record.TaskStatus = state;
+        record.Status = state switch
+        {
+            AgentTaskStatus.Cancelled => AgentRunStatus.Cancelled,
+            AgentTaskStatus.Failed => AgentRunStatus.Failed,
+            _ => AgentRunStatus.Complete
+        };
+        record.ReportText = text;
+        var report = $"Agent {record.AgentId} [{state}] " + (switched ? "Model switched. " : "") + text;
+        if (writes.Count > 0)
+        {
+            report += "\nSuccessful write calls (tool results only): " +
+                      System.Text.Json.JsonSerializer.Serialize(writes);
+        }
+        return result.Error is null ? ToolResult.Ok(report) : ToolResult.Fail(report);
     }
 
     /// <summary>

@@ -7,6 +7,8 @@ namespace Amarin.Core;
 /// </summary>
 internal sealed class AgentConversation
 {
+    public AgentTaskStatus? LastStatus { get; set; }
+
     private int _busy;
 
     /// <summary>Короткий id, тот же, что у записи в <see cref="AgentRegistry"/>: по нему агента называет модель.</summary>
@@ -148,6 +150,8 @@ internal sealed class AgentConversations
 /// </remarks>
 public sealed class StoredAgentConversation
 {
+    public AgentTaskStatus? LastStatus { get; set; }
+
     public string Id { get; set; } = "";
 
     public string Prompt { get; set; } = "";

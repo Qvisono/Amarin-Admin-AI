@@ -142,34 +142,85 @@ internal sealed partial class ChatEngine
             parts.Add(main);
         }
 
-        parts.Add(tech);
-        parts.Add(TaskRules);
-        parts.Add(AgentLifetimeRules(settings.AgentMemory));
-        parts.Add(FormulaRules);
-        parts.Add(FileRules);
-        parts.Add(DeferredRules);
-        parts.Add(effectiveAccess.CanControlComputer ? ComputerRules
-            : OrganizationPolicy.Current.DisableComputerControl ? ComputerPolicyRules
-            : ComputerOffRules);
-
-        // Браузер агента (1.37.0) — блоком здесь, а не в описании init_agent: то собирается один раз.
-        // Выключен — чат называет переключатель, а не обещает браузер (1.37.0-beta.8). На удалённой
-        // машине браузера у агента нет вовсе, и говорить о нём нечего.
-        if (ExecutionTarget.Current is null)
+        bool Enabled(string name) => !ToolGate.IsDisabled(settings, name);
+        var agents = Enabled(InitAgentToolName);
+        if (tech.ReplaceLineEndings() == DefaultTechPrompt.ReplaceLineEndings())
         {
-            parts.Add(effectiveAccess.CanUseAgentBrowser
-                ? BrowserPrompt.ChatRules
-                : BrowserPrompt.ChatOffRules(effectiveAccess.CanControlComputer));
+            tech = DefaultTechPrompt;
+            if (!agents)
+            {
+                tech = tech.Replace(AgentRules, "", StringComparison.Ordinal)
+                    .Replace(DispatchRules, "", StringComparison.Ordinal);
+            }
+            if (!Enabled("search_web"))
+            {
+                tech = tech.Replace("Use search_web to verify external facts and find sources, including links for pictures.",
+                    "Web search is disabled.", StringComparison.Ordinal);
+            }
+            if (!Enabled("fetch_image"))
+            {
+                tech = tech.Replace(ImageRules, "", StringComparison.Ordinal);
+            }
+        }
+
+        parts.Add(tech.Trim());
+        parts.Add(TaskRules);
+        if (agents)
+        {
+            parts.Add(AgentLifetimeRules(settings.AgentMemory));
+            parts.Add("""
+                Write agent tasks, notes and follow-ups in English. Preserve quoted text, identifiers,
+                paths and the requested output language. Answer the user in their language.
+                For an empty, unclear, partial or off-topic report, use message_agent with the same id.
+                Request evidence and current state first. Never restart or repeat a possible change
+                just to obtain a report. Respect cancellation and blocks. Ask for missing input.
+                Only a model refusal permits agent_refused. Never use it for an operational failure.
+                """);
+        }
+        parts.Add(FormulaRules);
+        // Убираем пункт целиком вместе с продолжением, чтобы не оставить обрывок команды.
+        var disabled = ToolCatalog.Chat.Where(name => !Enabled(name)).ToList();
+        if (disabled.Count == 0)
+        {
+            parts.Add(FileRules);
+        }
+        else
+        {
+            var rules = FileRules.ReplaceLineEndings("\n").Split("\n- ");
+            parts.Add(string.Join("\n- ", rules.Where(rule =>
+                !disabled.Any(name => rule.Contains(name, StringComparison.Ordinal)))));
+        }
+        if (Enabled("deferred_task"))
+        {
+            parts.Add(agents ? DeferredRules :
+                "Use deferred_task for reminders, exact approved commands, reopening programs, listing and cancellation. Do not schedule agent work.");
+        }
+        if (agents)
+        {
+            var computer = effectiveAccess.CanControlComputer && Enabled("computer");
+            parts.Add(computer ? ComputerRules
+                : OrganizationPolicy.Current.DisableComputerControl ? ComputerPolicyRules
+                : ComputerOffRules);
+            if (ExecutionTarget.Current is null)
+            {
+                parts.Add(effectiveAccess.CanUseAgentBrowser && Enabled("browser")
+                    ? BrowserPrompt.ChatRules
+                    : BrowserPrompt.ChatOffRules(computer));
+            }
+        }
+        else
+        {
+            parts.Add("Agent access is disabled. Never delegate, suggest agent commands or schedule agent work.");
         }
 
         // Команды «/» (D9) — из того же списка, что и подсказка у поля: модель может назвать
         // нужную, а сохранённые техпромпты не отстают, потому что строка дописывается здесь.
-        parts.Add(ChatCommands.PromptBlock());
+        parts.Add(ChatCommands.PromptBlock(agents));
 
         // Перед блоком моделей, а не после: тот меняется с моделью хода (под «Авто» — хоть каждый
         // ход), а оглавление инструкций — только когда их правят. Неизменная голова промпта
         // провайдеры кэшируют сами.
-        var index = InstructionBriefing.ForChat(instructions);
+        var index = Enabled("read_instruction") ? InstructionBriefing.ForChat(instructions) : "";
         if (index.Length > 0)
         {
             parts.Add(index);
@@ -185,6 +236,7 @@ internal sealed partial class ChatEngine
             parts.Add(remote);
         }
 
+        parts.Add("The supplied tool list overrides all earlier tool instructions. Never request an absent tool or bypass restrictions.");
         parts.Add(DateLine(Time.GetLocalNow()));
         return string.Join(Environment.NewLine + Environment.NewLine, parts);
     }

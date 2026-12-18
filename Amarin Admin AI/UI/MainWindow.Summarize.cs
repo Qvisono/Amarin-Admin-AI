@@ -4,12 +4,6 @@ using Amarin.Tools;
 
 namespace Amarin.UI
 {
-    /// <summary>
-    /// «Пересказ видео» в меню действий поля ввода. Два режима устроены по-разному намеренно:
-    /// «Субтитры» — обычный ход чата с инструментом <c>youtube_transcript</c>, а «Инфографика» —
-    /// постоянная цепочка движка без инструментов вовсе, см.
-    /// <see cref="Amarin.Core.ChatEngine.RunVideoInfographicAsync"/>.
-    /// </summary>
     public partial class MainWindow
     {
         private void SummarizeStartButton_Click(object sender, RoutedEventArgs e)
@@ -38,7 +32,6 @@ namespace Amarin.UI
                 return;
             }
 
-            var infographic = InfographicOption.IsChecked == true;
             var canonical = $"https://www.youtube.com/watch?v={videoId}";
 
             // Закрываем и сбрасываем меню до начала хода: оно лежит поверх ленты, где сейчас
@@ -48,36 +41,8 @@ namespace Amarin.UI
             SummarizeToggle.IsChecked = false;
             AttachButton.IsChecked = false;
 
-            if (infographic)
-            {
-                Detached.Run(RunInfographicAsync(canonical), "run_infographic");
-                return;
-            }
-
             MessageTextBox.Text = TranscriptPrompt(canonical);
             Detached.Run(SendAsync(), "send");
-        }
-
-        /// <summary>
-        /// Инфографика идёт своей постоянной цепочкой — субтитры, текстовый запрос, рисование, — а
-        /// не ходом чата. Инструментов модели не дают, решать ей нечего: итог — картинка, и
-        /// рассказывать о ней нечего.
-        /// </summary>
-        private async Task RunInfographicAsync(string videoUrl)
-        {
-            if (_services is null || IsBusy(_session.Id))
-            {
-                return;
-            }
-
-            if (!HasUsableKey())
-            {
-                ShowNoKeyNotice();
-                return;
-            }
-
-            await RunTurnAsync(_session, TurnKind.Infographic, (chat, observer, token) =>
-                _services.Chat.RunVideoInfographicAsync(chat, videoUrl, observer, token));
         }
 
         private static string TranscriptPrompt(string url) =>

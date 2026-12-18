@@ -49,10 +49,6 @@ public sealed partial class YouTubeTranscriptTool : ITool
         public static TranscriptResult Fail(string error) => new(false, "", error);
     }
 
-    /// <summary>
-    /// Fetches a transcript without going through the tool protocol, so the infographic flow can
-    /// use it directly — that path deliberately runs without a tool loop.
-    /// </summary>
     public static async Task<TranscriptResult> FetchTranscriptAsync(
         string url,
         string? language = null,

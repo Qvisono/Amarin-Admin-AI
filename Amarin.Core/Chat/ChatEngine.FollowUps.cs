@@ -5,6 +5,48 @@ namespace Amarin.Core;
 
 internal sealed partial class ChatEngine
 {
+    // Обе точки запуска, включая /agent, должны закрыть все tool_calls до вставки реплики.
+    private async Task<bool> RunObservedRoundAsync(
+        ToolRound round, List<ChatMessage> messages, ChatSession session, ChatDisplayMessage assistant,
+        IChatTurnObserver observer, CancellationToken cancellationToken, string? forcedTier = null, bool planAllowed = true)
+    {
+        var taken = new List<string>();
+        using var watch = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var watcher = WatchFollowUpsAsync(session, assistant, observer, round, taken, watch.Token);
+        bool queued;
+        try
+        {
+            await ExecuteRoundAsync(round, messages, session, assistant, observer, taken, cancellationToken, forcedTier, planAllowed)
+                .ConfigureAwait(false);
+        }
+        finally
+        {
+            await watch.CancelAsync().ConfigureAwait(false);
+            await watcher.ConfigureAwait(false);
+            queued = DrainQueued(session, observer, messages, taken);
+        }
+
+        return queued;
+    }
+
+    // Наблюдатель и параллельные вызовы читают одну очередь. Все снятые строки по порядку
+    // попадут и к маршрутизатору, и в историю независимо от того, кто заметил их первым.
+    private static bool CollectFollowUps(IChatTurnObserver observer, List<string> taken)
+    {
+        lock (taken)
+        {
+            while (observer.TryTakeQueuedMessage(out var text))
+            {
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    taken.Add(text.Trim());
+                }
+            }
+
+            return taken.Count > 0;
+        }
+    }
+
     /// <summary>
     /// Слушает композер, пока идёт раунд инструментов, и решает судьбу работающих агентов.
     /// </summary>
@@ -30,31 +72,37 @@ internal sealed partial class ChatEngine
     {
         try
         {
+            var processed = 0;
             while (!cancellationToken.IsCancellationRequested)
             {
                 await Task.Delay(FollowUpPoll, cancellationToken).ConfigureAwait(false);
 
-                var fresh = new List<string>();
-                while (observer.TryTakeQueuedMessage(out var text))
+                CollectFollowUps(observer, taken);
+                List<string> fresh;
+                lock (taken)
                 {
-                    if (!string.IsNullOrWhiteSpace(text))
+                    if (taken.Count == processed)
                     {
-                        fresh.Add(text.Trim());
+                        continue;
                     }
-                }
 
-                if (fresh.Count == 0)
-                {
-                    continue;
+                    fresh = taken.GetRange(processed, taken.Count - processed);
+                    processed = taken.Count;
                 }
-
-                taken.AddRange(fresh);
 
                 // Человеку видно, что его услышали, ещё до того, как модель что-то скажет.
                 round.FollowUpNote = Loc.Get("S.Tools.FollowUpSeen");
                 observer.OnToolsChanged(assistant);
 
                 var running = _agents?.ListFor(session.Id) ?? [];
+                // Регистрация следует за выбором модели. До неё реплика остаётся у наблюдателя.
+                while (running.Count == 0 && _agents is not null &&
+                       round.Calls.Any(call => ToolCatalog.IsAgentCall(call.Name) &&
+                           call.Status is ToolCallStatus.Pending or ToolCallStatus.Running))
+                {
+                    await Task.Delay(TimeSpan.FromMilliseconds(50), cancellationToken).ConfigureAwait(false);
+                    running = _agents.ListFor(session.Id);
+                }
                 if (running.Count == 0)
                 {
                     continue;
@@ -71,15 +119,17 @@ internal sealed partial class ChatEngine
                 }
 
                 var kind = decision.Kind;
+                var sent = false;
                 foreach (var id in decision.AgentIds)
                 {
                     var agent = running.FirstOrDefault(item =>
                         string.Equals(item.Id, id, StringComparison.Ordinal));
-                    if (agent is null)
+                    if (agent is null || _agents?.ListFor(session.Id).Contains(agent) != true)
                     {
                         continue;
                     }
 
+                    sent = true;
                     // Пересадка на тот уровень, на котором агент уже работает, — та же модель с нуля:
                     // до 1.37.0-beta.8 быстрый агент на «быстрее» начинал задачу заново и терял найденное.
                     // Такая просьба — вводная, а не пересадка.
@@ -101,6 +151,12 @@ internal sealed partial class ChatEngine
                     {
                         agent.Request(new AgentInterrupt(decision.Kind, decision.Complexity));
                     }
+                }
+
+                if (!sent || kind == AgentInterruptKind.Tell)
+                {
+                    // Получение подтверждает AgentUiAdapter.UserNote, когда очередь действительно прочитана.
+                    continue;
                 }
 
                 round.FollowUpNote = string.IsNullOrWhiteSpace(decision.Note) || kind != decision.Kind

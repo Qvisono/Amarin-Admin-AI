@@ -139,20 +139,4 @@ public sealed class SpendChargeLabelTests
         Assert.Equal("grok-4-6", Assert.Single(skus));
     }
 
-    /// <remarks>
-    /// Раньше в пометку шёл параметр метода, а не вычисленная из него модель. Из чата параметр
-    /// приходит пустым, и в журнал ложилось голое <c>-image</c>: строка «Картинки» собиралась
-    /// верно, а сырой sku в её подсказке не говорил ничего.
-    /// </remarks>
-    [Fact]
-    public async Task A_picture_is_charged_to_the_model_that_drew_it()
-    {
-        using var handler = new ScriptedHandler(_ => Json(
-            "{\"images\":[\"aGVsbG8=\"],\"cost\":{\"usd\":0.04,\"diem\":0}}"));
-        var client = Client(handler, out var skus);
-
-        await client.GenerateImageAsync("кот", model: null);
-
-        Assert.Equal(VeniceClient.DefaultImageModel + "-image", Assert.Single(skus));
-    }
 }

@@ -345,7 +345,6 @@ public sealed class SpendLimitsTests : IDisposable
         await Assert.ThrowsAsync<SpendLimitException>(() => client.StreamChatCompletionAsync(
             "grok-4-6", "grok-4-6", [new ChatMessage { Role = "user", Content = ChatContent.Text("hi") }], null, null, new VeniceParameters(), null));
         await Assert.ThrowsAsync<SpendLimitException>(() => client.ScrapeUrlAsync("https://example.com"));
-        await Assert.ThrowsAsync<SpendLimitException>(() => client.GenerateImageAsync("a cat"));
         await Assert.ThrowsAsync<SpendLimitException>(() => client.TranscribeAsync(
             WavFile.Build(new byte[320]), "whisper", null, new ApiCredential(LlmProvider.Venice, "venice-secret")));
 

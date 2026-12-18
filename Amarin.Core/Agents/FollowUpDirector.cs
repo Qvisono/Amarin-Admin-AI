@@ -55,9 +55,9 @@ internal static class FollowUpDirector
             "  switch - просит сменить исполнителя: быстрее (complexity fast), тщательнее или " +
             "умнее (complexity heavy).\n" +
             "agents: идентификаторы из списка ниже. Пусто при none, иначе хотя бы один. " +
-            "Для tell - только тот агент, к чьей задаче это относится.\n" +
+            "Перечисли точные id. Только общая остановка допускает пустой список.\n" +
             "complexity: только для switch, ровно fast, lite или heavy.\n" +
-            "message: только для tell. Сама вводная для агента, одной строкой и по делу: он не " +
+            "message: только для tell. Вводная по-английски, сохрани точные имена, пути и цитаты: он не " +
             "видит чат и знает лишь своё задание, поэтому пиши так, чтобы было понятно без " +
             "переписки.\n" +
             "note: одно короткое предложение на языке сообщения о том, что ты делаешь. " +
@@ -115,7 +115,15 @@ internal static class FollowUpDirector
 
         var known = agents.Select(agent => agent.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var ids = new List<string>();
-        if (root.TryGetProperty("agents", out var list) && list.ValueKind == JsonValueKind.Array)
+        if (root.TryGetProperty("agents", out var list))
+        {
+            if (list.ValueKind != JsonValueKind.Array)
+            {
+                return FollowUpDecision.None;
+            }
+        }
+
+        if (list.ValueKind == JsonValueKind.Array)
         {
             foreach (var item in list.EnumerateArray())
             {
@@ -128,10 +136,16 @@ internal static class FollowUpDirector
             }
         }
 
-        // «Останови» без перечисления — это про всё, что работает: человек видит один индикатор,
-        // а не четыре слота. Уточнение без адресата — тоже всем: лучше услышат все, чем никто.
+        // Ошибочный адрес не расширяет команду на остальных. Пустая общая остановка
+        // отличается от попытки адресовать сообщение неизвестному агенту.
         if (ids.Count == 0)
         {
+            if (list.ValueKind == JsonValueKind.Array && list.GetArrayLength() > 0 ||
+                kind != AgentInterruptKind.Stop && agents.Count != 1)
+            {
+                return FollowUpDecision.None;
+            }
+
             ids.AddRange(agents.Select(agent => agent.Id));
         }
 

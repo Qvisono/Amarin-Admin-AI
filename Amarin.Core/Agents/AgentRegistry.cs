@@ -36,6 +36,8 @@ internal sealed class RunningAgent
     /// </remarks>
     private readonly ConcurrentQueue<string> _notes = new();
 
+    internal bool HasNotes => !_notes.IsEmpty;
+
     public required string Id { get; init; }
 
     /// <summary>Чат, из которого его подняли. Соседний чат своего агента остановить не может.</summary>

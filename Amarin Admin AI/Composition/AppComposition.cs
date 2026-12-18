@@ -193,10 +193,6 @@ internal static class AppComposition
             new RecognizeTextTool(),
             new WebSearchTool((query, ct) =>
                 venice.SearchWebAsync(query, ModelSlots.WebSearch(ReadSettings()), ct)),
-            // Соотношение сторон у вызова инструмента выводится из размера в пикселях; особое
-            // просит только инфографика, а она зовёт клиент напрямую.
-            new GenerateImageTool((prompt, width, height, model, ct) =>
-                venice.GenerateImageAsync(prompt, width, height, model, aspectRatio: null, ct)),
             new FetchImageTool(),
             new YouTubeTranscriptTool(),
             new InitAgentTool(agentSlots, agentHost),

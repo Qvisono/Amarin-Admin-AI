@@ -153,9 +153,9 @@ public sealed class AgentMemoryTests
     }
 
     [Theory]
-    [InlineData(AgentMemory.Answer, "этом ответе")]
-    [InlineData(AgentMemory.Session, "не сохраняются")]
-    [InlineData(AgentMemory.Chat, "разговор с ним недоступен")]
+    [InlineData(AgentMemory.Answer, "current answer")]
+    [InlineData(AgentMemory.Session, "not retained")]
+    [InlineData(AgentMemory.Chat, "conversation is unavailable")]
     public async Task An_unknown_agent_is_explained_by_the_lifetime_the_person_chose(AgentMemory mode, string expected)
     {
         var host = Host(Settings(mode), [], []);
@@ -175,7 +175,7 @@ public sealed class AgentMemoryTests
 
         var result = await InChat(new AgentConversations(), () => host.ContinueAsync("a9", "hello", CancellationToken.None));
 
-        Assert.DoesNotContain("не сохраняются", result.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("not retained", result.Output, StringComparison.Ordinal);
     }
 
     [Fact]

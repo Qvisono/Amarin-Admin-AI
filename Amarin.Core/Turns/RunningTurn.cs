@@ -12,8 +12,6 @@ internal enum TurnKind
     /// <summary>Регенерация или продолжение после правки сообщения.</summary>
     Continue,
 
-    Infographic,
-
     Deferred,
 
     /// <summary>

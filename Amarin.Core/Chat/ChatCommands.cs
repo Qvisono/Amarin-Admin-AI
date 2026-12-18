@@ -128,11 +128,11 @@ internal static class ChatCommands
     }
 
     /// <summary>Строка о командах для системного промпта чата — правило, без примеров.</summary>
-    public static string PromptBlock() =>
+    public static string PromptBlock(bool agents = true) =>
         "The user can type these commands in the input box; the app runs them itself, you never receive them: " +
-        string.Join(", ", All.Select(command => "/" + command.Name)) +
-        ". The agent command uses the chat model when agent inheritance is enabled. " +
-        "An explicit fast, light (also lite), or heavy tier uses the configured agent model. " +
+        string.Join(", ", All.Where(command => agents || command.Name != Agent).Select(command => "/" + command.Name)) + "." +
+        (agents ? " The agent command uses the chat model when agent inheritance is enabled. " +
+        "An explicit fast, light (also lite), or heavy tier uses the configured agent model." : "") + " " +
         "Mention a command only when it directly solves what the user asks about.";
 
     /// <summary>

@@ -44,7 +44,7 @@ public sealed class MessageAgentTool : ITool
             },
             "message": {
               "type": "string",
-              "description": "What you write to the agent, in the user's language. The agent sees this and its own earlier work, not the chat."
+              "description": "What you write to the agent, in English, preserving literal values. The agent sees this and its own earlier work, not the chat."
             }
           },
           "required": ["agent_id", "message"]
@@ -82,7 +82,7 @@ public sealed class MessageAgentTool : ITool
 /// <summary>Общее у инструментов агента: чтение аргумента и отказ переполненного ограничителя.</summary>
 internal static class AgentToolArguments
 {
-    public const string LimiterFull = "Уже запущено 4 агента. Дождитесь завершения одного из них.";
+    public const string LimiterFull = "4 agents are running. Wait until one finishes.";
 
     public static bool TryRead(JsonElement arguments, string name, out string value)
     {

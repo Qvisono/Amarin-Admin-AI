@@ -527,8 +527,61 @@ public sealed class ToolCallRecord
     public AgentRunRecord? NestedAgent { get; set; }
 }
 
+public enum AgentTaskStatus
+{
+    Completed,
+    Partial,
+    Cancelled,
+    Blocked,
+    Failed,
+    NeedsInput,
+    Refused
+}
+
+// Успех вызова записи подтверждает ответ инструмента. Это не проверка конечного состояния.
+public sealed record AgentWrite(string CallId, string Tool, string Action, string Target);
+
 public sealed class AgentRunRecord
 {
+    public AgentTaskStatus? TaskStatus { get; set; }
+    public List<AgentWrite> SuccessfulWrites { get; set; } = [];
+    public bool UserDenied { get; set; }
+    public bool ToolBlocked { get; set; }
+    public bool ToolFailed { get; set; }
+
+    internal void RecordOutcome(ToolCall call, ToolEffect effect, AuditOutcome outcome, ApprovalSource approval)
+    {
+        if (outcome == AuditOutcome.Refused)
+        {
+            if (approval is ApprovalSource.Human or ApprovalSource.SynGuardHuman)
+            {
+                UserDenied = true;
+            }
+            else
+            {
+                ToolBlocked = true;
+            }
+        }
+        ToolFailed |= outcome == AuditOutcome.Failed;
+        if (effect != ToolEffect.Write || outcome != AuditOutcome.Ok)
+        {
+            return;
+        }
+
+        // Не копируем команды, содержимое файлов, адреса с параметрами и прочие аргументы.
+        var args = ToolArguments.Parse(call.Function.Arguments);
+        AgentToolArguments.TryRead(args, "action", out var action);
+        var target = "";
+        foreach (var key in AgentPlans.TargetFields)
+        {
+            if (key != "url" && AgentToolArguments.TryRead(args, key, out target))
+            {
+                break;
+            }
+        }
+        SuccessfulWrites = [.. SuccessfulWrites, new AgentWrite(call.Id, call.Function.Name, action, target)];
+    }
+
     /// <summary>Идентификатор агента в чате; пуст у записей прежних версий.</summary>
     public string AgentId { get; set; } = "";
 

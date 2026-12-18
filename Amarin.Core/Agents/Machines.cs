@@ -72,7 +72,7 @@ internal static class RemoteSupport
     /// <summary>Не касаются машины вовсе: сеть, картинки, инструкции, агент.</summary>
     public static readonly string[] MachineFree =
     [
-        "web_search", "scrape_url", "generate_image", "fetch_image", "youtube_transcript", "read_instruction",
+        "web_search", "scrape_url", "fetch_image", "youtube_transcript", "read_instruction",
         "init_agent", "message_agent", "agent_refused", AgentPlans.SubmitTool
     ];
 

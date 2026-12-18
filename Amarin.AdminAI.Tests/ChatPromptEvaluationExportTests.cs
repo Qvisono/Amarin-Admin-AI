@@ -50,7 +50,6 @@ public sealed class ChatPromptEvaluationExportTests
                 new AnalyzeTableTool(),
                 new RecognizeTextTool(),
                 new WebSearchTool((_, _) => Task.FromResult("")),
-                new GenerateImageTool((_, _, _, _, _) => Task.FromResult("")),
                 new FetchImageTool(),
                 new YouTubeTranscriptTool(),
                 new InitAgentTool(new AgentSlotLimiter(), null!),

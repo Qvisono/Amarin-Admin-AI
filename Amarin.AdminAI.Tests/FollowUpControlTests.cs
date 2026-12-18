@@ -73,6 +73,22 @@ public sealed class FollowUpControlTests
         Assert.Contains("стой, не надо", prompt, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("stop")]
+    [InlineData("tell")]
+    [InlineData("switch")]
+    public void A_bad_address_never_broadcasts_the_command(string action)
+    {
+        var registry = new AgentRegistry();
+        using var first = new CancellationTokenSource();
+        using var second = new CancellationTokenSource();
+        var agents = new[] { Agent(registry, first), Agent(registry, second) };
+        var answer = JsonSerializer.Serialize(new { action, agents = new[] { "a99" }, message = "test" });
+        Assert.Equal(FollowUpDecision.None, FollowUpDirector.Parse(answer, agents));
+        answer = JsonSerializer.Serialize(new { action, agents = new[] { agents[1].Id, "a99" }, message = "test" });
+        Assert.Equal([agents[1].Id], FollowUpDirector.Parse(answer, agents).AgentIds);
+    }
+
     [Fact]
     public void A_stop_names_every_agent_when_it_names_none()
     {
@@ -188,14 +204,6 @@ public sealed class FollowUpControlTests
 
         var decision = FollowUpDirector.Parse(answer, [agent]);
 
-        // Except for the last case: an unknown id falls back to "all of them", which is still a
-        // stop. Everything else must be None — a wrong stop costs the work already done.
-        if (answer.Contains("stop", StringComparison.Ordinal))
-        {
-            Assert.Equal(AgentInterruptKind.Stop, decision.Kind);
-            return;
-        }
-
         Assert.Equal(AgentInterruptKind.None, decision.Kind);
         Assert.Empty(decision.AgentIds);
     }
@@ -247,7 +255,7 @@ public sealed class FollowUpControlTests
             new SilentAgentUi(),
             new SessionUndoTracker())
         {
-            TakeNotes = () => notes.Count == 0 ? [] : [notes.Dequeue()]
+            TakeNotes = () => notes.Count == 0 || round == 0 ? [] : [notes.Dequeue()]
         };
 
         var result = await agent.RunAsync("посмотри диск C");
@@ -257,11 +265,60 @@ public sealed class FollowUpControlTests
 
         var roles = Roles(bodies[1]);
 
-        // Вводная стоит после ответов инструментов, а не между вызовом и ответом на него:
-        // такую пару API отвергает целиком.
-        Assert.Equal("user", roles[^1]);
-        Assert.Equal("tool", roles[^2]);
+        // Ещё не начатый вызов по старому заданию не попал ни в исполнение, ни в историю.
+        Assert.Equal(["system", "user", "user"], roles);
         Assert.Equal("диск D, а не C", LastText(bodies[1]));
+    }
+
+    [Fact]
+    public async Task A_correction_during_the_final_response_invalidates_that_response()
+    {
+        var bodies = new List<string>();
+        var notes = new Queue<string>();
+        using var http = new HttpClient(new CapturingHandler(bodies.Add, () =>
+        {
+            if (bodies.Count == 1)
+            {
+                notes.Enqueue("Use D");
+                return """{"choices":[{"message":{"role":"assistant","content":"C"}}]}""";
+            }
+            return """{"choices":[{"message":{"role":"assistant","content":"D"}}]}""";
+        })) { BaseAddress = new Uri("https://api.venice.ai/api/v1/") };
+        var options = Options();
+        var agent = new Agent(new VeniceClient(http, options), new ToolRegistry([new StubTool()]),
+            options, new SilentAgentUi(), new SessionUndoTracker())
+        {
+            TakeNotes = () => notes.Count == 0 ? [] : [notes.Dequeue()]
+        };
+        var result = await agent.RunAsync("Use C");
+        Assert.Equal("D", result.AssistantText);
+        Assert.Equal("Use D", LastText(bodies[1]));
+        Assert.Equal(2, bodies.Count);
+    }
+
+    [Fact]
+    public async Task Manual_agent_receives_a_correction_queued_during_routing()
+    {
+        var registry = new AgentRegistry();
+        var observer = new QueueingObserver();
+        var tool = new AgentLikeTool(registry) { BeforeRegistration = () => observer.Enqueue("Use D") };
+        using var http = new HttpClient(new ScriptedHandler(_ => Sse("Done")))
+        {
+            BaseAddress = new Uri("https://api.venice.ai/api/v1/")
+        };
+        var options = Options();
+        var settings = AppSettings.CreateDefault();
+        var engine = new ChatEngine(new VeniceClient(http, options), options, () => settings,
+            new ToolRegistry([tool]), registry)
+        {
+            FollowUpDecider = (text, agents, _) => Task.FromResult(
+                new FollowUpDecision(AgentInterruptKind.Tell, [agents.Single().Id], "", "", text))
+        };
+        var session = new ChatSession { Id = "s", SelectedModelId = "grok-4-6" };
+        await engine.RunAgentCommandAsync(session, "/agent Use C", "Use C", "lite", observer, CancellationToken.None);
+        Assert.Equal(["Use D"], tool.Told);
+        Assert.Equal(["user", "assistant", "tool", "user", "assistant"], session.ApiMessages.Select(item => item.Role));
+        Assert.Single(session.ApiMessages, item => ChatContent.ReadText(item.Content) == "Use D");
     }
 
     [Fact]
@@ -501,7 +558,7 @@ public sealed class FollowUpControlTests
         // что произошло, вместо того чтобы молча начать всё заново.
         Assert.True(result.Success);
         Assert.Equal(1, attempts);
-        Assert.Contains("остановлен", result.Output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("[Cancelled]", result.Output, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(AgentRunStatus.Cancelled, call.NestedAgent!.Status);
     }
 
@@ -564,7 +621,7 @@ public sealed class FollowUpControlTests
         Assert.True(tool.WasInterrupted, "агент доработал до конца, хотя его просили остановиться");
 
         // Ход при этом жив: ответ есть, и дописанная строка лежит в стенограмме ровно один раз.
-        Assert.Equal(["user", "assistant", "tool", "assistant", "user", "assistant"],
+        Assert.Equal(["user", "assistant", "tool", "user", "assistant"],
             session.ApiMessages.Select(message => message.Role));
         Assert.Single(
             session.ApiMessages,
@@ -622,7 +679,7 @@ public sealed class FollowUpControlTests
             .SelectMany(message => message.ToolRounds)
             .Select(item => item.FollowUpNote)
             .Last(text => !string.IsNullOrWhiteSpace(text));
-        Assert.Equal(Loc.Get("S.Tools.AgentTold"), note);
+        Assert.Equal(Loc.Get("S.Tools.FollowUpSeen"), note);
     }
 
     [Fact]
@@ -677,7 +734,7 @@ public sealed class FollowUpControlTests
             .SelectMany(message => message.ToolRounds)
             .Select(item => item.FollowUpNote)
             .First(text => !string.IsNullOrWhiteSpace(text));
-        Assert.Equal("Передаю агенту: смотреть диск D.", note);
+        Assert.Equal(Loc.Get("S.Tools.FollowUpSeen"), note);
     }
 
     [Fact]
@@ -714,7 +771,7 @@ public sealed class FollowUpControlTests
     }
 
     [Fact]
-    public async Task The_initial_answer_finishes_before_the_follow_up_is_answered()
+    public async Task The_next_model_request_already_accounts_for_the_follow_up()
     {
         var observer = new QueueingObserver();
         var tool = new AgentLikeTool(agents: null);
@@ -741,7 +798,8 @@ public sealed class FollowUpControlTests
         var assistants = session.Messages.Where(message => message.Role == "assistant").ToList();
 
         Assert.Equal(2, assistants.Count);
-        Assert.Equal("Теперь про диск D.", assistants[0].Text);
+        Assert.Empty(assistants[0].Text);
+        Assert.Equal(2, round);
         Assert.Single(assistants[0].ToolRounds);
         Assert.Equal("Теперь про диск D.", assistants[1].Text);
         Assert.All(assistants, message => Assert.Equal(AssistantStatus.Complete, message.Status));
@@ -944,6 +1002,7 @@ public sealed class FollowUpControlTests
         public const string ToolName = "init_agent";
 
         public Action? Started { get; set; }
+        public Action? BeforeRegistration { get; init; }
 
         public List<string> Told { get; } = [];
 
@@ -961,6 +1020,11 @@ public sealed class FollowUpControlTests
             CancellationToken cancellationToken = default)
         {
             using var interrupt = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            if (BeforeRegistration is not null)
+            {
+                BeforeRegistration();
+                await Task.Delay(650, cancellationToken);
+            }
             var entry = agents?.Register(
                 AgentRunScope.Current?.SessionId ?? "", "проверь диск C", "lite", "grok-4-3", interrupt);
 

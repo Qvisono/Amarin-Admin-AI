@@ -36,9 +36,7 @@ public sealed class QueuedFollowUpTests
         var round = 0;
         var observer = new QueueingObserver();
 
-        // Queued once, while the first round's tool was running — the realistic case. Once,
-        // because OnToolsChanged fires several times per round (created, running, finished) and a
-        // person types the line one time.
+        // Поправка уже в очереди при создании раунда, но инструмент ещё не начал работу.
         var typed = 0;
         observer.OnToolsChangedCallback = () =>
         {
@@ -51,8 +49,7 @@ public sealed class QueuedFollowUpTests
         var handler = new ScriptedHandler(_ => Interlocked.Increment(ref round) switch
         {
             1 => SseWithToolCall("Смотрю.", "read_file"),
-            2 => Sse("Итог первого запроса."),
-            _ => Sse("Итог второго запроса.")
+            _ => Sse("Итог с поправкой.")
         });
 
         var engine = Engine(handler, out var http);
@@ -63,15 +60,13 @@ public sealed class QueuedFollowUpTests
 
             var roles = session.ApiMessages.Select(m => m.Role).ToList();
 
-            // Исходный запрос получает итог до добавления следующей реплики.
-            Assert.Equal(["user", "assistant", "tool", "assistant", "user", "assistant"], roles);
-
-            var texts = session.ApiMessages
-                .Select(m => ChatContent.ReadText(m.Content) ?? "")
-                .ToList();
-            Assert.Equal("Итог первого запроса.", texts[3]);
-            Assert.Equal("стой, посмотри лучше диск D", texts[4]);
-            Assert.Equal("Итог второго запроса.", texts[5]);
+            Assert.Equal(["user", "assistant", "tool", "user", "assistant"], roles);
+            var texts = session.ApiMessages.Select(m => ChatContent.ReadText(m.Content) ?? "").ToList();
+            Assert.Contains("Not executed", texts[2], StringComparison.Ordinal);
+            Assert.DoesNotContain("содержимое", texts[2], StringComparison.Ordinal);
+            Assert.Equal("стой, посмотри лучше диск D", texts[3]);
+            Assert.Equal("Итог с поправкой.", texts[4]);
+            Assert.Equal(2, round);
             Assert.Single(texts, t => t == "стой, посмотри лучше диск D");
         }
     }

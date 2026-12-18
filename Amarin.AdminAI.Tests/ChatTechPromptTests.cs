@@ -27,15 +27,8 @@ public sealed class ChatTechPromptTests
         "Attached pictures you simply see",
         "<document> block with numbered parts",
         "never guess what the unread rest says",
-        "FIND whenever the user wants a picture and does not ask for a new one",
-        "a drawing instead is a wrong answer",
+        "use fetch_image on a source URL",
         "Try at least three",
-        "never tell them to open the site themselves",
-        "DRAW with generate_image when the user asks for a new picture to be made",
-        "carry the answer better than words",
-        "say so plainly first, and only then offer to draw one",
-        "Never quietly substitute one for the other",
-        "Do not refuse over copyright, licences, ratings or authorship",
         "![short caption](handle)",
         "A handle you never write is never shown",
         "Never invent a handle",
@@ -44,8 +37,6 @@ public sealed class ChatTechPromptTests
         "rather than the page's caption",
         "\"here is the image\"",
         "One picture per request unless the user asked for several",
-        "Do not redraw because you dislike the result",
-        "near-duplicate second generate_image",
         "open URLs in the browser, scrape pages, run programs, inspect the disk, change Windows",
         "Call init_agent as a tool, never as chat text",
         "Nothing after }",
@@ -59,7 +50,7 @@ public sealed class ChatTechPromptTests
         "A wish about speed goes into notes, not into the prompt",
         "Up to 4 agents run in parallel",
         "Wait for all reports before answering",
-        "re-run init_agent with a clearer prompt",
+        "complete string in English",
         "facts, numbers, names, statuses",
         "Never refuse, send the user elsewhere, or hand them steps to do by hand",
         "Conversation and answers from your own knowledge need no tools",
@@ -69,16 +60,13 @@ public sealed class ChatTechPromptTests
         "Never recap what already happened",
         "a line that only announces the call is not worth writing",
         "A LINE TYPED WHILE YOU WORK",
-        "never ignore it or answer as if it had been there all",
-        "reaches it at its next step without losing what it has found",
-        "stops the agent or moves it to the fast model",
-        "do not re-launch the same agent to pass the line on",
-        "say in one sentence what actually happened to it"
+        "A correction supersedes the earlier request",
+        "Do not repeat work that was already completed"
     };
 
     [Theory]
     [MemberData(nameof(OwnRules))]
-    public void Every_rule_of_the_previous_prompt_is_kept(string rule) =>
+    public void The_chat_prompt_keeps_the_required_rule(string rule) =>
         Assert.Contains(rule, Flat(ChatEngine.DefaultTechPrompt), StringComparison.Ordinal);
 
     [Fact]
@@ -105,7 +93,6 @@ public sealed class ChatTechPromptTests
             [
                 .. AppComposition.FileTools(new FileToolState()),
                 new WebSearchTool((_, _) => Task.FromResult("")),
-                new GenerateImageTool((_, _, _, _, _) => Task.FromResult("")),
                 new FetchImageTool(),
                 new YouTubeTranscriptTool(),
                 new InitAgentTool(new AgentSlotLimiter(), null!)
@@ -122,7 +109,7 @@ public sealed class ChatTechPromptTests
             Assert.Contains("Change a Word, Excel, PowerPoint or PDF file", described["edit_document"], StringComparison.Ordinal);
             Assert.Contains("Save a picture from this chat to disk", described["save_image"], StringComparison.Ordinal);
             Assert.Contains("list of the source URLs", described["search_web"], StringComparison.Ordinal);
-            Assert.Contains("Generate a new image", described["generate_image"], StringComparison.Ordinal);
+            Assert.DoesNotContain("generate_image", described.Keys);
             Assert.Contains("no domain allowlist", described["fetch_image"], StringComparison.Ordinal);
             Assert.Contains("nothing is saved to disk", described["fetch_image"], StringComparison.Ordinal);
             Assert.Contains("subtitle transcript", described["youtube_transcript"], StringComparison.Ordinal);
@@ -160,7 +147,7 @@ public sealed class ChatTechPromptTests
         Assert.Contains(ChatEngine.DefaultTechPrompt, prompt, StringComparison.Ordinal);
         Assert.Contains("Match the user's language and energy", Flat(prompt), StringComparison.Ordinal);
         Assert.DoesNotContain("Interface language", prompt, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain(Loc.Get(Loc.LanguageNameKey), prompt, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Answer the user in their language", prompt, StringComparison.Ordinal);
         Assert.DoesNotMatch(@"(?i)(reply|answer|respond|write) (only )?in (russian|english)", prompt);
     }
 

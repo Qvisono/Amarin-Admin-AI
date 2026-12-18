@@ -12,8 +12,7 @@
 всегда, чего не делает никогда и в каком виде выдаёт ответ. Касается промптов роли `system`:
 `Agent.BaseSystemPrompt` и `Agent.ExecutorRules` (агент), `ChatEngine.RouterSystemPrompt`
 (маршрутизатор), `ChatEngine.DefaultTechPrompt`, `ChatEngine.TaskRules` и сборка
-`BuildSystemPrompt` (чат), `BriefSystemPrompt`
-(`ChatEngineInfographic`), `ChatTitle.SystemPrompt`, `LanguageTranslator.SystemPrompt` — и всякого
+`BuildSystemPrompt` (чат), `ChatTitle.SystemPrompt`, `LanguageTranslator.SystemPrompt` — и всякого
 нового, который заведут рядом. Если без иллюстрации правило непонятно — плохо сформулировано само
 правило; чините формулировку, а не добавляйте пример.
 
@@ -233,3 +232,4 @@ PDF, PowerPoint, CSV и текст в Markdown, дальше обычная сб
 дата хода — последней строкой промпта (`ChatEngine.DateLine`, раз в сутки), точное «сейчас» —
 в ответе инструмента.
 
+**Промпты с beta.11.** Сверяйте встроенные инструкции с переключателями `ToolGate` и политикой организации. При выключенных агентах в запросе не должно быть команд делегирования. Задания, уточнения и отчёты между моделями на английском. Значения, цитаты, пути и требуемый язык результата сохраняются. В `LegacyTechPrompts.V21` и `LegacyAgentPrompts.V9` остались тексты предыдущих умолчаний только для распознавания сохранённых копий.

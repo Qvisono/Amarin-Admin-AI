@@ -8,7 +8,7 @@ namespace Amarin.Tools;
 /// <summary>
 /// Brings a picture off the open web into the conversation. The caller mints a handle for whatever
 /// comes back, so a fetched image both lands in the chat bubble and reaches the model as vision
-/// input — the same path <see cref="GenerateImageTool"/> already uses for pictures it draws.
+/// input.
 /// </summary>
 [SupportedOSPlatform("windows")]
 public sealed class FetchImageTool : ITool

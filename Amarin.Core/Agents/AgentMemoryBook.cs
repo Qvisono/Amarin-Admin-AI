@@ -68,6 +68,7 @@ internal sealed class AgentMemoryBook
             conversations.Keep(new AgentConversation
             {
                 Id = agent.Id,
+                LastStatus = agent.LastStatus,
                 Prompt = agent.Prompt,
                 Tier = agent.Tier,
                 History = agent.History,
@@ -85,6 +86,7 @@ internal sealed class AgentMemoryBook
             .Select(agent => new StoredAgentConversation
             {
                 Id = agent.Id,
+                LastStatus = agent.LastStatus,
                 Prompt = agent.Prompt,
                 Tier = agent.Tier,
                 History = [.. agent.History],

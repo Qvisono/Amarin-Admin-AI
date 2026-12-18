@@ -44,7 +44,7 @@ internal sealed class VeniceTurnContext
     public ChatSessionAccess? Access { get; set; }
 
     /// <summary>
-    /// Ключ кэша провайдера — id чата. Пусто у разовой работы (инфографика): её запрос не повторится.
+    /// Ключ кэша провайдера — id чата. Пусто у разовой работы: её запрос не повторится.
     /// </summary>
     public string? CacheKey { get; init; }
 
@@ -124,7 +124,7 @@ internal sealed class VeniceTurnContext
 /// Ambient-контекст хода по образцу <see cref="AgentRunScope"/>.
 /// </summary>
 /// <remarks>
-/// Именно ambient, а не параметр: платящие инструменты (<c>generate_image</c>, <c>web_search</c>,
+/// Именно ambient, а не параметр: платящие инструменты (<c>web_search</c>,
 /// <c>scrape_url</c>) собираются один раз при запуске замыканиями на общий клиент и о ходе ничего
 /// не знают. Протащить в них накопитель означало бы переписать <c>ITool</c>.
 /// <see cref="AsyncLocal{T}"/> переживает <c>Task.Run</c>, которым раунд запускает инструменты

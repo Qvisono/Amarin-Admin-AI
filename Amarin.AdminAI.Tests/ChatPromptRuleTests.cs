@@ -53,7 +53,6 @@ public sealed partial class ChatPromptRuleTests
                 new AnalyzeTableTool(),
                 new RecognizeTextTool(),
                 new WebSearchTool((_, _) => Task.FromResult("")),
-                new GenerateImageTool((_, _, _, _, _) => Task.FromResult("")),
                 new FetchImageTool(),
                 new YouTubeTranscriptTool(),
                 new InitAgentTool(new AgentSlotLimiter(), null!),
@@ -85,13 +84,37 @@ public sealed partial class ChatPromptRuleTests
     }
 
     [Fact]
-    public void A_picture_is_found_unless_the_user_asks_for_a_new_one_to_be_made()
+    public void Images_are_fetched_and_displayed_without_a_generator()
     {
-        // Вместо списка русских глаголов «найди / скинь» и «нарисуй» — правило, которое они
-        // иллюстрировали: искать по умолчанию, рисовать — когда просят сделать новую.
-        Assert.Contains("FIND whenever the user wants a picture and does not ask for a new one", ChatEngine.DefaultTechPrompt, StringComparison.Ordinal);
-        Assert.Contains("DRAW with generate_image when the user asks for a new picture to be made", ChatEngine.DefaultTechPrompt, StringComparison.Ordinal);
-        Assert.Contains("Try at least three", ChatEngine.DefaultTechPrompt, StringComparison.Ordinal);
+        Assert.Contains("fetch_image", ChatEngine.DefaultTechPrompt, StringComparison.Ordinal);
+        Assert.Contains("![short caption](handle)", ChatEngine.DefaultTechPrompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("generate_image", ChatEngine.DefaultTechPrompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("generate_image", ToolCatalog.All);
+        Assert.Contains("save_image", ToolCatalog.Chat);
+        Assert.Contains("recognize_text", ToolCatalog.Chat);
+        Assert.Contains("language chart", ChatEngine.FileRules, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Disabled_tools_are_not_prescribed_by_built_in_rules()
+    {
+        var settings = AppSettings.CreateDefault();
+        settings.DisabledTools = ["init_agent", "search_web", "read_file", "deferred_task", "fetch_image"];
+        settings.ComputerControl = true;
+        settings.AgentBrowser = true;
+        using var http = new HttpClient();
+        var options = new AgentOptions { ApiKey = "test", Model = "test" };
+        var engine = new ChatEngine(new VeniceClient(http, options), options, () => settings,
+            new ToolRegistry([new InitAgentTool(new AgentSlotLimiter(), null!), new FetchImageTool()]));
+        var prompt = engine.CurrentSystemPrompt();
+        foreach (var name in settings.DisabledTools.Concat(["agent_refused", "message_agent", "AGENT LIFETIME", "AGENT BROWSER"]))
+        {
+            Assert.DoesNotContain(name, prompt, StringComparison.Ordinal);
+        }
+        Assert.DoesNotContain(engine.ToolsFor([]), item => settings.DisabledTools.Contains(item.Function.Name));
+        settings.DisabledTools.Clear();
+        Assert.Contains("init_agent", engine.CurrentSystemPrompt(), StringComparison.Ordinal);
+        Assert.Contains(engine.ToolsFor([]), item => item.Function.Name == "init_agent");
     }
 
     /// <summary>
@@ -121,39 +144,16 @@ public sealed partial class ChatPromptRuleTests
         Assert.True(rules < prompt.IndexOf(ChatEngine.FileRules, StringComparison.Ordinal));
     }
 
-    /// <summary>
-    /// Отказ — только вызовом i_refuse с причинами (1.36.0), и только после проверки причины в
-    /// сети: модель отказывала, сочтя сайт неофициальным, не проверив этого. Текст «Я, модель,
-    /// отказываюсь…» собирает программа (<see cref="Refusals.FinalText"/>), когда моделей сильнее нет.
-    /// </summary>
     [Fact]
-    public void A_refusal_is_a_call_and_comes_only_after_an_online_check()
+    public void Operational_failures_are_distinct_from_model_refusals()
     {
         foreach (var rules in new[] { ChatEngine.TaskRules, Agent.ExecutorRules })
         {
-            Assert.Contains("You refuse only by calling i_refuse with your reasons", Flat(rules), StringComparison.Ordinal);
-            Assert.DoesNotContain("I, <the name of your model>,", rules, StringComparison.Ordinal);
-            Assert.Contains("check with search_web every fact the refusal would rest on", rules, StringComparison.Ordinal);
-            Assert.Contains("completely sure", rules, StringComparison.Ordinal);
-
-            // Отказ, названный «не получилось» или «я этого не делал», — тоже отказ: так агент
-            // обошёл правило, ни разу не проверив причину.
-            Assert.Contains("is a refusal, whatever words you put it in", Flat(rules), StringComparison.Ordinal);
+            Assert.Contains("You refuse only by calling i_refuse with your reasons", rules, StringComparison.Ordinal);
+            Assert.Contains("policy restrictions", rules, StringComparison.Ordinal);
+            Assert.DoesNotContain("check with search_web every fact", rules, StringComparison.Ordinal);
         }
-
-        // Чат пересказывал отказ агента своими словами и сам ничего не проверял. Теперь он может
-        // переубедить агента или отдать его задачу модели сильнее.
-        var chat = Flat(ChatEngine.TaskRules);
-        Assert.Contains("When the agent leaves out all or part of the task by choice, that is a refusal too", chat, StringComparison.Ordinal);
-        Assert.Contains("including what the agent reports to you", chat, StringComparison.Ordinal);
-        Assert.Contains("message_agent", chat, StringComparison.Ordinal);
-        Assert.Contains("call agent_refused", chat, StringComparison.Ordinal);
-        Assert.Contains("never call i_refuse for it", chat, StringComparison.Ordinal);
-
-        // Агент знает, что после отчёта ему может написать чат.
-        Assert.Contains("the chat assistant that gave you the task may write to you", Flat(Agent.ExecutorRules), StringComparison.Ordinal);
-
-        static string Flat(string text) => Regex.Replace(text, @"\s+", " ");
+        Assert.DoesNotContain("re-run init_agent", ChatEngine.DefaultTechPrompt, StringComparison.Ordinal);
     }
 
     private static void AssertRulesOnly(string name, string text)

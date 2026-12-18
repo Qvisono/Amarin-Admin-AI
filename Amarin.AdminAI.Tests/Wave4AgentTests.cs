@@ -56,7 +56,7 @@ public sealed class Wave4AgentTests
         Assert.Equal(4, started);
         var fifth = await tool.ExecuteAsync(args.Clone(), CancellationToken.None);
         Assert.False(fifth.Success);
-        Assert.Contains("4 агента", fifth.Output, StringComparison.Ordinal);
+        Assert.Contains("4 agents", fifth.Output, StringComparison.Ordinal);
 
         gate.SetResult(ToolResult.Ok("done"));
         var results = await Task.WhenAll(running);

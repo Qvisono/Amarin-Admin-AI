@@ -700,7 +700,7 @@ internal sealed class AssistantMessageView
             preview.Text = "✂ " + preview.Text;
         }
 
-        // Инструменты вроде generate_image стоят заметно дороже самого разговора — без ценника
+        // Инструменты вроде search_web стоят заметно дороже самого разговора — без ценника
         // прямо здесь непонятно, откуда в шапке сообщения взялась вся сумма.
         if (ChatFormat.Cost(call.Cost) is { Length: > 0 } price)
         {

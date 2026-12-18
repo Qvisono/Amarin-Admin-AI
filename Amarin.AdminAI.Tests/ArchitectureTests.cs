@@ -20,7 +20,7 @@ public sealed partial class ArchitectureTests
     /// </summary>
     private static readonly string[] Engines =
     [
-        "ChatEngine", "ChatEngineInfographic", "Agent", "AgentHost", "AgentRegistry", "AgentUiAdapter",
+        "ChatEngine", "Agent", "AgentHost", "AgentRegistry", "AgentUiAdapter",
         "AgentTierRouter", "ChatTurnRouter", "RunningTurn", "FollowUpDirector", "ToolGate", "SynGuardChecker",
         "ConfirmationQueue", "ToolRegistry", "UpdateController", "UpdateExit", "DataBundleImporter",
         "DataBundleExporter", "Backups", "ProfileDataWiper", "ChatTitleGenerator", "ChatSummaryGenerator",

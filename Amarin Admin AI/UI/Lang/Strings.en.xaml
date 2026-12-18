@@ -79,8 +79,6 @@
 
     <system:String x:Key="S.Actions.AttachSubtitle" xml:space="preserve">Photos, PDF, documents</system:String>
     <system:String x:Key="S.Actions.AttachTitle" xml:space="preserve">Attach a file</system:String>
-    <system:String x:Key="S.Actions.CreateInfographic" xml:space="preserve">Infographic</system:String>
-    <system:String x:Key="S.Actions.RawTranscript" xml:space="preserve">Raw transcript</system:String>
     <system:String x:Key="S.Actions.Start" xml:space="preserve">Start</system:String>
     <system:String x:Key="S.Actions.SummarizeSubtitle" xml:space="preserve">YouTube link</system:String>
     <system:String x:Key="S.Actions.SummarizeTitle" xml:space="preserve">Summarise a video</system:String>
@@ -271,7 +269,7 @@
     <system:String x:Key="S.Balance.AlertCritical" xml:space="preserve">Almost out of funds: {0} left, threshold {1}.</system:String>
     <system:String x:Key="S.Balance.AlertKey" xml:space="preserve">Key “{0}” has {1} left, below {2}.</system:String>
     <system:String x:Key="S.Balance.AlertLow" xml:space="preserve">The balance is {0}, below the {1} threshold.</system:String>
-    <system:String x:Key="S.Balance.AlmostOut" xml:space="preserve">Almost out of funds; image generation may fail.</system:String>
+    <system:String x:Key="S.Balance.AlmostOut" xml:space="preserve">Almost out of funds.</system:String>
     <system:String x:Key="S.Balance.Low" xml:space="preserve">Funds are running low.</system:String>
     <system:String x:Key="S.Balance.Refresh" xml:space="preserve">Refreshed after every answer from a model.</system:String>
     <system:String x:Key="S.Balance.Total" xml:space="preserve">Balance</system:String>
@@ -918,15 +916,7 @@
     <system:String x:Key="S.Info.Or.Step4.Title" xml:space="preserve">Add the key to the app</system:String>
     <system:String x:Key="S.Info.Or.Step5.Text" xml:space="preserve">The model picker gets an OpenRouter column. Every model slot has its own provider and key. Variants marked :batch cost half as much but answer through a queue, which takes minutes.</system:String>
     <system:String x:Key="S.Info.Or.Step5.Title" xml:space="preserve">Pick models</system:String>
-    <system:String x:Key="S.Info.Or.Step5.VeniceOnly" xml:space="preserve">Only Venice can draw images and read web pages; without a Venice key, those tools refuse.</system:String>
-    <system:String x:Key="S.Infographic.Alt" xml:space="preserve">Infographic</system:String>
-    <system:String x:Key="S.Infographic.Brief" xml:space="preserve">Picking out the key points…</system:String>
-    <system:String x:Key="S.Infographic.Cancelled" xml:space="preserve">Cancelled.</system:String>
-    <system:String x:Key="S.Infographic.Drawing" xml:space="preserve">Drawing the infographic…</system:String>
-    <system:String x:Key="S.Infographic.NoBrief" xml:space="preserve">Could not put together an infographic brief from the transcript.</system:String>
-    <system:String x:Key="S.Infographic.NoTranscript" xml:space="preserve">Could not get the transcript.</system:String>
-    <system:String x:Key="S.Infographic.Request" xml:space="preserve">Infographic of the video: {0}</system:String>
-    <system:String x:Key="S.Infographic.Subtitles" xml:space="preserve">Fetching subtitles…</system:String>
+    <system:String x:Key="S.Info.Or.Step5.VeniceOnly" xml:space="preserve">Reading web pages through Venice requires a Venice key.</system:String>
     <system:String x:Key="S.Instructions.AgentBadge" xml:space="preserve">agent</system:String>
     <system:String x:Key="S.Instructions.AgentLabel" xml:space="preserve">Visible to the agent</system:String>
     <system:String x:Key="S.Instructions.AgentTip" xml:space="preserve">The agent runs commands on this PC, so share only what it needs</system:String>
@@ -1139,7 +1129,6 @@
     <system:String x:Key="S.Provider.Refusal" xml:space="preserve">The model declined this request: the provider's safeguards stopped it. Rephrase the request or pick another model.</system:String>
     <system:String x:Key="S.Refusal.Final" xml:space="preserve">I, {0}, refuse to carry out this task for these reasons: {1}</system:String>
     <system:String x:Key="S.Refusal.NoReasons" xml:space="preserve">no reasons given</system:String>
-    <system:String x:Key="S.Provider.NoImage" xml:space="preserve">Venice returned an empty reply without an image.</system:String>
     <system:String x:Key="S.Quote.Reply" xml:space="preserve">Reply</system:String>
     <system:String x:Key="S.Quote.FromLast" xml:space="preserve">from the last reply</system:String>
     <system:String x:Key="S.Quote.FromAnswer" xml:space="preserve">from the reply at {0}</system:String>
@@ -2023,7 +2012,6 @@
     <system:String x:Key="S.Tool.fetch_image" xml:space="preserve">Images from a link</system:String>
     <system:String x:Key="S.Tool.filesystem" xml:space="preserve">Files and folders</system:String>
     <system:String x:Key="S.Tool.firewall_rules" xml:space="preserve">Firewall rules</system:String>
-    <system:String x:Key="S.Tool.generate_image" xml:space="preserve">Image generation</system:String>
     <system:String x:Key="S.Tool.init_agent" xml:space="preserve">Starting the agent</system:String>
     <system:String x:Key="S.Tool.local_users" xml:space="preserve">Local users</system:String>
     <system:String x:Key="S.Tool.network" xml:space="preserve">Network</system:String>

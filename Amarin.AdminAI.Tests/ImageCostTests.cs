@@ -3,36 +3,8 @@ using Amarin.Core;
 
 namespace Amarin.AdminAI.Tests;
 
-/// <summary>
-/// A drawn picture costs cents while the conversation around it costs hundredths of one, and
-/// until this was priced the message header quietly showed only the text. These cover both ends:
-/// the number Venice reports being read at all, and it reaching the row the user looks at.
-/// </summary>
 public sealed class ImageCostTests
 {
-    [Fact]
-    public void The_cost_venice_reports_on_a_generated_image_is_read()
-    {
-        var response = JsonSerializer.Deserialize(
-            """{"id":"x","images":["AAA"],"cost":{"usd":0.1234,"diem":0}}""",
-            VeniceJsonContext.Default.ImageGenerateResponse);
-
-        Assert.NotNull(response?.Cost);
-        Assert.Equal(0.1234m, response!.Cost!.ToCost().Usd);
-        Assert.True(response.Cost.ToCost().HasData);
-    }
-
-    [Fact]
-    public void An_image_response_without_a_cost_still_parses()
-    {
-        var response = JsonSerializer.Deserialize(
-            """{"id":"x","images":["AAA"]}""",
-            VeniceJsonContext.Default.ImageGenerateResponse);
-
-        Assert.NotNull(response);
-        Assert.Null(response!.Cost);
-    }
-
     [Fact]
     public void A_charge_lands_on_the_tool_call_that_caused_it()
     {

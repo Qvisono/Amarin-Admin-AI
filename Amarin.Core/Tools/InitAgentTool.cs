@@ -23,7 +23,7 @@ public sealed class InitAgentTool : ITool
         "Files, folders and documents are made with your own file tools; give the agent only a step they cannot do. " +
         "Arguments: one JSON object with the key prompt, and notes when you have something to add. " +
         "No other keys, no markdown, no text after the closing brace. " +
-        "prompt restates the user's actual request in the user's language (goal, paths, what to change). " +
+        "prompt restates the user's actual request in English, preserving literal values (goal, paths, what to change). " +
         "The agent does not see the chat. " +
         "You do not choose which model runs it: the app routes the task by prompt and notes. " +
         "notes is one short line for that router about what matters here and what the user asked " +
@@ -37,11 +37,11 @@ public sealed class InitAgentTool : ITool
           "properties": {
             "prompt": {
               "type": "string",
-              "description": "Short complete task in the user's language: restate the user's actual request (goal, paths, what to change). One string. Escape quotes. Do not truncate with ellipsis. Do not copy examples from the tool description. The agent sees only this, not the chat."
+              "description": "Short complete task in English, preserving literal values: restate the user's actual request (goal, paths, what to change). One string. Escape quotes. Do not truncate with ellipsis. Do not copy examples from the tool description. The agent sees only this, not the chat."
             },
             "notes": {
               "type": "string",
-              "description": "Optional. One short line for the router that picks the model: how fast or how carefully the user wants it done, and what makes this work easy or uncertain. Write it only when you have something real to add; leave it out otherwise. Never a model id and never a tier word - you are not choosing the model."
+              "description": "Optional. One short line in English for the router that picks the model: how fast or how carefully the user wants it done, and what makes this work easy or uncertain. Write it only when you have something real to add; leave it out otherwise. Never a model id and never a tier word - you are not choosing the model."
             }
           },
           "required": ["prompt"]
@@ -66,7 +66,7 @@ public sealed class InitAgentTool : ITool
 
         if (!_limiter.TryEnter())
         {
-            return ToolResult.Fail("Уже запущено 4 агента. Дождитесь завершения одного из них.");
+            return ToolResult.Fail(AgentToolArguments.LimiterFull);
         }
 
         try

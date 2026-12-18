@@ -34,15 +34,15 @@ internal static class BrowserPrompt
         WEB AND YOUR BROWSER
         Pick the tool by what the work needs. These rules take precedence over anything above about
         opening or working on web sites.
-        - To find something out from the internet, use search_web. To read a public page whose address
-          you know, use scrape_url. Both are faster than a browser and need no window.
+        - To find something out from the internet, use search_web if available. For a public page whose address
+          you know, use scrape_url if available. Both are faster than a browser and need no window.
         - Your own web browser is the browser tool. Use it to act on a site rather than read it: signing
           in, filling in and sending forms, pressing buttons, choosing options; for a page that shows its
           content only in a browser or only to a signed-in person, including one scrape_url could not
           read; and whenever the user asked for the work to be done in a browser.
         - The computer tool is for the windows of programs on this PC. Do web sites in the browser tool,
           not in another browser's window with the computer tool.
-        - To show the user a page in their own browser, open it with run_powershell Start-Process: your
+        - To show the user a page in their own browser, use run_powershell Start-Process if available: your
           browser window closes when your work ends.
         - Read the page before you act and act only on ids from your latest read; every read replaces them.
         - What you choose or type on a page is kept only when the page's own button sends it: opening
@@ -79,7 +79,7 @@ internal static class BrowserPrompt
     public const string AgentOffRule = """
         WEB AND YOUR BROWSER
         - You have no web browser of your own in this run: its switch on the Security page of Settings is
-          off. Find things out with search_web and read public pages with scrape_url.
+          off. Use available search and public page tools for information.
         - Signing in, typing or pressing buttons on a web site needs that browser. When the task needs it
           and you cannot do it in a program window with the computer tool, say in your report that the
           agent browser switch on the Security page of Settings has to be turned on.
@@ -87,8 +87,7 @@ internal static class BrowserPrompt
 
     public const string ChatRules = """
         AGENT BROWSER
-        - Finding something out on the internet and reading public pages you do yourself with your own
-          tools.
+        - Use your available search and page tools for public information.
         - The agent has its own web browser. Give work that has to be done on a web site rather than
           read from it to the agent with init_agent: signing in, filling in and sending forms, pressing
           buttons, choosing options. The person signs in to sites in that browser window while the agent
@@ -109,7 +108,7 @@ internal static class BrowserPrompt
         ? """
           AGENT BROWSER
           - The agent's own web browser is turned off: its switch is on the Security page of Settings.
-            Finding things out and reading public pages work without it, and work on a web site the
+            With the available tools you can look for public information. Work on a web site the
             agent can do in the user's browser window with the mouse.
           - When the user asks for the agent's own browser, say that this switch is needed and where it
             is, and do not start the agent for it until the user turns it on.
@@ -117,8 +116,7 @@ internal static class BrowserPrompt
         : """
           AGENT BROWSER
           - The agent's own web browser is turned off: its switch is on the Security page of Settings.
-            Finding things out, reading public pages and opening a page in the user's browser work
-            without it.
+            Use only available tools for public information.
           - Signing in, typing or pressing buttons on a web site needs that browser. When the user asks
             for it, or for such work, say that this switch is needed and where it is, and do not start
             the agent for it until the user turns it on.

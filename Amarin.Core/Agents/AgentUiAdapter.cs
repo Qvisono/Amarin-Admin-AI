@@ -36,7 +36,7 @@ internal sealed class AgentUiAdapter : IAgentUi
     /// который пересадка оборвала, так и оставался «выполняется», и каждая выдача новой попытки
     /// ложилась на вызов раньше: в ленте агент открывал одну страницу, а под ней стояла другая.
     /// </remarks>
-    private static void SettleInterrupted(AgentRunRecord record)
+    internal static void SettleInterrupted(AgentRunRecord record)
     {
         foreach (var round in record.ToolRounds)
         {

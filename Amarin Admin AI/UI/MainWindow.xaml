@@ -1333,17 +1333,6 @@
                                                         </Grid>
                                                     </Border>
 
-                                                    <Grid Margin="0,8,0,0">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*"/>
-                                                            <ColumnDefinition Width="*"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <RadioButton x:Name="RawTranscriptOption" Grid.Column="0" Style="{StaticResource SegmentedOption}"
-                     Content="{DynamicResource S.Actions.RawTranscript}" IsChecked="True" Margin="0,0,3,0"/>
-                                                        <RadioButton x:Name="InfographicOption" Grid.Column="1" Style="{StaticResource SegmentedOption}"
-                     Content="{DynamicResource S.Actions.CreateInfographic}" Margin="3,0,0,0"/>
-                                                    </Grid>
-
                                                     <TextBlock x:Name="SummarizeError" FontSize="11" Margin="2,8,0,0"
                      TextWrapping="Wrap" Visibility="Collapsed"
                      Foreground="{DynamicResource Status.Danger}"/>

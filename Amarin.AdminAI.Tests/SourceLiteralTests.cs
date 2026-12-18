@@ -67,7 +67,6 @@ public sealed partial class SourceLiteralTests
     [InlineData("Tools", "DangerousActionGuard.cs")]
     [InlineData("Agents", "Agent.cs")]
     [InlineData("Agents", "AgentUiAdapter.cs")]
-    [InlineData("Chat", "ChatEngineInfographic.cs")]
     // 1.34.0: окно нового ключа и провайдеры в плашке выбора модели.
     [InlineData("UI", "KeyAddDialog.xaml.cs")]
     [InlineData("UI", "MainWindow.Keys.cs")]

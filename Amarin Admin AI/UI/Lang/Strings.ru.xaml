@@ -79,8 +79,6 @@
 
     <system:String x:Key="S.Actions.AttachSubtitle" xml:space="preserve">Фото, PDF, документы</system:String>
     <system:String x:Key="S.Actions.AttachTitle" xml:space="preserve">Прикрепить файл</system:String>
-    <system:String x:Key="S.Actions.CreateInfographic" xml:space="preserve">Инфографика</system:String>
-    <system:String x:Key="S.Actions.RawTranscript" xml:space="preserve">Расшифровка</system:String>
     <system:String x:Key="S.Actions.Start" xml:space="preserve">Начать</system:String>
     <system:String x:Key="S.Actions.SummarizeSubtitle" xml:space="preserve">Ссылка на YouTube</system:String>
     <system:String x:Key="S.Actions.SummarizeTitle" xml:space="preserve">Пересказ видео</system:String>
@@ -271,7 +269,7 @@
     <system:String x:Key="S.Balance.AlertCritical" xml:space="preserve">Средства почти закончились: осталось {0}, порог {1}.</system:String>
     <system:String x:Key="S.Balance.AlertKey" xml:space="preserve">На ключе «{0}» осталось {1}, это меньше {2}.</system:String>
     <system:String x:Key="S.Balance.AlertLow" xml:space="preserve">Остаток {0}, это меньше порога {1}.</system:String>
-    <system:String x:Key="S.Balance.AlmostOut" xml:space="preserve">Средства почти закончились, картинки могут не нарисоваться.</system:String>
+    <system:String x:Key="S.Balance.AlmostOut" xml:space="preserve">Средства почти закончились.</system:String>
     <system:String x:Key="S.Balance.Low" xml:space="preserve">Средств осталось немного.</system:String>
     <system:String x:Key="S.Balance.Refresh" xml:space="preserve">Обновляется после каждого ответа модели.</system:String>
     <system:String x:Key="S.Balance.Total" xml:space="preserve">Остаток</system:String>
@@ -918,15 +916,7 @@
     <system:String x:Key="S.Info.Or.Step4.Title" xml:space="preserve">Добавьте ключ в программу</system:String>
     <system:String x:Key="S.Info.Or.Step5.Text" xml:space="preserve">В выборе модели появится столбец OpenRouter. У каждого слота моделей свой провайдер и свой ключ. Варианты с пометкой :batch вдвое дешевле, но отвечают через очередь, и ответ идёт минутами.</system:String>
     <system:String x:Key="S.Info.Or.Step5.Title" xml:space="preserve">Выберите модели</system:String>
-    <system:String x:Key="S.Info.Or.Step5.VeniceOnly" xml:space="preserve">Рисование картинок и чтение страниц есть только у Venice: без ключа Venice эти инструменты откажут.</system:String>
-    <system:String x:Key="S.Infographic.Alt" xml:space="preserve">Инфографика</system:String>
-    <system:String x:Key="S.Infographic.Brief" xml:space="preserve">Выделяю главное…</system:String>
-    <system:String x:Key="S.Infographic.Cancelled" xml:space="preserve">Отменено.</system:String>
-    <system:String x:Key="S.Infographic.Drawing" xml:space="preserve">Рисую инфографику…</system:String>
-    <system:String x:Key="S.Infographic.NoBrief" xml:space="preserve">Не удалось собрать описание инфографики по расшифровке.</system:String>
-    <system:String x:Key="S.Infographic.NoTranscript" xml:space="preserve">Не удалось получить расшифровку.</system:String>
-    <system:String x:Key="S.Infographic.Request" xml:space="preserve">Инфографика по видео: {0}</system:String>
-    <system:String x:Key="S.Infographic.Subtitles" xml:space="preserve">Получаю субтитры…</system:String>
+    <system:String x:Key="S.Info.Or.Step5.VeniceOnly" xml:space="preserve">Для чтения страниц через Venice нужен ключ Venice.</system:String>
     <system:String x:Key="S.Instructions.AgentBadge" xml:space="preserve">агент</system:String>
     <system:String x:Key="S.Instructions.AgentLabel" xml:space="preserve">Видна агенту</system:String>
     <system:String x:Key="S.Instructions.AgentTip" xml:space="preserve">Агент выполняет команды на ПК, поэтому давайте ему только то, что нужно</system:String>
@@ -1139,7 +1129,6 @@
     <system:String x:Key="S.Provider.Refusal" xml:space="preserve">Модель отказалась отвечать на этот запрос: сработала защита провайдера. Переформулируйте запрос или выберите другую модель.</system:String>
     <system:String x:Key="S.Refusal.Final" xml:space="preserve">Я, {0}, отказываюсь выполнять эту задачу по причинам: {1}</system:String>
     <system:String x:Key="S.Refusal.NoReasons" xml:space="preserve">причины не названы</system:String>
-    <system:String x:Key="S.Provider.NoImage" xml:space="preserve">Venice вернул пустой ответ без изображения.</system:String>
     <system:String x:Key="S.Quote.Reply" xml:space="preserve">Ответить</system:String>
     <system:String x:Key="S.Quote.FromLast" xml:space="preserve">из последнего ответа</system:String>
     <system:String x:Key="S.Quote.FromAnswer" xml:space="preserve">из ответа от {0}</system:String>
@@ -2023,7 +2012,6 @@
     <system:String x:Key="S.Tool.fetch_image" xml:space="preserve">Картинки по ссылке</system:String>
     <system:String x:Key="S.Tool.filesystem" xml:space="preserve">Файлы и папки</system:String>
     <system:String x:Key="S.Tool.firewall_rules" xml:space="preserve">Правила брандмауэра</system:String>
-    <system:String x:Key="S.Tool.generate_image" xml:space="preserve">Рисование картинок</system:String>
     <system:String x:Key="S.Tool.init_agent" xml:space="preserve">Запуск агента</system:String>
     <system:String x:Key="S.Tool.local_users" xml:space="preserve">Локальные пользователи</system:String>
     <system:String x:Key="S.Tool.network" xml:space="preserve">Сеть</system:String>

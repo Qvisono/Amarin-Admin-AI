@@ -19,8 +19,11 @@ public sealed class QueuedCostRecoveryTests
         var options = Options(spent);
         using var paidHttp = new HttpClient(new Handler((_, _) => BilledJson(0.10m)));
         var paidClient = new VeniceClient(paidHttp, options);
+        var observer = new QueueingObserver();
         var tool = new StubTool("read_file", async token =>
         {
+            // Вызов уже начался. Сумма должна остаться у него даже с поправкой в очереди.
+            observer.Enqueue("следующий вопрос");
             await paidClient.CreateChatCompletionAsync(
                 Model, [new ChatMessage { Role = "user", Content = ChatContent.Text("служебный запрос") }],
                 null, null, new VeniceParameters(), token);
@@ -29,29 +32,20 @@ public sealed class QueuedCostRecoveryTests
         using var http = new HttpClient(new Handler((index, _) =>
             index == 1 ? BilledSse(0.02m, "read_file") : BilledSse(0.03m)));
         var engine = Engine(http, options, tool);
-        var observer = new QueueingObserver();
-        var queued = 0;
-        observer.ToolsChanged = _ =>
-        {
-            if (Interlocked.Increment(ref queued) == 1)
-            {
-                observer.Enqueue("следующий вопрос");
-            }
-        };
         var session = Session();
 
         await engine.RunTurnAsync(session, "прочитай", observer, CancellationToken.None);
 
         var answers = Answers(session);
         Assert.Equal(2, answers.Count);
-        Assert.Equal(0.05m, answers[0].ModelCost?.Usd);
-        Assert.Equal(0.15m, answers[0].Cost?.Usd);
+        Assert.Equal(0.02m, answers[0].ModelCost?.Usd);
+        Assert.Equal(0.12m, answers[0].Cost?.Usd);
         Assert.Equal(0.10m, Assert.Single(Assert.Single(answers[0].ToolRounds).Calls).Cost?.Usd);
         Assert.Equal(0.03m, answers[1].ModelCost?.Usd);
         Assert.Equal(0.03m, answers[1].Cost?.Usd);
         Assert.Empty(answers[1].ToolRounds);
-        Assert.Equal(0.18m, ChatCost.Total(session));
-        Assert.Equal(0.18m, spent.Sum(cost => cost.Usd));
+        Assert.Equal(0.15m, ChatCost.Total(session));
+        Assert.Equal(0.15m, spent.Sum(cost => cost.Usd));
     }
 
     [Fact]
@@ -95,15 +89,15 @@ public sealed class QueuedCostRecoveryTests
 
         var answers = Answers(session);
         Assert.Equal(2, answers.Count);
-        Assert.Equal(0.05m, answers[0].ModelCost?.Usd);
-        Assert.Equal(0.354m, answers[0].Cost?.Usd);
+        Assert.Equal(0.02m, answers[0].ModelCost?.Usd);
+        Assert.Equal(0.324m, answers[0].Cost?.Usd);
         Assert.Equal(0.30m, Assert.Single(Assert.Single(answers[0].ToolRounds).Calls).NestedAgent?.Cost?.Usd);
         Assert.Equal(0.004m, answers[0].GuardCost?.Usd);
         Assert.Equal(0.03m, answers[1].ModelCost?.Usd);
         Assert.Equal(0.03m, answers[1].Cost?.Usd);
         Assert.Null(answers[1].GuardCost);
         Assert.Empty(answers[1].ToolRounds);
-        Assert.Equal(0.384m, ChatCost.Total(session));
+        Assert.Equal(0.354m, ChatCost.Total(session));
     }
 
     [Theory]

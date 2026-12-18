@@ -19,6 +19,79 @@ public sealed class AgentConversationTests
     private readonly List<string> _bodies = [];
 
     [Fact]
+    public async Task Missing_report_preserves_the_agent_and_does_not_authorize_escalation()
+    {
+        var agents = new AgentConversations();
+        var host = Host(Settings(), [Final(""), Final(""), Final(""), Final("[Completed] checked")]);
+        var first = await InChat(agents, () => host.RunAsync("task-text", null, CancellationToken.None));
+        Assert.Contains("Agent a1 [Partial]", first.Output, StringComparison.Ordinal);
+        Assert.Contains("message_agent", first.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("init_agent", first.Output, StringComparison.Ordinal);
+        var escalation = await InChat(agents, () => host.EscalateAsync("a1", CancellationToken.None));
+        Assert.False(escalation.Success);
+        var second = await InChat(agents, () => host.ContinueAsync("a1", "check only", CancellationToken.None));
+        Assert.Equal("Agent a1 [Completed] checked", second.Output);
+        Assert.Contains("task-text", _bodies[^1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Empty_report_after_a_tool_only_allows_text_synthesis()
+    {
+        var host = Host(Settings(), [Calls(("f1", "fetch_image")), Final(""), Final("[Partial] check the URL")]);
+        await InChat(new AgentConversations(), () => host.RunAsync("task", null, CancellationToken.None));
+        Assert.Equal(3, _bodies.Count);
+        using var last = JsonDocument.Parse(_bodies[^1]);
+        Assert.False(last.RootElement.TryGetProperty("tools", out var tools) && tools.ValueKind == JsonValueKind.Array);
+        Assert.Contains("Do not call tools", _bodies[^1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Stopping_preserves_successful_writes_without_claiming_unfinished_changes()
+    {
+        var record = new AgentRunRecord { AgentId = "a2" };
+        record.RecordOutcome(Call("c1", "filesystem", """{"action":"move","path":"one","content":"private"}"""),
+            ToolEffect.Write, AuditOutcome.Ok, ApprovalSource.Human);
+        record.RecordOutcome(Call("c2", "filesystem", """{"action":"move","path":"two"}"""),
+            ToolEffect.Write, AuditOutcome.Cancelled, ApprovalSource.Human);
+        record.RecordOutcome(Call("c3", "read_file"), ToolEffect.Read, AuditOutcome.Ok, ApprovalSource.NotRequired);
+        var result = AgentHost.ReportFor(record, new AgentRunResult { Cancelled = true }, false, false);
+        Assert.Equal(AgentTaskStatus.Cancelled, record.TaskStatus);
+        Assert.Equal("one", Assert.Single(record.SuccessfulWrites).Target);
+        Assert.Contains("unknown outcome", result.Output, StringComparison.Ordinal);
+        Assert.Contains("one", result.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("two", result.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("private", result.Output, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(ApprovalSource.Human, "User denied")]
+    [InlineData(ApprovalSource.NotRequired, "Tool access was blocked")]
+    public void A_block_is_not_a_model_refusal(ApprovalSource source, string reason)
+    {
+        var record = new AgentRunRecord { AgentId = "a1" };
+        record.RecordOutcome(Call("c1", "filesystem"), ToolEffect.Write, AuditOutcome.Refused, source);
+        var result = AgentHost.ReportFor(record, new AgentRunResult { Refusal = "denied" }, false, false);
+        Assert.Equal(AgentTaskStatus.Blocked, record.TaskStatus);
+        Assert.Contains(reason, result.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("agent_refused", result.Output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task English_internal_reports_respect_disabled_agent_tools()
+    {
+        var settings = Settings();
+        settings.DisabledTools = ["search_web"];
+        var host = Host(settings, [Final("[NeedsInput] Which folder?")]);
+        var call = new ToolCallRecord { Id = "c1", Name = InitAgentTool.ToolName };
+        var answer = await InChat(new AgentConversations(), () => host.RunAsync("task", null, CancellationToken.None), call);
+        Assert.Equal(AgentTaskStatus.NeedsInput, call.NestedAgent!.TaskStatus);
+        Assert.Contains("[NeedsInput]", answer.Output, StringComparison.Ordinal);
+        Assert.Contains("Report to the chat assistant in English", _bodies[0], StringComparison.Ordinal);
+        Assert.DoesNotContain("search_web first", _bodies[0], StringComparison.Ordinal);
+        Assert.Contains("NEVER delete existing files", _bodies[0], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_report_names_the_agent_and_the_chat_can_write_to_it_with_its_history()
     {
         var agents = new AgentConversations();
@@ -28,9 +101,9 @@ public sealed class AgentConversationTests
         var second = await InChat(agents, () => host.ContinueAsync("a1", "follow-up-text", CancellationToken.None));
 
         Assert.True(first.Success, first.Output);
-        Assert.Equal("Отчёт агента a1: first-report", first.Output);
+        Assert.Equal("Agent a1 [Completed] first-report", first.Output);
         Assert.True(second.Success, second.Output);
-        Assert.Equal("Отчёт агента a1: second-report", second.Output);
+        Assert.Equal("Agent a1 [Completed] second-report", second.Output);
 
         // Продолжение несёт и задание, и прежний отчёт, и сообщение чата — подписанное как его.
         var sent = _bodies[1];
@@ -50,19 +123,19 @@ public sealed class AgentConversationTests
         var refused = await InChat(agents, () => host.RunAsync("task-text", null, CancellationToken.None), call);
 
         Assert.True(refused.Success, refused.Output);
-        Assert.Contains("Агент a1", refused.Output, StringComparison.Ordinal);
-        Assert.Contains("отказался", refused.Output, StringComparison.Ordinal);
+        Assert.Contains("Agent a1", refused.Output, StringComparison.Ordinal);
+        Assert.Contains("Model refused", refused.Output, StringComparison.Ordinal);
         Assert.Contains("reasons-one", refused.Output, StringComparison.Ordinal);
         Assert.Contains(MessageAgentTool.ToolName, refused.Output, StringComparison.Ordinal);
         Assert.Contains(AgentRefusedTool.ToolName, refused.Output, StringComparison.Ordinal);
-        Assert.Equal(Refusals.FinalText("agent-lite", "reasons-one"), call.NestedAgent!.ReportText);
+        Assert.Equal(AgentTaskStatus.Refused, call.NestedAgent!.TaskStatus);
 
         // На отказной вызов лёг ответ, иначе продолжить разговор API не дал бы.
         Assert.Equal("tool", Assert.IsType<AgentConversation>(agents.Find("a1")).History[^1].Role);
 
         var talked = await InChat(agents, () => host.ContinueAsync("a1", "check-again", CancellationToken.None));
 
-        Assert.Equal("Отчёт агента a1: done-after-talk", talked.Output);
+        Assert.Equal("Agent a1 [Completed] done-after-talk", talked.Output);
         Assert.Contains("Your refusal was passed to the chat assistant.", _bodies[1], StringComparison.Ordinal);
     }
 
@@ -87,7 +160,7 @@ public sealed class AgentConversationTests
         Assert.DoesNotContain("reasons-two", _bodies[2], StringComparison.Ordinal);
 
         Assert.Contains("agent_refused", heavy.Output, StringComparison.Ordinal);
-        Assert.Contains("модели сильнее нет", bypass.Output, StringComparison.Ordinal);
+        Assert.Contains("No stronger model", bypass.Output, StringComparison.Ordinal);
         Assert.False(top.Success);
         Assert.Equal(3, _bodies.Count);
     }
@@ -107,7 +180,7 @@ public sealed class AgentConversationTests
         await InChat(agents, () => host.ContinueAsync("a1", "check-again", CancellationToken.None));
         var heavy = await InChat(agents, () => host.EscalateAsync("a1", CancellationToken.None));
 
-        Assert.Equal("Отчёт агента a1: done", heavy.Output);
+        Assert.Equal("Agent a1 [Completed] done", heavy.Output);
         var sent = _bodies[2];
         Assert.Contains("\"model\":\"agent-heavy\"", sent, StringComparison.Ordinal);
 

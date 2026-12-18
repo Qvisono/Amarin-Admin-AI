@@ -6,7 +6,7 @@ namespace Amarin.Tools;
 
 /// <summary>Картинка из чата — нарисованная или принесённая — файлом на диске.</summary>
 /// <remarks>
-/// Картинки чата живут в переписке, а не на диске: <c>generate_image</c> и <c>fetch_image</c>
+/// Картинки чата живут в переписке, а не на диске: <c>read_file</c> и <c>fetch_image</c>
 /// отдают ссылку <c>amarin-image:</c>, и сохранить нарисованное было нечем — модель отвечала, что
 /// доступа к файлам у неё нет. Формат файла задаёт расширение пути; если он другой, картинка
 /// перекодируется (WebP перекодировать нечем — его сохраняют как есть).
@@ -26,7 +26,7 @@ public sealed class SaveImageTool : ITool
 
     public string Description =>
         "Save a picture from this chat to disk and get its path back. image is an amarin-image: handle from " +
-        "generate_image or fetch_image. The extension of path picks the format: .png, .jpg, .bmp, .gif, or .webp for a " +
+        "fetch_image or read_file. The extension of path picks the format: .png, .jpg, .bmp, .gif, or .webp for a " +
         "WebP picture. An existing file is kept unless overwrite=true. Relative paths go to the user's Downloads folder.";
 
     public JsonElement ParametersSchema => JsonSchema.Parse("""
@@ -50,7 +50,7 @@ public sealed class SaveImageTool : ITool
         if (ChatImageRegistry.Find(handle) is not { } image)
         {
             return ToolResult.Fail(
-                $"\"{handle}\" is not a picture of this chat. Use the amarin-image: handle that generate_image or fetch_image gave you.");
+                $"\"{handle}\" is not a picture of this chat. Use the amarin-image: handle that fetch_image or read_file gave you.");
         }
 
         if (!FileToolPaths.TryResolve(FileToolPaths.String(arguments, "path"), out var path, out var error))

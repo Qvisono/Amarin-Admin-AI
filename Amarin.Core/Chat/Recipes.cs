@@ -120,7 +120,7 @@ internal static class RecipeRules
     /// </summary>
     public static readonly string[] Excluded =
     [
-        "web_search", "scrape_url", "generate_image", "init_agent", ReadInstructionTool.ToolName, AgentPlans.SubmitTool,
+        "web_search", "scrape_url", "init_agent", ReadInstructionTool.ToolName, AgentPlans.SubmitTool,
         // Разговор с агентом ответа и его подъём: агента этого ответа рецепт не застанет.
         MessageAgentTool.ToolName, AgentRefusedTool.ToolName,
         // Ручка картинки живёт в памяти одного запуска: после перезапуска рецепт её бы не нашёл.

@@ -120,7 +120,7 @@ public sealed partial class VeniceClient
     /// <summary>
     /// The one way money is booked. Tool calls in a round run in parallel and share this client,
     /// so the running total needs a gate; the same charge is also billed to whichever tool call
-    /// is on the stack, which is what puts a price tag next to generate_image in the transcript.
+    /// is on the stack, which is what puts a price tag next to search_web in the transcript.
     /// </summary>
     /// <param name="sku">
     /// За что списали: идентификатор модели либо служебная статья вроде <c>web-search-request</c>.

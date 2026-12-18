@@ -38,7 +38,7 @@ internal static class Refusals
                   "properties": {
                     "reasons": {
                       "type": "string",
-                      "description": "Why you refuse, in the user's language: each reason in a few words with the fact it rests on. No apologies or advice."
+                      "description": "Why you refuse, in the requested report language: each reason in a few words with the fact it rests on. No apologies or advice."
                     }
                   },
                   "required": ["reasons"]

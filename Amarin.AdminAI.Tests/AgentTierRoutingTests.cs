@@ -323,7 +323,7 @@ public sealed class AgentTierRoutingTests
         }
 
         Assert.False(escalation.Success);
-        Assert.Contains("наследование агентами включено", escalation.Output, StringComparison.Ordinal);
+        Assert.Contains("inherits the chat model", escalation.Output, StringComparison.Ordinal);
         Assert.Equal(["chat-model"], models);
     }
 

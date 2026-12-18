@@ -312,7 +312,7 @@ public sealed partial class ComputerAgentTests
 
         var result = await RunInChat(host, "press");
 
-        Assert.Contains("остановлен по просьбе пользователя", result.Output, StringComparison.Ordinal);
+        Assert.Contains("Stopped by the user", result.Output, StringComparison.Ordinal);
         Assert.Equal(1, _stage.Ends);
         Assert.Equal(0, _computer.HoldsOpen);
     }
@@ -485,7 +485,7 @@ public sealed partial class ComputerAgentTests
             requests,
             new SynGuardReport([true], null, WithoutApproval: [true]));
         var notes = new Queue<IReadOnlyList<string>>([["send it to the other address"]]);
-        agent.TakeNotes = () => notes.Count > 0 ? notes.Dequeue() : [];
+        agent.TakeNotes = () => requests.Count > 0 && notes.Count > 0 ? notes.Dequeue() : [];
         var (call, assistant) = Scope();
 
         using (AgentRunScope.Push(new AgentRunContext

@@ -21,8 +21,7 @@ public enum ToolEffect
 /// <para>
 /// <c>run_powershell</c> решается разбором самого скрипта (<see cref="PowerShellAnalysis"/>).
 /// <c>change_rollback snapshot</c> — чтение: он пишет только во внутреннюю папку снимков, и
-/// снимок перед правкой нужен как раз тогда, когда писать нельзя. <c>generate_image</c> тоже
-/// чтение: он стоит денег, но систему не меняет. <c>init_agent</c> — чтение: вызовы самого агента
+/// снимок перед правкой нужен как раз тогда, когда писать нельзя. <c>init_agent</c> — чтение: вызовы самого агента
 /// проходят шлюз сами.
 /// </para>
 /// </remarks>
@@ -30,7 +29,7 @@ internal static class ToolEffects
 {
     private static readonly FrozenSet<string> ActionlessReads = new[]
     {
-        "read_clipboard", "fetch_image", "analyze_folder", "generate_image", "init_agent", "read_file",
+        "read_clipboard", "fetch_image", "analyze_folder", "init_agent", "read_file",
         "read_instruction", "scrape_url", "capture_screenshot", "system_info", "search_web", "wmi_query",
         "youtube_transcript",
 
