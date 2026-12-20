@@ -85,7 +85,7 @@ public sealed partial class ComputerAgentTests
             computer: () => new ComputerAccess(_computer, _stage, new ComputerLease()),
             browser: browser)
         {
-            Route = (_, _, _) => Task.FromResult(new AgentTierDecision("lite", null)),
+            Route = (_, _, _) => Task.FromResult(new AgentTierDecision("lite", null, ["computer", "browser"])),
             Http = _ => new HttpClient(handler, disposeHandler: false) { BaseAddress = new Uri("https://api.venice.ai/api/v1/") }
         };
     }
@@ -324,7 +324,7 @@ public sealed partial class ComputerAgentTests
         var requests = new List<SynGuardRequest>();
         using var session = new ComputerSession(_computer, null, new ComputerStart(false, ""), new ComputerLease());
         var agent = BuildAgent(settings, session,
-            [Calls(ToolCall("x", "probe", new { action = "run" }), 0m), Final("ok", 0m)],
+            [Calls(ToolCall("x", "filesystem", new { action = "run" }), 0m), Final("ok", 0m)],
             requests,
             new SynGuardReport([true], null, WithoutApproval: [true]));
         var (call, assistant) = Scope();
@@ -337,6 +337,7 @@ public sealed partial class ComputerAgentTests
             HumanWords = "the person's words"
         }))
         {
+            agent.Discovery.Open(["computer", "web"]);
             _ = await agent.RunAsync("the agent's restatement", CancellationToken.None);
         }
 
@@ -369,6 +370,7 @@ public sealed partial class ComputerAgentTests
             requests,
             new SynGuardReport([false], null, Blocked: [true]));
 
+        agent.Discovery.Open(["computer", "web"]);
         _ = await agent.RunAsync("task", CancellationToken.None);
 
         // По одному {"action":"click","element":"e1"} защитник не видел ни что уйдёт, ни куда нажимают.
@@ -440,12 +442,12 @@ public sealed partial class ComputerAgentTests
         var agent = new Agent(
             new VeniceClient(new HttpClient(new SequenceHandler(
                 [
-                    Calls(ToolCall("r1", "read_file", new { path = "C:\\x.txt" }), 0m),
+                    Calls(ToolCall("r1", "system_info", new { path = "C:\\x.txt" }), 0m),
                     Calls(ToolCall("r2", "fetch_image", new { url = "https://example.com/x.png" }), 0m),
                     Final("ok", 0m)
                 ], _bodies)) { BaseAddress = new Uri("https://api.venice.ai/api/v1/") },
                 new AgentOptions { ApiKey = "test", BaseUrl = "https://api.venice.ai/api/v1", Model = "m", MaxToolRounds = 4 }),
-            new ToolRegistry([new ProbeTool("read_file"), new ProbeTool("fetch_image")]),
+            new ToolRegistry([new ProbeTool("system_info"), new ProbeTool("fetch_image")]),
             new AgentOptions { ApiKey = "test", BaseUrl = "https://api.venice.ai/api/v1", Model = "m", MaxToolRounds = 4 },
             new SilentUi(),
             new SessionUndoTracker())
@@ -458,6 +460,7 @@ public sealed partial class ComputerAgentTests
             }
         };
 
+        agent.Discovery.Open(["computer", "web"]);
         _ = await agent.RunAsync("task", CancellationToken.None);
 
         var request = Assert.Single(requests);
@@ -466,7 +469,7 @@ public sealed partial class ComputerAgentTests
         Assert.Equal("fetch_image", Assert.Single(request.Calls).Name);
 
         // И видит, что было до него.
-        Assert.Contains(request.Earlier ?? [], line => line.StartsWith("read_file", StringComparison.Ordinal) &&
+        Assert.Contains(request.Earlier ?? [], line => line.StartsWith("system_info", StringComparison.Ordinal) &&
                                                        line.EndsWith("-> ok", StringComparison.Ordinal));
     }
 
@@ -478,8 +481,8 @@ public sealed partial class ComputerAgentTests
         using var session = new ComputerSession(_computer, null, new ComputerStart(false, ""), new ComputerLease());
         var agent = BuildAgent(settings, session,
         [
-            Calls(ToolCall("x1", "probe", new { action = "run" }), 0m),
-            Calls(ToolCall("x2", "probe", new { action = "run" }), 0m),
+            Calls(ToolCall("x1", "filesystem", new { action = "run" }), 0m),
+            Calls(ToolCall("x2", "filesystem", new { action = "run" }), 0m),
             Final("ok", 0m)
         ],
             requests,
@@ -496,6 +499,7 @@ public sealed partial class ComputerAgentTests
             HumanWords = "the first request"
         }))
         {
+            agent.Discovery.Open(["computer", "web"]);
             _ = await agent.RunAsync("task", CancellationToken.None);
         }
 
@@ -509,7 +513,7 @@ public sealed partial class ComputerAgentTests
     {
         var messages = new List<ChatMessage>
         {
-            new() { Role = "assistant", ToolCalls = [Tool("a", "read_file"), Tool("b", "computer")] },
+            new() { Role = "assistant", ToolCalls = [Tool("a", "system_info"), Tool("b", "computer")] },
             new() { Role = "tool", ToolCallId = "a", Content = ChatContent.Text("secret file contents") },
             new() { Role = "tool", ToolCallId = "b", Content = ChatContent.Text("ERROR: refused") },
             new() { Role = "assistant", ToolCalls = [Tool("c", "computer")] }
@@ -619,15 +623,22 @@ public sealed partial class ComputerAgentTests
         Assert.DoesNotContain(LegacyAgentPrompts.All, legacy => legacy == Agent.BaseSystemPrompt);
     }
 
+    private static ChatSession SchedulingSession()
+    {
+        var session = new ChatSession();
+        session.Discovery.Open(["schedule"]);
+        return session;
+    }
+
     [Fact]
     public void The_chat_names_the_agent_browser_switch_when_the_browser_is_off()
     {
         // 1.37.0-beta.8: при выключенном браузере чат молчал о нём и обещал агенту невозможное.
         var on = Settings(computerControl: false);
         on.AgentBrowser = true;
-        var withBrowser = Engine(on).CurrentSystemPrompt(new ChatSession());
-        var without = Engine(Settings(computerControl: false)).CurrentSystemPrompt(new ChatSession());
-        var withMouse = Engine(Settings(computerControl: true)).CurrentSystemPrompt(new ChatSession());
+        var withBrowser = Engine(on).CurrentSystemPrompt(SchedulingSession());
+        var without = Engine(Settings(computerControl: false)).CurrentSystemPrompt(SchedulingSession());
+        var withMouse = Engine(Settings(computerControl: true)).CurrentSystemPrompt(SchedulingSession());
 
         Assert.Contains(BrowserPrompt.ChatRules, withBrowser, StringComparison.Ordinal);
         Assert.DoesNotContain("turned off", withBrowser, StringComparison.Ordinal);
@@ -642,7 +653,7 @@ public sealed partial class ComputerAgentTests
                 new VeniceClient(new HttpClient { BaseAddress = new Uri("https://api.venice.ai/api/v1/") }, options),
                 options,
                 () => settings,
-                new ToolRegistry([]),
+                new ToolRegistry([new InitAgentTool(new AgentSlotLimiter(), null!), new ProbeTool("deferred_task")]),
                 agents: null);
         }
     }
@@ -652,8 +663,8 @@ public sealed partial class ComputerAgentTests
     {
         // Без правила о выключенном переключателе чат брал PowerShell с SendKeys: тот из фона в окно не
         // попадает и всё равно отчитывается об успехе.
-        var on = Engine(Settings(computerControl: true)).CurrentSystemPrompt(new ChatSession());
-        var off = Engine(Settings(computerControl: false)).CurrentSystemPrompt(new ChatSession());
+        var on = Engine(Settings(computerControl: true)).CurrentSystemPrompt(SchedulingSession());
+        var off = Engine(Settings(computerControl: false)).CurrentSystemPrompt(SchedulingSession());
 
         Assert.Contains(ChatEngine.ComputerRules, on, StringComparison.Ordinal);
         Assert.DoesNotContain(ChatEngine.ComputerOffRules, on, StringComparison.Ordinal);
@@ -669,7 +680,7 @@ public sealed partial class ComputerAgentTests
                 new VeniceClient(new HttpClient { BaseAddress = new Uri("https://api.venice.ai/api/v1/") }, options),
                 options,
                 () => settings,
-                new ToolRegistry([]),
+                new ToolRegistry([new InitAgentTool(new AgentSlotLimiter(), null!), new ProbeTool("deferred_task")]),
                 agents: null);
         }
     }
@@ -680,6 +691,7 @@ public sealed partial class ComputerAgentTests
         var enabled = Settings(computerControl: true);
         enabled.AgentBrowser = true;
         var offHere = new ChatSession { ComputerControlOverride = false, AgentBrowserOverride = false };
+        offHere.Discovery.Open(["schedule"]);
         var prompt = Engine(enabled).CurrentSystemPrompt(offHere);
 
         Assert.Contains(ChatEngine.ComputerOffRules, prompt, StringComparison.Ordinal);
@@ -689,11 +701,13 @@ public sealed partial class ComputerAgentTests
 
         var globallyOff = Settings(computerControl: false);
         globallyOff.AgentBrowser = false;
-        var cannotEscape = Engine(globallyOff).CurrentSystemPrompt(new ChatSession
+        var overrideSession = new ChatSession
         {
             ComputerControlOverride = true,
             AgentBrowserOverride = true
-        });
+        };
+        overrideSession.Discovery.Open(["schedule"]);
+        var cannotEscape = Engine(globallyOff).CurrentSystemPrompt(overrideSession);
 
         Assert.Contains(ChatEngine.ComputerOffRules, cannotEscape, StringComparison.Ordinal);
         Assert.Contains(BrowserPrompt.ChatOffRules(mouse: false), cannotEscape, StringComparison.Ordinal);
@@ -705,7 +719,7 @@ public sealed partial class ComputerAgentTests
                 new VeniceClient(new HttpClient { BaseAddress = new Uri("https://api.venice.ai/api/v1/") }, options),
                 options,
                 () => settings,
-                new ToolRegistry([]),
+                new ToolRegistry([new InitAgentTool(new AgentSlotLimiter(), null!), new ProbeTool("deferred_task")]),
                 agents: null);
         }
     }
@@ -740,7 +754,7 @@ public sealed partial class ComputerAgentTests
         }
     }
 
-    private sealed class ProbeTool(string name = "probe") : ITool
+    private sealed class ProbeTool(string name = "filesystem") : ITool
     {
         public string Name => name;
 

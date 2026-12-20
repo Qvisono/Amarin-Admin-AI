@@ -8,7 +8,8 @@ internal sealed partial class ChatEngine
     // Обе точки запуска, включая /agent, должны закрыть все tool_calls до вставки реплики.
     private async Task<bool> RunObservedRoundAsync(
         ToolRound round, List<ChatMessage> messages, ChatSession session, ChatDisplayMessage assistant,
-        IChatTurnObserver observer, CancellationToken cancellationToken, string? forcedTier = null, bool planAllowed = true)
+        IChatTurnObserver observer, IReadOnlyList<ToolDefinition> offered, CancellationToken cancellationToken,
+        string? forcedTier = null, bool planAllowed = true)
     {
         var taken = new List<string>();
         using var watch = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -16,7 +17,8 @@ internal sealed partial class ChatEngine
         bool queued;
         try
         {
-            await ExecuteRoundAsync(round, messages, session, assistant, observer, taken, cancellationToken, forcedTier, planAllowed)
+            await ExecuteRoundAsync(round, messages, session, assistant, observer, taken, offered,
+                    cancellationToken, forcedTier, planAllowed)
                 .ConfigureAwait(false);
         }
         finally

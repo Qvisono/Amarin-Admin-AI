@@ -514,11 +514,11 @@ public sealed class ToolGateTests : IDisposable
     }
 
     /// <summary>
-    /// Раунд чата с записью уходит защитнику, но поиск и чтение страницы из него вынуты: защитник
-    /// запрещал проверить даже то, на чём строился отказ. Запись проверяется, как прежде.
+    /// Защитник проверяет запись. Поиск не требует его оценки, а чтение веб-страницы
+    /// принадлежит другой роли и отсекается до проверки и исполнения.
     /// </summary>
     [Fact]
-    public async Task The_chat_never_sends_a_web_search_or_a_page_read_to_the_guard()
+    public async Task The_chat_skips_guard_for_web_search_and_cannot_execute_an_agent_page_read()
     {
         var path = Path.Combine(_downloads, "found.txt");
         var settings = Mode(ApprovalMode.Normal);
@@ -557,7 +557,8 @@ public sealed class ToolGateTests : IDisposable
 
         Assert.Equal(["write_file"], seen);
         Assert.Equal(1, searched);
-        Assert.Equal(1, scraped);
+        // Даже ошибочно добавленное в реестр чата чтение страницы остаётся у агента.
+        Assert.Equal(0, scraped);
         Assert.Equal("text", File.ReadAllText(path));
     }
 

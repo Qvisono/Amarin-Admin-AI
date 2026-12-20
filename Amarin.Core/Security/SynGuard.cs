@@ -130,7 +130,7 @@ internal static partial class SynGuard
     /// </summary>
     private static readonly HashSet<string> Unjudged = new(StringComparer.OrdinalIgnoreCase)
     {
-        Tools.WebSearchTool.ToolName, Tools.ScrapeUrlTool.ToolName
+        Tools.WebSearchTool.ToolName, Tools.ScrapeUrlTool.ToolName, ToolDiscovery.SearchName
     };
 
     internal static bool NeverJudged(string toolName) => Unjudged.Contains(toolName);
@@ -324,7 +324,11 @@ internal static partial class SynGuard
         {
             if (message.Role == "tool" && message.ToolCallId is { Length: > 0 } id)
             {
-                outcomes[id] = !(ChatContent.ReadText(message.Content) ?? "").StartsWith("ERROR:", StringComparison.Ordinal);
+                var text = ChatContent.ReadText(message.Content) ?? "";
+                if (!text.StartsWith("ERROR: " + ToolDiscovery.HiddenReply, StringComparison.Ordinal))
+                {
+                    outcomes[id] = !text.StartsWith("ERROR:", StringComparison.Ordinal);
+                }
             }
         }
 
@@ -341,7 +345,8 @@ internal static partial class SynGuard
                 // Отказ (i_refuse) — не действие на машине, а мнение модели. Среди сделанного
                 // защитник читал его «задача не выполняется» и запрещал следующий же шаг: после того
                 // как агента переубедили или подняли на модель сильнее, работа шла вопреки отказу.
-                if (string.Equals(call.Function.Name, Refusals.ToolName, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(call.Function.Name, Refusals.ToolName, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(call.Function.Name, ToolDiscovery.SearchName, StringComparison.OrdinalIgnoreCase))
                 {
                     continue;
                 }

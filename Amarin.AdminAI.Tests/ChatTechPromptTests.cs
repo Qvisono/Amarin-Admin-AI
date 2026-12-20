@@ -144,10 +144,11 @@ public sealed class ChatTechPromptTests
 
         var prompt = engine.CurrentSystemPrompt(new ChatSession());
 
-        Assert.Contains(ChatEngine.DefaultTechPrompt, prompt, StringComparison.Ordinal);
+        Assert.StartsWith(ChatEngine.DefaultTechPrompt.Split("YOUR TOOLS")[0].TrimEnd(), prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("fetch_image", prompt, StringComparison.Ordinal);
         Assert.Contains("Match the user's language and energy", Flat(prompt), StringComparison.Ordinal);
         Assert.DoesNotContain("Interface language", prompt, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("Answer the user in their language", prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("agent_refused", prompt, StringComparison.Ordinal);
         Assert.DoesNotMatch(@"(?i)(reply|answer|respond|write) (only )?in (russian|english)", prompt);
     }
 

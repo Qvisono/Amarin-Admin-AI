@@ -236,7 +236,7 @@ public sealed class FollowUpControlTests
             () => Interlocked.Increment(ref round) == 1
                 ? """
                   {"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[
-                    {"id":"c1","type":"function","function":{"name":"read_file","arguments":"{}"}}]},
+                    {"id":"c1","type":"function","function":{"name":"system_info","arguments":"{}"}}]},
                     "finish_reason":"tool_calls"}]}
                   """
                 : """{"choices":[{"message":{"role":"assistant","content":"Посмотрел диск D."}}]}""");
@@ -972,7 +972,7 @@ public sealed class FollowUpControlTests
 
     private sealed class StubTool : ITool
     {
-        public string Name => "read_file";
+        public string Name => "system_info";
 
         public string Description => "stub";
 

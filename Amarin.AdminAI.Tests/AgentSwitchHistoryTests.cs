@@ -37,7 +37,7 @@ public sealed class AgentSwitchHistoryTests
 
             if (++liteRequests <= 6)
             {
-                return Task.FromResult(Json(Calls(Call("read-" + liteRequests, "read_file"))));
+                return Task.FromResult(Json(Calls(Call("read-" + liteRequests, "read_instruction"))));
             }
 
             Assert.Equal(7, liteRequests);
@@ -48,7 +48,7 @@ public sealed class AgentSwitchHistoryTests
             throw new InvalidOperationException("The interrupted request must be cancelled.");
         });
         var host = Host(registry, handler,
-            new StubTool("read_file", (_, _) =>
+            new StubTool("read_instruction", (_, _) =>
             {
                 toolRuns++;
                 if (toolRuns == 1)
@@ -106,12 +106,12 @@ public sealed class AgentSwitchHistoryTests
         var readItems = new List<string>();
         using var handler = new Handler((body, _) => Task.FromResult(Json(Model(body) == "agent-lite"
             ? Calls(
-                Call("done-call", "read_file", "{\"item\":\"first\"}"),
+                Call("done-call", "read_instruction", "{\"item\":\"first\"}"),
                 Call("interrupted-call", "browser", "{\"action\":\"read\"}"),
-                Call("not-started-call", "read_file", "{\"item\":\"later\"}"))
+                Call("not-started-call", "read_instruction", "{\"item\":\"later\"}"))
             : Final("finished-after-switch"))));
         var host = Host(registry, handler,
-            new StubTool("read_file", (arguments, _) =>
+            new StubTool("read_instruction", (arguments, _) =>
             {
                 readItems.Add(arguments.GetProperty("item").GetString() ?? "");
                 return Task.FromResult(ToolResult.WithImage("completed-before-switch", "c3R1Yi1pbWFnZQ=="));
@@ -147,13 +147,13 @@ public sealed class AgentSwitchHistoryTests
         var registry = new AgentRegistry();
         var agents = new AgentConversations();
         var completed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var done = Call("done-call", "read_file", "{\"item\":\"first\"}");
-        var interrupted = Call("interrupted-call", "read_file", "{\"item\":\"second\"}");
+        var done = Call("done-call", "read_instruction", "{\"item\":\"first\"}");
+        var interrupted = Call("interrupted-call", "read_instruction", "{\"item\":\"second\"}");
         ToolCall[] calls = interruptedFirst ? [interrupted, done] : [done, interrupted];
         using var handler = new Handler((body, _) => Task.FromResult(Json(Model(body) == "agent-lite"
             ? Calls(calls)
             : Final("finished-after-switch"))));
-        var host = Host(registry, handler, new StubTool("read_file", async (arguments, token) =>
+        var host = Host(registry, handler, new StubTool("read_instruction", async (arguments, token) =>
         {
             if (arguments.GetProperty("item").GetString() == "first")
             {
@@ -199,7 +199,7 @@ public sealed class AgentSwitchHistoryTests
                     return Task.FromResult(Json("""
                         {"type":"message","role":"assistant","content":[
                           {"type":"thinking","thinking":"earlier-thought","signature":"source-signature"},
-                          {"type":"tool_use","id":"read-1","name":"read_file","input":{}}
+                          {"type":"tool_use","id":"read-1","name":"read_instruction","input":{}}
                         ],"stop_reason":"tool_use"}
                         """));
                 case 2:
@@ -226,9 +226,9 @@ public sealed class AgentSwitchHistoryTests
             () => settings,
             new ConfirmationQueue(() => settings),
             registry,
-            extraTools: () => [new StubTool("read_file", (_, _) => Task.FromResult(ToolResult.Ok("already-found-data")))])
+            extraTools: () => [new StubTool("read_instruction", (_, _) => Task.FromResult(ToolResult.Ok("already-found-data")))])
         {
-            Route = (_, _, _) => Task.FromResult(new AgentTierDecision("lite", null)),
+            Route = (_, _, _) => Task.FromResult(new AgentTierDecision("lite", null, ["browser"])),
             Http = _ => new HttpClient(handler, disposeHandler: false) { BaseAddress = new Uri("https://api.anthropic.com/v1/") }
         };
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
@@ -278,6 +278,7 @@ public sealed class AgentSwitchHistoryTests
         };
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
 
+        agent.Discovery.Open(["web"]);
         var result = await agent.ResumeAsync(
             "original-task",
             [
@@ -314,7 +315,7 @@ public sealed class AgentSwitchHistoryTests
             registry,
             extraTools: () => tools)
         {
-            Route = (_, _, _) => Task.FromResult(new AgentTierDecision("lite", null)),
+            Route = (_, _, _) => Task.FromResult(new AgentTierDecision("lite", null, ["browser"])),
             Http = _ => new HttpClient(handler, disposeHandler: false) { BaseAddress = new Uri("https://api.venice.ai/api/v1/") }
         };
     }

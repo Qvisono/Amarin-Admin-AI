@@ -7,6 +7,8 @@ namespace Amarin.Core;
 /// </summary>
 internal sealed class AgentConversation
 {
+    internal ToolDiscovery Discovery { get; init; } = new(ToolRole.Agent);
+
     public AgentTaskStatus? LastStatus { get; set; }
 
     private int _busy;

@@ -4,7 +4,7 @@ namespace Amarin.Core;
 /// Цена отдельным полем по той же причине, что и у <c>ChatEngine.RouterDecision</c>: решение
 /// стоит денег, и они должны попасть в счёт, а не потеряться между клиентами.
 /// </remarks>
-internal sealed record AgentTierDecision(string Tier, VeniceCost? Cost);
+internal sealed record AgentTierDecision(string Tier, VeniceCost? Cost, IReadOnlyList<string>? Groups = null);
 
 /// <summary>
 /// Выбирает уровень агента — <c>fast</c>, <c>lite</c> или <c>heavy</c> — по заданию и пометкам.
@@ -48,7 +48,7 @@ internal static class AgentTierRouter
     /// </para>
     /// </remarks>
     internal const string SystemPrompt = """
-        Choose who runs this task. Reply with exactly one word: fast, lite or heavy.
+        Choose who runs this task. Start your reply with one tier: fast, lite or heavy.
         When unsure, reply lite.
 
         Judge the hardest single step of the task, not how much text describes it.
@@ -177,7 +177,8 @@ internal static class AgentTierRouter
         ReasoningChoice reasoning,
         CancellationToken cancellationToken,
         IReadOnlySet<string>? blind = null,
-        string? humanWords = null)
+        string? humanWords = null,
+        IReadOnlyDictionary<string, string>? toolGroups = null)
     {
         ArgumentNullException.ThrowIfNull(client);
 
@@ -203,13 +204,15 @@ internal static class AgentTierRouter
                     },
                     cancellationToken,
                     reasoning,
-                    shortcut: string.IsNullOrWhiteSpace(humanWords) ? null : (RoutingDecisions.HurryQuestion(), "fast"))
+                    shortcut: string.IsNullOrWhiteSpace(humanWords) ? null : (RoutingDecisions.HurryQuestion(), "fast"),
+                    toolGroups: toolGroups)
                 .ConfigureAwait(false);
 
             var reply = ReasoningSplit.Split(
                 ChatContent.ReadText(response.Choices.FirstOrDefault()?.Message.Content) ?? "").Answer;
 
-            return new AgentTierDecision(ParseTier(reply), response.ReportedCost());
+            return new AgentTierDecision(ParseTier(reply), response.ReportedCost(),
+                RoutingDecisions.SelectedGroups(reply, toolGroups));
         }
         catch (OperationCanceledException)
         {

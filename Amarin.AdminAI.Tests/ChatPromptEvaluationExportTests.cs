@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Amarin.Composition;
 using Amarin.Core;
 using Amarin.Tools;
 
@@ -33,7 +32,7 @@ public sealed class ChatPromptEvaluationExportTests
         {
             throw new InvalidOperationException("Set AMARIN_PROMPT_CANDIDATE to an experimental prompt file.");
         }
-        var baselineTech = ChatEngine.DefaultTechPrompt;
+        string? baselineTech = null;
         var candidateTech = (await File.ReadAllTextAsync(candidatePath)).Trim();
         Assert.False(string.IsNullOrWhiteSpace(candidateTech));
 
@@ -44,26 +43,20 @@ public sealed class ChatPromptEvaluationExportTests
             using var http = new HttpClient(new NoNetworkHandler());
             var options = new AgentOptions { ApiKey = "test", Model = "test-model", MaxToolRounds = 1 };
             var client = new VeniceClient(http, options);
-            List<ITool> tools =
-            [
-                .. AppComposition.FileTools(new FileToolState()),
-                new AnalyzeTableTool(),
-                new RecognizeTextTool(),
-                new WebSearchTool((_, _) => Task.FromResult("")),
-                new FetchImageTool(),
-                new YouTubeTranscriptTool(),
-                new InitAgentTool(new AgentSlotLimiter(), null!),
-                new MessageAgentTool(new AgentSlotLimiter(), null!),
-                new AgentRefusedTool(new AgentSlotLimiter(), null!),
-                new ReadInstructionTool(new InstructionLibrary(root)),
-                new DeferredTaskTool(new DeferredBook(root))
-            ];
+            var tools = ChatPromptRuleTests.ChatTools(root);
             var registry = new ToolRegistry(tools);
             Assert.Equal(
                 ToolCatalog.Chat.Concat(ToolCatalog.SwitchOf.Keys).Order(StringComparer.Ordinal),
                 tools.Select(tool => tool.Name).Order(StringComparer.Ordinal));
 
+            // Для сравнения прежних вариантов берём полное раскрытие с существующим агентом.
+            var session = new ChatSession { Id = "export" };
+            session.Discovery.Open(ToolDiscovery.ChatGroups.Select(group => group.Id));
+            var turn = new VeniceTurnContext { CacheKey = session.Id, RequestedModelId = options.Model, ModelId = options.Model };
+            turn.Agents.Keep(new AgentConversation { Id = "a1", Prompt = "task", Tier = "lite", History = [] });
+            using var scope = VeniceTurnScope.Push(turn);
             var variants = new List<PromptPair>();
+            List<ToolDefinition>? offered = null;
             foreach (var (id, mouse, browser) in new[] { ("off", false, false), ("browser", false, true), ("on", true, true) })
             {
                 foreach (var memory in new[] { AgentMemory.Answer, AgentMemory.Chat, AgentMemory.Session })
@@ -76,10 +69,13 @@ public sealed class ChatPromptEvaluationExportTests
                     {
                         Time = new FixedTime()
                     };
+                    settings.MainPrompt = "";
                     settings.TechAiPrompt = "";
-                    var baseline = engine.CurrentSystemPrompt(new ChatSession());
+                    offered ??= engine.ToolsFor([], session);
+                    var baseline = engine.CurrentSystemPrompt(session);
+                    baselineTech ??= baseline[..baseline.IndexOf(ChatEngine.TaskRules, StringComparison.Ordinal)].TrimEnd();
                     settings.TechAiPrompt = candidateTech;
-                    var candidate = engine.CurrentSystemPrompt(new ChatSession());
+                    var candidate = engine.CurrentSystemPrompt(session);
 
                     // Сравнение должно менять только техпромпт: обязательные приписки и дата совпадают.
                     Assert.Equal(
@@ -99,7 +95,7 @@ public sealed class ChatPromptEvaluationExportTests
                 baselineTech,
                 candidateTech,
                 variants,
-                tools = registry.GetDefinitions().Append(Refusals.Definition).ToArray()
+                tools = offered
             };
             await File.WriteAllTextAsync(output, JsonSerializer.Serialize(export, JsonOptions));
         }

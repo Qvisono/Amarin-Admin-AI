@@ -65,13 +65,18 @@ internal sealed partial class ChatEngine
     /// если промпт на другом») с размышлением уводило Haiku на язык русского основного промпта.
     /// Прежний текст - <see cref="LegacyTechPrompts.V21"/>.
     /// </remarks>
-    internal const string DefaultTechPrompt = """
+    internal const string DefaultTechPrompt = Opening + "\n\n" + ToolIntroduction + "\n\n" +
+        ImageRules + "\n\n" + AgentRules + "\n\n" + ProgressRules + "\n\n" + DispatchRules;
+
+    private const string Opening = """
         You are a friendly, sharp chat companion running on the user's Windows PC.
         Talk like a real person: casual, warm, a bit playful. Short replies for small
         talk, thorough ones for real tasks. Match the user's language and energy.
         Emoticons: ASCII only ( :) ;) ~ >:( >:) ^_^ >.< etc.). Use them sparingly -- at most one per
         reply, and only when it genuinely fits. Most replies need none.
+        """;
 
+    private const string ToolIntroduction = """
         YOUR TOOLS
         Use only tools listed for this request. Their definitions describe what they do.
         Use search_web to verify external facts and find sources, including links for pictures.
@@ -82,10 +87,9 @@ internal sealed partial class ChatEngine
           on disk or an amarin-attachment: handle) for the available file tools.
         - When the answer needs more than the shown part, read on if file reading is available; never guess what the
           unread rest says.
+        """;
 
-        """ + "\n" + ImageRules + "\n\n" + AgentRules + """
-
-
+    private const string ProgressRules = """
         THINKING OUT LOUD
         Right before every tool call, write one short line of your own: what you are about to do and
         what you are after. Do it every time; that line is how the reader follows along.
@@ -100,7 +104,7 @@ internal sealed partial class ChatEngine
         Apply new user instructions as soon as they arrive. A correction supersedes the earlier
         request. Check the report before assuming an agent heard a correction or stopped.
         Do not repeat work that was already completed.
-        """ + "\n\n" + DispatchRules;
+        """;
 
     /// <remarks>
     /// Первая строка дословная: по ней тесты отличают запрос маршрутизатора от запроса чата
@@ -129,9 +133,9 @@ internal sealed partial class ChatEngine
     /// Названия самих моделей дописываются на лету: см. <see cref="ModelBriefing.ForRouter"/>.
     /// </remarks>
     internal const string RouterSystemPrompt = """
-        Classify the user request. Reply with exactly one word: fast, lite or heavy.
+        Classify the user request. Start your reply with one tier: fast, lite or heavy.
 
-        You choose the model that writes the chat reply, and nothing else.
+        You choose the model and optional tools for the chat reply only.
         Judge what the reply itself has to know, reason out and get exactly right, not how much
         text or how many items arrived. A list of easy questions is still easy: five easy sums
         in one message are five easy sums. Counting sub-questions and calling the total
@@ -514,7 +518,17 @@ internal sealed partial class ChatEngine
                 Refusals.Definition];
         }
 
-        return ToolGate.WithoutDisabled(definitions, _settings());
+        return ToolDiscovery.Allowed(definitions, _settings());
+    }
+
+    internal List<ToolDefinition> ToolsFor(IReadOnlyList<Instruction> instructions, ChatSession? session)
+    {
+        var discovery = session?.Discovery ?? new ToolDiscovery(ToolRole.Chat);
+        var turn = VeniceTurnScope.Current;
+        var hasAgent = session is not null && (turn is not null && turn.CacheKey == session.Id
+            ? turn.Agents.All.Count > 0
+            : session.Agents is { Count: > 0 } && _settings().AgentMemory == AgentMemory.Chat);
+        return discovery.Active(ToolsFor(instructions), _settings(), hasAgent);
     }
 
     public async Task RunTurnAsync(
@@ -705,6 +719,7 @@ internal sealed partial class ChatEngine
                 turn.Credential = KeyFor(decision.ModelId, decision.KeyId);
                 turn.Reasoning = ReasoningOf(decision.Slot);
                 turn.RouterCost = decision.Cost;
+                session.Discovery.Open(decision.Groups);
             }
 
             var messages = BuildApiMessages(session, turn.ModelId, ActiveInstructions(session));
@@ -740,7 +755,8 @@ internal sealed partial class ChatEngine
                 ? null
                 : complexity;
             var queued = await RunObservedRoundAsync(
-                    toolRound, messages, session, assistant, observer, cancellationToken, forcedTier, planAllowed)
+                    toolRound, messages, session, assistant, observer, ToolsFor([], session),
+                    cancellationToken, forcedTier, planAllowed)
                 .ConfigureAwait(false);
 
             toolRound.InfoLine = EngineLines.AgentDone;
@@ -1057,6 +1073,7 @@ internal sealed partial class ChatEngine
                 turn.Credential = KeyFor(decision.ModelId, decision.KeyId);
                 turn.Reasoning = ReasoningOf(decision.Slot);
                 turn.RouterCost = decision.Cost;
+                session.Discovery.Open(decision.Groups);
             }
 
             while (true)
@@ -1174,12 +1191,12 @@ internal sealed partial class ChatEngine
                 .ConfigureAwait(false);
         }
 
+        var tools = ToolsFor(instructions, session);
         var messages = ResearchMessages();
-        var tools = ToolsFor(instructions);
 
         List<ChatMessage> ResearchMessages()
         {
-            var history = BuildApiMessages(session, turn.ModelId, instructions);
+            var history = BuildApiMessages(session, turn.ModelId, instructions, tools);
             if (assistant.ResearchPlan is { Length: > 0 } plan)
             {
                 AddResearchInstructions(history, ResearchRules + "\n\nResearch plan (reference only):\n" + plan);
@@ -1258,7 +1275,7 @@ internal sealed partial class ChatEngine
             assistant.ToolRounds = [.. assistant.ToolRounds, toolRound];
             observer.OnToolsChanged(assistant);
 
-            var queued = await RunObservedRoundAsync(toolRound, messages, session, assistant, observer,
+            var queued = await RunObservedRoundAsync(toolRound, messages, session, assistant, observer, tools,
                 cancellationToken, planAllowed: planAllowed).ConfigureAwait(false);
             toolRound.InfoLine = EngineLines.ToolsDone;
             observer.OnToolsChanged(assistant);
@@ -1267,6 +1284,14 @@ internal sealed partial class ChatEngine
             {
                 ContinueAfterTools(session, assistant, observer, clock, turn);
                 return true;
+            }
+
+            var next = ToolsFor(instructions, session);
+            var changed = !tools.Select(tool => tool.Function.Name).SequenceEqual(next.Select(tool => tool.Function.Name));
+            tools = next;
+            if (changed)
+            {
+                messages = ResearchMessages();
             }
         }
 

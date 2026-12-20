@@ -326,10 +326,12 @@ public sealed class DeferredChatTests
             new VeniceClient(new HttpClient { BaseAddress = new Uri("https://api.venice.ai/api/v1/") }, options),
             options,
             () => settings,
-            new Amarin.Tools.ToolRegistry([]),
+            new Amarin.Tools.ToolRegistry(ChatPromptRuleTests.ChatTools(Path.GetTempPath())),
             agents: null);
 
-        var prompt = engine.CurrentSystemPrompt(new ChatSession());
+        var session = new ChatSession();
+        session.Discovery.Open(["documents"]);
+        var prompt = engine.CurrentSystemPrompt(session);
 
         const string OwnTools = "init_agent only for a step these tools cannot do";
         Assert.Contains("Anything involving this PC", prompt, StringComparison.Ordinal);

@@ -2014,6 +2014,7 @@ internal static class StringsRu
             ["S.Tool.scheduled_task"] = "Планировщик заданий",
             ["S.Tool.scrape_url"] = "Чтение веб-страниц",
             ["S.Tool.search_web"] = "Поиск в интернете",
+            ["S.Tool.tool_search"] = "Поиск инструментов",
             ["S.Tool.security_status"] = "Защита Windows",
             ["S.Tool.software_inventory"] = "Установленные программы",
             ["S.Tool.startup_programs"] = "Автозагрузка",

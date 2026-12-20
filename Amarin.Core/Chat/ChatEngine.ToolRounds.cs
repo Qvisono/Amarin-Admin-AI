@@ -79,6 +79,7 @@ internal sealed partial class ChatEngine
         ChatDisplayMessage assistant,
         IChatTurnObserver observer,
         List<string> taken,
+        IReadOnlyList<ToolDefinition> offered,
         CancellationToken cancellationToken,
         string? forcedAgentTier = null,
         bool planAllowed = true)
@@ -104,7 +105,7 @@ internal sealed partial class ChatEngine
         Task<GateDecision>[] decisions;
         try
         {
-            decisions = await DecideRoundAsync(toolRound, messages, session, assistant, observer, cancellationToken)
+            decisions = await DecideRoundAsync(toolRound, messages, session, assistant, observer, offered, cancellationToken)
                 .ConfigureAwait(false);
         }
         catch (OperationCanceledException)
@@ -169,8 +170,10 @@ internal sealed partial class ChatEngine
                         }))
                         {
                             started = true;
-                            result = await ExecuteChatToolAsync(call.Name, arguments, cancellationToken)
-                                .ConfigureAwait(false);
+                            result = call.Name.Equals(ToolDiscovery.SearchName, StringComparison.OrdinalIgnoreCase)
+                                ? session.Discovery.Search(arguments, ToolsFor([]))
+                                : await ExecuteChatToolAsync(call.Name, arguments, cancellationToken)
+                                    .ConfigureAwait(false);
                             outcome = result.Success ? AuditOutcome.Ok : AuditOutcome.Failed;
                         }
                     }
@@ -357,6 +360,7 @@ internal sealed partial class ChatEngine
         ChatSession session,
         ChatDisplayMessage assistant,
         IChatTurnObserver observer,
+        IReadOnlyList<ToolDefinition> offered,
         CancellationToken cancellationToken)
     {
         var settings = _settings();
@@ -368,7 +372,16 @@ internal sealed partial class ChatEngine
         {
             try
             {
-                checks[i] = ToolGate.Check(calls[i].Name, ParseArguments(calls[i].ArgumentsJson), settings);
+                var check = ToolGate.Check(calls[i].Name, ParseArguments(calls[i].ArgumentsJson), settings);
+                // Снимок отправленных схем: соседний tool_search не разрешает вызов в том же ответе.
+                if (check.Refusal is null && !ToolDiscovery.Offered(offered, calls[i].Name))
+                {
+                    decisions[i] = Task.FromResult(GateDecision.Refuse(
+                        ToolDiscovery.MissingToolReply(offered), ApprovalSource.NotRequired, check.Arguments, check.Effect));
+                    continue;
+                }
+
+                checks[i] = check;
             }
             catch (JsonException ex)
             {
@@ -455,7 +468,8 @@ internal sealed partial class ChatEngine
         // Поиск и чтение страниц защитнику не отдаются, как и у агента (SynGuard.NeverJudged).
         // judged — номера вызовов раунда, о которых спрашиваем; ответ защитника идёт по ним.
         var all = toolRound.Calls;
-        var judged = Enumerable.Range(0, all.Count).Where(i => !SynGuard.NeverJudged(all[i].Name)).ToList();
+        var judged = Enumerable.Range(0, all.Count)
+            .Where(i => checks[i] is { Refusal: null } && !SynGuard.NeverJudged(all[i].Name)).ToList();
         if (judged.Count == 0)
         {
             return;

@@ -202,7 +202,7 @@ public sealed class AgentPlanTests
 
         Assert.Single(ui.Plans);
         // Запись в фазе плана отклонена до шлюза: выполнились только два вызова после одобрения.
-        Assert.Equal(["write_file:C:\\Temp\\a.ini", "write_file:C:\\Temp\\b.ini"], ran);
+        Assert.Equal(["filesystem:C:\\Temp\\a.ini", "filesystem:C:\\Temp\\b.ini"], ran);
         var asked = Assert.Single(ui.Asked);
         Assert.Contains("b.ini", asked.Arguments!.Value.GetRawText(), StringComparison.Ordinal);
     }
@@ -256,6 +256,44 @@ public sealed class AgentPlanTests
     }
 
     [Fact]
+    public async Task Search_in_planning_unlocks_the_browser_next_round_and_keeps_it_after_approval()
+    {
+        var bodies = new List<string>();
+        var ran = new List<string>();
+        var ui = new PlanUi(PlanDecision.Execute);
+        var agent = CreateAgent(ui, ran,
+        [
+            Calls(ToolCallJson("find", "tool_search", """{"query":"browser"}"""),
+                ToolCallJson("early", "browser", """{"action":"read","path":"early"}""")),
+            PlanRound(extra: ToolCallJson("plan", "browser", """{"action":"read","path":"plan"}""")),
+            Calls(ToolCallJson("work", "browser", """{"action":"read","path":"work"}""")),
+            Final()
+        ], bodies);
+
+        await agent.RunAsync("проверь");
+
+        Assert.Single(ui.Plans);
+        Assert.Equal(["browser:plan", "browser:work"], ran);
+        Assert.Equal(4, bodies.Count);
+        for (var index = 0; index < bodies.Count; index++)
+        {
+            using var json = JsonDocument.Parse(bodies[index]);
+            var names = json.RootElement.GetProperty("tools").EnumerateArray()
+                .Select(tool => tool.GetProperty("function").GetProperty("name").GetString()).ToList();
+            Assert.Equal(index > 0, names.Contains("browser"));
+            Assert.Equal(index > 0, bodies[index].Contains("WEB AND YOUR BROWSER", StringComparison.Ordinal));
+            Assert.Equal(index < 2, names.Contains("submit_plan"));
+            Assert.Equal(index < 2, bodies[index].Contains("PLAN FIRST", StringComparison.Ordinal));
+        }
+
+        using var next = JsonDocument.Parse(bodies[1]);
+        var results = next.RootElement.GetProperty("messages").EnumerateArray()
+            .Where(item => item.GetProperty("role").GetString() == "tool").ToList();
+        Assert.Equal(["find", "early"], results.Select(item => item.GetProperty("tool_call_id").GetString()));
+        Assert.Contains(ToolDiscovery.HiddenReply, results[1].GetProperty("content").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_planning_rule_is_only_there_while_planning()
     {
         var bodies = new List<string>();
@@ -275,7 +313,7 @@ public sealed class AgentPlanTests
             summary = "Записать файл",
             steps = new[]
             {
-                new { description = "Записать a.ini", tool = "write_file", target = "C:\\Temp\\a.ini", changes_system = true }
+                new { description = "Записать a.ini", tool = "filesystem", action = "write", target = "C:\\Temp\\a.ini", changes_system = true }
             }
         });
         var submit = ToolCallJson("p" + Guid.NewGuid().ToString("N"), "submit_plan", plan);
@@ -283,7 +321,7 @@ public sealed class AgentPlanTests
     }
 
     private static string WriteCall(string id, string path) =>
-        ToolCallJson(id, "write_file", "{\"path\":\"" + path + "\",\"content\":\"x\"}");
+        ToolCallJson(id, "filesystem", "{\"action\":\"write\",\"path\":\"" + path + "\",\"content\":\"x\"}");
 
     private static string ToolCallJson(string id, string name, string arguments) =>
         JsonSerializer.Serialize(new { id, type = "function", function = new { name, arguments } });
@@ -310,7 +348,7 @@ public sealed class AgentPlanTests
 
         return new Agent(
             new VeniceClient(http, options),
-            new ToolRegistry([new PathTool("write_file", ran)]),
+            new ToolRegistry([new PathTool("filesystem", ran), new PathTool("browser", ran)]),
             options,
             ui,
             new SessionUndoTracker())

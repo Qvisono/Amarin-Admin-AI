@@ -2028,6 +2028,7 @@
     <system:String x:Key="S.Tool.scheduled_task" xml:space="preserve">Task Scheduler</system:String>
     <system:String x:Key="S.Tool.scrape_url" xml:space="preserve">Reading web pages</system:String>
     <system:String x:Key="S.Tool.search_web" xml:space="preserve">Web search</system:String>
+    <system:String x:Key="S.Tool.tool_search" xml:space="preserve">Finding tools</system:String>
     <system:String x:Key="S.Tool.security_status" xml:space="preserve">Windows security</system:String>
     <system:String x:Key="S.Tool.software_inventory" xml:space="preserve">Installed software</system:String>
     <system:String x:Key="S.Tool.startup_programs" xml:space="preserve">Startup programs</system:String>

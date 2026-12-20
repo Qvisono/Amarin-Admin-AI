@@ -174,7 +174,7 @@ public sealed class SynGuardTests
 
         await RunRoundAsync(ui, ran, new SynGuardReport([false, true], null));
 
-        Assert.Equal(["read_file"], ran);
+        Assert.Equal(["system_info"], ran);
 
         // Спросили ровно про помеченный вызов, и спросили один раз.
         var asked = Assert.Single(ui.Asked);
@@ -192,7 +192,7 @@ public sealed class SynGuardTests
 
         await RunRoundAsync(ui, ran, new SynGuardReport([false, true], null));
 
-        Assert.Equal(["run_powershell", "read_file"], ran);
+        Assert.Equal(["run_powershell", "system_info"], ran);
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public sealed class SynGuardTests
     [Fact]
     public async Task An_allowed_call_is_not_asked_about_a_second_time()
     {
-        // write_file подтверждается всегда. Не пропусти мы обычный вопрос, человек ответил бы
+        // filesystem подтверждается всегда. Не пропусти мы обычный вопрос, человек ответил бы
         // на один вызов дважды подряд, причём второй вопрос слабее первого: в первом ему
         // показали команду целиком.
         var ran = new List<string>();
@@ -228,7 +228,7 @@ public sealed class SynGuardTests
 
         var agent = new Agent(
             new VeniceClient(http, options),
-            new ToolRegistry([new RecordingTool("write_file", ran)]),
+            new ToolRegistry([new RecordingTool("filesystem", ran)]),
             options,
             ui,
             new SessionUndoTracker())
@@ -236,9 +236,10 @@ public sealed class SynGuardTests
             Guard = (_, _) => Task.FromResult(new SynGuardReport([false], null))
         };
 
+        agent.Discovery.Open(["system", "web"]);
         await agent.RunAsync("запиши файл");
 
-        Assert.Equal(["write_file"], ran);
+        Assert.Equal(["filesystem"], ran);
         var asked = Assert.Single(ui.Asked);
         Assert.True(asked.AlwaysAsk, "человека спросили обычным вопросом вместо вопроса защитника");
     }
@@ -260,7 +261,7 @@ public sealed class SynGuardTests
 
         var agent = new Agent(
             new VeniceClient(http, options),
-            new ToolRegistry([new RecordingTool("run_powershell", []), new RecordingTool("read_file", [])]),
+            new ToolRegistry([new RecordingTool("run_powershell", []), new RecordingTool("system_info", [])]),
             options,
             new SilentAgentUi(),
             new SessionUndoTracker())
@@ -272,6 +273,7 @@ public sealed class SynGuardTests
             }
         };
 
+        agent.Discovery.Open(["system", "web"]);
         await agent.RunAsync("Поставь напоминание на 17:02");
 
         Assert.Equal("Поставь напоминание на 17:02", seen!.Value.Task);
@@ -290,7 +292,7 @@ public sealed class SynGuardTests
         var handler = new ScriptedHandler(() => Interlocked.Increment(ref round) switch
         {
             1 => Calls("search_web", "scrape_url"),
-            2 => Calls("search_web", "scrape_url", "write_file"),
+            2 => Calls("search_web", "scrape_url", "filesystem"),
             _ => """{"choices":[{"message":{"role":"assistant","content":"Готово."}}]}"""
         });
 
@@ -303,7 +305,7 @@ public sealed class SynGuardTests
         var agent = new Agent(
             new VeniceClient(http, options),
             new ToolRegistry([
-                new RecordingTool("search_web", ran), new RecordingTool("scrape_url", ran), new RecordingTool("write_file", ran)]),
+                new RecordingTool("search_web", ran), new RecordingTool("scrape_url", ran), new RecordingTool("filesystem", ran)]),
             options,
             new SilentAgentUi(),
             new SessionUndoTracker())
@@ -315,14 +317,15 @@ public sealed class SynGuardTests
             }
         };
 
+        agent.Discovery.Open(["system", "web"]);
         await agent.RunAsync("найди и запиши");
 
         // Раунд из поиска и чтения страницы защитника не зовёт вовсе, а в смешанном он видит
         // только запись.
-        Assert.Equal(["write_file"], seen);
+        Assert.Equal(["filesystem"], seen);
         Assert.Equal(2, ran.Count(name => name == "search_web"));
         Assert.Equal(2, ran.Count(name => name == "scrape_url"));
-        Assert.Contains("write_file", ran);
+        Assert.Contains("filesystem", ran);
     }
 
     [Fact]
@@ -342,7 +345,7 @@ public sealed class SynGuardTests
 
         var agent = new Agent(
             new VeniceClient(http, options),
-            new ToolRegistry([new RecordingTool("run_powershell", []), new RecordingTool("read_file", [])]),
+            new ToolRegistry([new RecordingTool("run_powershell", []), new RecordingTool("system_info", [])]),
             options,
             new CapturingAgentUi(replies) { Answer = _ => false },
             new SessionUndoTracker())
@@ -350,6 +353,7 @@ public sealed class SynGuardTests
             Guard = (_, _) => Task.FromResult(new SynGuardReport([false, true], null))
         };
 
+        agent.Discovery.Open(["system", "web"]);
         await agent.RunAsync("наведи порядок");
 
         var refusal = Assert.Single(replies, text => text.StartsWith(SynGuard.BlockedMarker, StringComparison.Ordinal));
@@ -373,11 +377,12 @@ public sealed class SynGuardTests
 
         var agent = new Agent(
             new VeniceClient(http, options),
-            new ToolRegistry([new RecordingTool("run_powershell", ran), new RecordingTool("read_file", ran)]),
+            new ToolRegistry([new RecordingTool("run_powershell", ran), new RecordingTool("system_info", ran)]),
             options,
             new SilentAgentUi(),
             new SessionUndoTracker());
 
+        agent.Discovery.Open(["system", "web"]);
         await agent.RunAsync("наведи порядок");
 
         Assert.Equal(2, ran.Count);
@@ -403,7 +408,7 @@ public sealed class SynGuardTests
         var assistant = new ChatDisplayMessage { Role = "assistant" };
         var agent = new Agent(
             new VeniceClient(http, options),
-            new ToolRegistry([new RecordingTool("run_powershell", []), new RecordingTool("read_file", [])]),
+            new ToolRegistry([new RecordingTool("run_powershell", []), new RecordingTool("system_info", [])]),
             options,
             new SilentAgentUi(),
             new SessionUndoTracker())
@@ -421,6 +426,7 @@ public sealed class SynGuardTests
             SessionId = "s"
         }))
         {
+            agent.Discovery.Open(["system", "web"]);
             await agent.RunAsync("наведи порядок");
         }
 
@@ -491,7 +497,7 @@ public sealed class SynGuardTests
         await RunRoundAsync(ui, ran, new SynGuardReport([true], null));
 
         Assert.Equal([SynGuardOutcome.Unparsed], ui.GuardOutcomes);
-        Assert.Contains("read_file", ran);
+        Assert.Contains("system_info", ran);
     }
 
     [Fact]
@@ -548,6 +554,7 @@ public sealed class SynGuardTests
             Guard = (_, _) => Task.FromResult(new SynGuardReport([false], null))
         };
 
+        agent.Discovery.Open(["system", "web"]);
         await agent.RunAsync("поправь реестр");
 
         Assert.Equal(["registry"], ran);
@@ -579,7 +586,7 @@ public sealed class SynGuardTests
         var ran = new List<string>();
         var ui = new SilentAgentUi { Answer = _ => true };
         await RunRoundAsync(ui, ran, new SynGuardReport([false, true], null, Blocked: [true, false]));
-        Assert.Equal(["read_file"], ran);
+        Assert.Equal(["system_info"], ran);
         Assert.Empty(ui.Asked);
 
         // Человеку — своя строка интерфейса, а не отказ для модели («не повторяй вызов…»): тот
@@ -598,7 +605,7 @@ public sealed class SynGuardTests
         var ui = new SilentAgentUi { Answer = _ => false };
         await RunRoundAsync(ui, ran, new SynGuardReport([true, true], null,
             WithoutApproval: [true, false], Blocked: [false, false]), TwoCalls(secondId: "c1"));
-        Assert.Equal(["read_file"], ran);
+        Assert.Equal(["system_info"], ran);
         Assert.Single(ui.Asked);
     }
 
@@ -615,7 +622,7 @@ public sealed class SynGuardTests
         var ui = new SilentAgentUi { Answer = _ => approve };
         await RunRoundAsync(ui, ran, new SynGuardReport([false, true], null, SynGuardOutcome.Unparsed, Blocked: [false, false]));
         Assert.Equal(approve, ran.Contains("run_powershell"));
-        Assert.Contains("read_file", ran);
+        Assert.Contains("system_info", ran);
         Assert.Equal(Loc.Format("S.Confirm.GuardUncheckedSummary", "run_powershell"), Assert.Single(ui.Asked).ChangeSummary);
     }
 
@@ -640,11 +647,11 @@ public sealed class SynGuardTests
         await RunRoundAsync(ui, ran, new SynGuardReport([true, true], null,
             WithoutApproval: [withoutApproval, true], Blocked: [false, false]));
         Assert.Equal(withoutApproval, ran.Contains("run_powershell"));
-        Assert.Contains("read_file", ran);
+        Assert.Contains("system_info", ran);
         Assert.Equal(withoutApproval ? 0 : 1, ui.Asked.Count);
     }
 
-    /// <summary>Раунд из run_powershell и read_file с готовым вердиктом защитника.</summary>
+    /// <summary>Раунд из run_powershell и system_info с готовым вердиктом защитника.</summary>
     private static async Task RunRoundAsync(SilentAgentUi ui, List<string> ran, SynGuardReport report, string? calls = null)
     {
         var round = 0;
@@ -660,7 +667,7 @@ public sealed class SynGuardTests
 
         var agent = new Agent(
             new VeniceClient(http, options),
-            new ToolRegistry([new RecordingTool("run_powershell", ran), new RecordingTool("read_file", ran)]),
+            new ToolRegistry([new RecordingTool("run_powershell", ran), new RecordingTool("system_info", ran)]),
             options,
             ui,
             new SessionUndoTracker())
@@ -668,13 +675,14 @@ public sealed class SynGuardTests
             Guard = (_, _) => Task.FromResult(report)
         };
 
+        agent.Discovery.Open(["system", "web"]);
         await agent.RunAsync("наведи порядок");
     }
 
     private static string OneWriteCall() =>
         """
         {"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[
-          {"id":"c1","type":"function","function":{"name":"write_file","arguments":"{}"}}]},
+          {"id":"c1","type":"function","function":{"name":"filesystem","arguments":"{}"}}]},
           "finish_reason":"tool_calls"}]}
         """;
 
@@ -689,7 +697,7 @@ public sealed class SynGuardTests
         $$$"""
         {"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[
           {"id":"c1","type":"function","function":{"name":"run_powershell","arguments":"{}"}},
-          {"id":"{{{secondId}}}","type":"function","function":{"name":"read_file","arguments":"{}"}}]},
+          {"id":"{{{secondId}}}","type":"function","function":{"name":"system_info","arguments":"{}"}}]},
           "finish_reason":"tool_calls"}]}
         """;
 

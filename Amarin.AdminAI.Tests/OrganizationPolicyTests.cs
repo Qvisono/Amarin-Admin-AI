@@ -248,7 +248,7 @@ public sealed class OrganizationPolicyTests : IDisposable
         var settings = new AppSettings { ComputerControl = true };
         var engine = new ChatEngine(
             new VeniceClient(new HttpClient(new CountingHandler()), new AgentOptions { ApiKey = "test" }),
-            new AgentOptions { ApiKey = "test" }, () => settings, new Amarin.Tools.ToolRegistry([]));
+            new AgentOptions { ApiKey = "test" }, () => settings, new Amarin.Tools.ToolRegistry([new Amarin.Tools.InitAgentTool(new AgentSlotLimiter(), null!)]));
 
         var prompt = engine.CurrentSystemPrompt(new ChatSession { Id = "s" });
 

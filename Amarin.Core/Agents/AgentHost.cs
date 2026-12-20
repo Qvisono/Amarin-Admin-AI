@@ -267,33 +267,6 @@ internal sealed class AgentHost : IAgentHost
         var inherited = scope?.InheritedModel;
         var useChatModel = inherited is not null;
 
-        string currentComplexity;
-        if (!string.IsNullOrWhiteSpace(tier))
-        {
-            // Продолжение: уровень агента уже известен, а после отказа его назначил подъём.
-            currentComplexity = tier;
-        }
-        else if (!string.IsNullOrWhiteSpace(scope?.ForcedTier))
-        {
-            // Уровень назвал человек командой. Спрашивать о нём модель — тратить его деньги на
-            // уже принятое решение.
-            currentComplexity = scope.ForcedTier.Trim().ToLowerInvariant();
-            useChatModel = false;
-        }
-        else if (inherited is null)
-        {
-            var decision = await (Route ?? RouteAsync)(currentPrompt, notes, cancellationToken)
-                .ConfigureAwait(false);
-            currentComplexity = decision.Tier;
-            spent = decision.Cost ?? VeniceCost.Zero;
-        }
-        else
-        {
-            // Модель придёт из чата, и маршрутизатор не нужен. Уровень остаётся служебным: по нему
-            // решаются план и отчёт, а в разговоре он не называется.
-            currentComplexity = "lite";
-        }
-
         // Уточнения, не дошедшие до прошлой попытки, потому что её оборвали пересадкой.
         // Потерять их значило бы промолчать в ответ на то, что человек написал.
         IReadOnlyList<string> carried = [];
@@ -328,6 +301,72 @@ internal sealed class AgentHost : IAgentHost
         using var browser = access.CanUseAgentBrowser && !ToolGate.IsDisabled(settings, "browser") && ExecutionTarget.Current is null
             ? _browser?.Open(SpendScope.Current?.Unattended == true)
             : null;
+
+        // Маршрутизатор видит только группы этого же набора. При смене модели меняются
+        // клиент и поддержка изображений, а открытые группы остаются у своего агента.
+        var discovery = conversation?.Discovery ?? new ToolDiscovery(ToolRole.Agent);
+        var agentInstructions = _instructions?.AgentSnapshot() ?? [];
+        var extra = _extraTools?.Invoke();
+        ToolRegistry BuildTools(VeniceClient venice, AgentOptions options)
+        {
+            var tools = AgentTools.Create(
+                venice,
+                _downloadHttp,
+                options.Download,
+                () => ModelSlots.WebSearch(_settings()),
+                () => (options.Keys?.Keys.Select(key => (string?)key.Secret) ?? []).Append(options.ApiKey),
+                _instructions,
+                agentInstructions,
+                readSettings: _settings);
+            if (session is not null)
+            {
+                // Инструмент — на попытку: видит ли модель снимки, зависит от модели попытки.
+                tools = new ToolRegistry([.. tools.All, new ComputerTool(session, CanSee(options.Model))]);
+            }
+
+            if (browser is not null)
+            {
+                tools = new ToolRegistry([.. tools.All, new BrowserTool(browser, CanSee(options.Model))]);
+            }
+
+            if (extra is { Count: > 0 })
+            {
+                // Два сервера с одинаковым именем дали бы одинаковые имена инструментов, а реестр
+                // на повторе падает — оставляем первый.
+                tools = new ToolRegistry([.. tools.All, .. extra.DistinctBy(tool => tool.Name, StringComparer.OrdinalIgnoreCase)]);
+            }
+
+            return tools;
+        }
+
+        string currentComplexity;
+        if (!string.IsNullOrWhiteSpace(tier))
+        {
+            // Продолжение: уровень агента уже известен, а после отказа его назначил подъём.
+            currentComplexity = tier;
+        }
+        else if (!string.IsNullOrWhiteSpace(scope?.ForcedTier))
+        {
+            // Уровень назвал человек командой. Спрашивать о нём модель — тратить его деньги на
+            // уже принятое решение.
+            currentComplexity = scope.ForcedTier.Trim().ToLowerInvariant();
+            useChatModel = false;
+        }
+        else if (inherited is null)
+        {
+            var decision = Route is { } route
+                ? await route(currentPrompt, notes, cancellationToken).ConfigureAwait(false)
+                : await RouteAsync(currentPrompt, notes, BuildTools, cancellationToken).ConfigureAwait(false);
+            discovery.Open(decision.Groups);
+            currentComplexity = decision.Tier;
+            spent = decision.Cost ?? VeniceCost.Zero;
+        }
+        else
+        {
+            // Модель придёт из чата, и маршрутизатор не нужен. Уровень остаётся служебным: по нему
+            // решаются план и отчёт, а в разговоре он не называется.
+            currentComplexity = "lite";
+        }
 
         // Id агента для чата: у продолжения прежний, у свежего — первой записи в реестре, и с ним же
         // записываются все попытки, чтобы «стоп» человека и сообщение чата говорили об одном агенте.
@@ -365,35 +404,7 @@ internal sealed class AgentHost : IAgentHost
             var label = Loc.Format("S.Agent.Label", VeniceModelCatalog.GetDisplayName(modelId));
             var adapter = new AgentUiAdapter(record, _confirmations, notify, label, scope?.SessionId, _plans);
 
-            // Снимок инструкций — один на прогон: по нему собираются и оглавление, и инструмент,
-            // и правка на странице посреди работы не расщепит их надвое.
-            var agentInstructions = _instructions?.AgentSnapshot() ?? [];
-            var tools = AgentTools.Create(
-                venice,
-                _downloadHttp,
-                options.Download,
-                () => ModelSlots.WebSearch(_settings()),
-                () => (options.Keys?.Keys.Select(key => (string?)key.Secret) ?? []).Append(options.ApiKey),
-                _instructions,
-                agentInstructions,
-                readSettings: _settings);
-            if (session is not null)
-            {
-                // Инструмент — на попытку: видит ли модель снимки, зависит от модели попытки.
-                tools = new ToolRegistry([.. tools.All, new ComputerTool(session, CanSee(modelId))]);
-            }
-
-            if (browser is not null)
-            {
-                tools = new ToolRegistry([.. tools.All, new BrowserTool(browser, CanSee(modelId))]);
-            }
-
-            if (_extraTools?.Invoke() is { Count: > 0 } extra)
-            {
-                // Два сервера с одинаковым именем дали бы одинаковые имена инструментов, а реестр
-                // на повторе падает — оставляем первый.
-                tools = new ToolRegistry([.. tools.All, .. extra.DistinctBy(tool => tool.Name, StringComparer.OrdinalIgnoreCase)]);
-            }
+            var tools = BuildTools(venice, options);
 
             // Промпт только агента; TechAiPrompt чата сюда не передаётся никогда.
             var techAgent = settings.TechAgentPrompt;
@@ -408,6 +419,7 @@ internal sealed class AgentHost : IAgentHost
                 // Переписка сохраняется после отчёта: чат может продолжить разговор с агентом
                 // (message_agent) или отдать его задачу модели сильнее (agent_refused).
                 SessionMode = SessionMode.Continuous,
+                Discovery = discovery,
                 RunRecord = record,
                 Instructions = agentInstructions,
                 // План — только если есть кому его показать и человек включил его для уровня.
@@ -419,10 +431,7 @@ internal sealed class AgentHost : IAgentHost
                 Addendum = string.Join("\n\n", new[]
                 {
                     scope?.Conversations is null ? null : Agent.ChatReportRules,
-                    session is null ? null : ComputerPrompt.AgentRule,
-                    browser is not null ? BrowserPrompt.AgentRule
-                        : BrowserOff(access) ? BrowserPrompt.AgentOffRule
-                        : null
+                    browser is null && BrowserOff(access) ? BrowserPrompt.AgentOffRule : null
                 }.OfType<string>()),
                 GuardScreen = session is null ? null : session.DescribeForGuard,
                 GuardPage = browser is null ? null : browser.DescribeForGuard,
@@ -478,7 +487,7 @@ internal sealed class AgentHost : IAgentHost
                 notify();
                 if (agent.SessionHistory.Count > 0 || result.Error is null)
                 {
-                    Keep(scope, conversation, agentId, currentPrompt, currentComplexity, agent.SessionHistory, record.TaskStatus);
+                    Keep(scope, conversation, agentId, currentPrompt, currentComplexity, agent.SessionHistory, record.TaskStatus, discovery);
                 }
 
                 return outcome;
@@ -516,7 +525,7 @@ internal sealed class AgentHost : IAgentHost
                 var stopped = ReportFor(record, new AgentRunResult { Cancelled = true }, switched, true);
                 if (agent.SessionHistory.Count > 0)
                 {
-                    Keep(scope, conversation, agentId, currentPrompt, currentComplexity, agent.SessionHistory, record.TaskStatus);
+                    Keep(scope, conversation, agentId, currentPrompt, currentComplexity, agent.SessionHistory, record.TaskStatus, discovery);
                 }
                 notify();
                 return stopped;
@@ -549,7 +558,8 @@ internal sealed class AgentHost : IAgentHost
         string prompt,
         string tier,
         IReadOnlyList<ChatMessage> history,
-        AgentTaskStatus? status)
+        AgentTaskStatus? status,
+        ToolDiscovery discovery)
     {
         if (scope?.Conversations is not { } conversations || agentId is null)
         {
@@ -558,7 +568,10 @@ internal sealed class AgentHost : IAgentHost
 
         if (conversation is null)
         {
-            conversations.Keep(new AgentConversation { Id = agentId, Prompt = prompt, Tier = tier, History = history, LastStatus = status });
+            conversations.Keep(new AgentConversation
+            {
+                Id = agentId, Prompt = prompt, Tier = tier, History = history, LastStatus = status, Discovery = discovery
+            });
             return;
         }
 
@@ -669,6 +682,7 @@ internal sealed class AgentHost : IAgentHost
     private async Task<AgentTierDecision> RouteAsync(
         string prompt,
         string? notes,
+        Func<VeniceClient, AgentOptions, ToolRegistry> buildTools,
         CancellationToken cancellationToken)
     {
         var settings = _settings();
@@ -696,8 +710,9 @@ internal sealed class AgentHost : IAgentHost
         // Мышь дана — работа в окнах не должна достаться модели, которая не видит экран: правило
         // в блок моделей, а уровням без зрения — запрет прямо в критерий Decisions.
         HashSet<string>? blind = null;
-        var access = AgentRunScope.Current?.Access ?? ChatSessionAccess.For(null, settings);
-        if (access.CanControlComputer && _computer is not null)
+        var tools = ToolDiscovery.Allowed(buildTools(venice, options).GetDefinitions(), settings);
+        var groups = ToolDiscovery.Available(ToolDiscovery.AgentGroups, tools);
+        if (ToolDiscovery.Offered(tools, ComputerTool.ToolName))
         {
             models += "\n" + AgentTierRouter.WindowsRule;
             blind = [.. Tiers.Where(tier => !CanSee(ResolveModel(tier, settings)))];
@@ -707,7 +722,7 @@ internal sealed class AgentHost : IAgentHost
         // теряет просьбу поторопиться (1.37.0-beta.8).
         return await AgentTierRouter
             .DecideAsync(venice, routerId, models, prompt, notes, reasoning, cancellationToken, blind,
-                AgentRunScope.Current?.HumanWords)
+                AgentRunScope.Current?.HumanWords, groups)
             .ConfigureAwait(false);
     }
 

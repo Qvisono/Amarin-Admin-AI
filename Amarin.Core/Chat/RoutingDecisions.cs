@@ -4,6 +4,19 @@ namespace Amarin.Core;
 
 internal static class RoutingDecisions
 {
+    internal static IReadOnlyList<string> SelectedGroups(string reply, IReadOnlyDictionary<string, string>? available)
+    {
+        if (available is not { Count: > 0 })
+        {
+            return [];
+        }
+
+        var words = reply.ToLowerInvariant().Split([' ', '\n', '\r', '\t', ','], StringSplitOptions.RemoveEmptyEntries);
+        return words.FirstOrDefault() is "fast" or "lite" or "heavy"
+            ? [.. words.Skip(1).Where(available.ContainsKey).Distinct(StringComparer.Ordinal)]
+            : [];
+    }
+
     /// <remarks>
     /// Три исхода с 1.37.0-beta.8. До этого heavy описывали почти одни угрозы, а инструкция
     /// кончалась «lite, пока не выполнены критерии heavy», и научный вопрос или исследование

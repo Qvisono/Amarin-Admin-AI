@@ -29,6 +29,8 @@ public enum AgentRunStatus
 
 public sealed class ChatSession
 {
+    internal ToolDiscovery Discovery { get; } = new(ToolRole.Chat);
+
     /// <summary>
     /// Замок на перестановку списков вне хода — варианты ответа меняют местами хвосты
     /// <see cref="Messages"/> и <see cref="ApiMessages"/>, а сериализация в фоне не должна

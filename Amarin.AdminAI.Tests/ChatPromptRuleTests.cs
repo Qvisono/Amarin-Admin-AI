@@ -40,6 +40,21 @@ public sealed partial class ChatPromptRuleTests
     public void The_chat_system_prompt_states_rules_and_quotes_no_cases(string name, string text) =>
         AssertRulesOnly(name, text);
 
+    internal static List<ITool> ChatTools(string root) =>
+    [
+        .. AppComposition.FileTools(new FileToolState()),
+        new AnalyzeTableTool(),
+        new RecognizeTextTool(),
+        new WebSearchTool((_, _) => Task.FromResult("")),
+        new FetchImageTool(),
+        new YouTubeTranscriptTool(),
+        new InitAgentTool(new AgentSlotLimiter(), null!),
+        new MessageAgentTool(new AgentSlotLimiter(), null!),
+        new AgentRefusedTool(new AgentSlotLimiter(), null!),
+        new ReadInstructionTool(new InstructionLibrary(root)),
+        new DeferredTaskTool(new DeferredBook(root))
+    ];
+
     [Fact]
     public void The_chat_tools_describe_themselves_by_rule_and_notation()
     {
@@ -47,20 +62,7 @@ public sealed partial class ChatPromptRuleTests
         Directory.CreateDirectory(root);
         try
         {
-            List<ITool> tools =
-            [
-                .. AppComposition.FileTools(new FileToolState()),
-                new AnalyzeTableTool(),
-                new RecognizeTextTool(),
-                new WebSearchTool((_, _) => Task.FromResult("")),
-                new FetchImageTool(),
-                new YouTubeTranscriptTool(),
-                new InitAgentTool(new AgentSlotLimiter(), null!),
-                new MessageAgentTool(new AgentSlotLimiter(), null!),
-                new AgentRefusedTool(new AgentSlotLimiter(), null!),
-                new ReadInstructionTool(new InstructionLibrary(root)),
-                new DeferredTaskTool(new DeferredBook(root))
-            ];
+            var tools = ChatTools(root);
 
             // Новый инструмент чата обязан попасть и сюда, иначе его описание никто не проверит.
             // Инструменты без своего переключателя (ToolCatalog.SwitchOf) — тоже.
@@ -141,7 +143,7 @@ public sealed partial class ChatPromptRuleTests
         var rules = prompt.IndexOf(ChatEngine.TaskRules, StringComparison.Ordinal);
         Assert.True(tech >= 0, "the saved tech prompt is missing");
         Assert.True(rules > tech, "the task rules must come after the saved tech prompt they override");
-        Assert.True(rules < prompt.IndexOf(ChatEngine.FileRules, StringComparison.Ordinal));
+        Assert.True(rules < prompt.IndexOf("The supplied tool list overrides", StringComparison.Ordinal));
     }
 
     [Fact]

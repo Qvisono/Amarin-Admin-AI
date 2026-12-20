@@ -19,6 +19,49 @@ public sealed class AgentConversationTests
     private readonly List<string> _bodies = [];
 
     [Fact]
+    public async Task Discovery_follows_message_agent_but_never_another_agent_in_the_chat()
+    {
+        var agents = new AgentConversations();
+        var host = Host(Settings(),
+        [
+            """
+            {"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[
+              {"id":"find","type":"function","function":{"name":"tool_search","arguments":"{\"query\":\"diagnostics\"}"}}
+            ]},"finish_reason":"tool_calls"}]}
+            """,
+            Final("[Completed] first"), Final("[Completed] neighbor"), Final("[Completed] continued")
+        ]);
+        var first = await InChat(agents, () => host.RunAsync("first", null, CancellationToken.None));
+        var other = await InChat(agents, () => host.RunAsync("neighbor", null, CancellationToken.None));
+        var message = new MessageAgentTool(new AgentSlotLimiter(), host);
+        var continued = await InChat(agents, () => message.ExecuteAsync(
+            ToolArguments.Parse("""{"agent_id":"a1","message":"continue"}""")));
+
+        Assert.Equal("Agent a1 [Completed] first", first.Output);
+        Assert.Equal("Agent a2 [Completed] neighbor", other.Output);
+        Assert.Equal("Agent a1 [Completed] continued", continued.Output);
+        Assert.Equal(4, _bodies.Count);
+        var offered = _bodies.Select(body =>
+        {
+            using var json = JsonDocument.Parse(body);
+            return json.RootElement.GetProperty("tools").EnumerateArray()
+                .Select(tool => tool.GetProperty("function").GetProperty("name").GetString()).ToList();
+        }).ToList();
+        Assert.All(offered, names =>
+        {
+            Assert.Contains("tool_search", names);
+            Assert.Contains("fetch_image", names);
+            Assert.DoesNotContain("init_agent", names);
+            Assert.DoesNotContain("read_file", names);
+        });
+        Assert.DoesNotContain("event_log", offered[0]);
+        Assert.Contains("event_log", offered[1]);
+        Assert.DoesNotContain("event_log", offered[2]);
+        Assert.Contains("event_log", offered[3]);
+        Assert.Contains("Available next round", _bodies[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Missing_report_preserves_the_agent_and_does_not_authorize_escalation()
     {
         var agents = new AgentConversations();
@@ -265,6 +308,7 @@ public sealed class AgentConversationTests
             }
         };
 
+        agent.Discovery.Open(["web"]);
         _ = await agent.ContinueAsync(
             "task-text",
             [
@@ -415,7 +459,7 @@ public sealed class AgentConversationTests
             new ConfirmationQueue(() => settings),
             new AgentRegistry())
         {
-            Route = (_, _, _) => Task.FromResult(new AgentTierDecision("lite", null)),
+            Route = (_, _, _) => Task.FromResult(new AgentTierDecision("lite", null, ["web"])),
             Http = _ => new HttpClient(handler, disposeHandler: false) { BaseAddress = new Uri("https://api.venice.ai/api/v1/") }
         };
     }

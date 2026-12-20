@@ -82,7 +82,8 @@ internal sealed partial class ChatEngine
     /// Выбранный слот: по нему берётся размышление хода. По совпадению идентификаторов его не
     /// узнать — быстрый и лёгкий слот могут стоять на одной модели с разным размышлением.
     /// </param>
-    internal sealed record RouterDecision(string ModelId, VeniceCost? Cost, string? KeyId = null, ModelSlot Slot = ModelSlot.Lite);
+    internal sealed record RouterDecision(string ModelId, VeniceCost? Cost, string? KeyId = null,
+        ModelSlot Slot = ModelSlot.Lite, IReadOnlyList<string>? Groups = null);
 
     private ReasoningChoice ReasoningOf(ModelSlot slot)
     {
@@ -111,6 +112,7 @@ internal sealed partial class ChatEngine
         // Маршрутизатор судит о трудности - значит должен знать, между кем выбирает. Блок идёт
         // последним: последний абзац промпта обещает, что модели названы ниже.
         var models = ModelBriefing.ForRouter(fastId, liteId, heavyId, _venice.ResolveModelInfo);
+        var groups = ToolDiscovery.Available(ToolDiscovery.ChatGroups, ToolsFor([]));
         var system = RouterSystemPrompt
                      + Environment.NewLine
                      + Environment.NewLine
@@ -131,7 +133,7 @@ internal sealed partial class ChatEngine
                     BuildVeniceParameters(_options),
                     cancellationToken,
                     (settings.RouterReasoning ?? new ReasoningSettings()).ToChoice(),
-                    KeyFor(SlotBinding(ModelSlot.Router, routerId)))
+                    KeyFor(SlotBinding(ModelSlot.Router, routerId)), toolGroups: groups)
                 .ConfigureAwait(false);
 
             var reply = ReasoningSplit.Split(
@@ -146,7 +148,8 @@ internal sealed partial class ChatEngine
                 _ => (ModelSlot.Lite, liteId)
             };
 
-            return new RouterDecision(modelId, response.ReportedCost(), ModelSlots.ReadKey(settings, slot), slot);
+            return new RouterDecision(modelId, response.ReportedCost(), ModelSlots.ReadKey(settings, slot), slot,
+                RoutingDecisions.SelectedGroups(reply, groups));
         }
         catch (OperationCanceledException)
         {

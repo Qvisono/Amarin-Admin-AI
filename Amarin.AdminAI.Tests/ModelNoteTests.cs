@@ -173,6 +173,8 @@ public sealed class ModelNoteTests
         };
         var session = new ChatSession { Id = "s", SelectedModelId = "grok-4-6" };
 
+        Assert.DoesNotContain(engine.ToolsFor([], session), definition => definition.Function.Name == name);
+        session.Discovery.Open(["mcp"]);
         await engine.RunTurnAsync(session, "Try the connected tool", new SilentObserver(), CancellationToken.None);
 
         Assert.True(questioned);

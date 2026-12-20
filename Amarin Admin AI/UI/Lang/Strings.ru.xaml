@@ -2028,6 +2028,7 @@
     <system:String x:Key="S.Tool.scheduled_task" xml:space="preserve">Планировщик заданий</system:String>
     <system:String x:Key="S.Tool.scrape_url" xml:space="preserve">Чтение веб-страниц</system:String>
     <system:String x:Key="S.Tool.search_web" xml:space="preserve">Поиск в интернете</system:String>
+    <system:String x:Key="S.Tool.tool_search" xml:space="preserve">Поиск инструментов</system:String>
     <system:String x:Key="S.Tool.security_status" xml:space="preserve">Защита Windows</system:String>
     <system:String x:Key="S.Tool.software_inventory" xml:space="preserve">Установленные программы</system:String>
     <system:String x:Key="S.Tool.startup_programs" xml:space="preserve">Автозагрузка</system:String>
