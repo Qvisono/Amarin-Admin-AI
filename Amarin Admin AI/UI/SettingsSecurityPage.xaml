@@ -212,10 +212,36 @@
                 <Border Style="{StaticResource SettingsGroup}">
                     <StackPanel x:Name="ChatToolRows"/>
                 </Border>
+                <Border Style="{StaticResource SettingsGroup}" Margin="0,10,0,0">
+                    <Grid Style="{StaticResource GroupRow}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{DynamicResource S.Security.CsvCache}" TextWrapping="Wrap"
+                                   VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <CheckBox x:Name="CsvCacheToggle" Grid.Column="1" Style="{StaticResource SettingsToggle}"
+                                  AutomationProperties.Name="{DynamicResource S.Security.CsvCache}"
+                                  Checked="CsvCache_Changed" Unchecked="CsvCache_Changed"/>
+                    </Grid>
+                </Border>
 
                 <TextBlock Style="{StaticResource GroupLabel}" Text="{DynamicResource S.Security.AgentGroup}"/>
                 <Border Style="{StaticResource SettingsGroup}">
                     <StackPanel x:Name="AgentToolRows"/>
+                </Border>
+                <Border Style="{StaticResource SettingsGroup}" Margin="0,10,0,0">
+                    <Grid Style="{StaticResource GroupRow}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{DynamicResource S.Security.CompactEvents}" TextWrapping="Wrap"
+                                   VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <CheckBox x:Name="CompactEventsToggle" Grid.Column="1" Style="{StaticResource SettingsToggle}"
+                                  AutomationProperties.Name="{DynamicResource S.Security.CompactEvents}"
+                                  Checked="CompactEvents_Changed" Unchecked="CompactEvents_Changed"/>
+                    </Grid>
                 </Border>
             </StackPanel>
 

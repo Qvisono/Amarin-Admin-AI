@@ -202,7 +202,10 @@ internal static partial class ExcelWriter
     private static readonly char[] Separators = ['\t', ';', ','];
 
     /// <summary>CSV или TSV: разделитель — тот, что чаще встречается в первой строке.</summary>
-    public static SheetInput FromDelimited(string text)
+    public static SheetInput FromDelimited(string text) =>
+        new("Sheet1", [.. DelimitedRows(text).Select(row => (IReadOnlyList<CellInput>)[.. row.Select(ExcelCells.Parse)])]);
+
+    internal static IEnumerable<List<string>> DelimitedRows(string text)
     {
         var lines = TextFileReader.SplitLines(text ?? "").Where(line => line.Length > 0).ToList();
         if (lines.Count == 0)
@@ -212,7 +215,7 @@ internal static partial class ExcelWriter
 
         var first = lines[0];
         var separator = Separators.OrderByDescending(c => first.Count(ch => ch == c)).First();
-        return new SheetInput("Sheet1", [.. lines.Select(line => (IReadOnlyList<CellInput>)[.. SplitDelimited(line, separator).Select(ExcelCells.Parse)])]);
+        return lines.Select(line => SplitDelimited(line, separator));
     }
 
     /// <summary>Поля строки с учётом кавычек: «"Иванов, И.",42» — два поля, а не три.</summary>

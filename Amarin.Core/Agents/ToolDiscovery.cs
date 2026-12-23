@@ -29,7 +29,7 @@ internal sealed class ToolDiscovery(ToolRole role)
 
     internal static IReadOnlyList<ToolGroup> AgentGroups { get; } =
     [
-        new("files", "folder analysis, locks, permissions", "analyze_folder", "file_locks", "permissions"),
+        new("files", "folder analysis, locks, permissions", "analyze_folder", "file_locks", "permissions", "search_content"),
         new("web", "download files, read pages, fetch images", "download_file", "scrape_url", "fetch_image"),
         new("desktop", "screenshots and clipboard", "capture_screenshot", "read_clipboard", "write_clipboard"),
         new("computer", "control windows using mouse and keyboard", "computer"),
@@ -76,7 +76,7 @@ internal sealed class ToolDiscovery(ToolRole role)
     internal static IReadOnlyDictionary<string, string> Available(
         IReadOnlyList<ToolGroup> catalog, IReadOnlyList<ToolDefinition> tools) =>
         catalog.Where(group => tools.Any(tool => group.Contains(tool.Function.Name)))
-            .ToDictionary(group => group.Id, group => group.Purpose, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(group => group.Id, group => group.Description(tools), StringComparer.OrdinalIgnoreCase);
 
     internal void Open(IEnumerable<string>? ids)
     {
@@ -186,6 +186,11 @@ internal sealed class ToolDiscovery(ToolRole role)
 
 internal sealed record ToolGroup(string Id, string Purpose, params string[] Names)
 {
+    internal string Description(IReadOnlyList<ToolDefinition> tools) =>
+        Id == "files" && ToolDiscovery.Offered(tools, "search_content")
+            ? Purpose + ", search text inside files"
+            : Purpose;
+
     internal bool Contains(string name) =>
         Id == "mcp" ? McpNames.IsMcp(name) : Names.Contains(name, StringComparer.OrdinalIgnoreCase);
 
@@ -197,7 +202,7 @@ internal sealed record ToolGroup(string Id, string Purpose, params string[] Name
             return 4;
         }
 
-        if (Purpose.Contains(word, StringComparison.OrdinalIgnoreCase))
+        if (Description(tools).Contains(word, StringComparison.OrdinalIgnoreCase))
         {
             return 2;
         }

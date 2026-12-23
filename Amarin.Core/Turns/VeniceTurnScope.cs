@@ -17,6 +17,8 @@ internal sealed class VeniceTurnContext
     private VeniceCost _total = VeniceCost.Zero;
     private VeniceCost _messageTotal = VeniceCost.Zero;
 
+    internal CsvTurnCache CsvTables { get; } = new();
+
     /// <summary>
     /// Модель, которую ход запросил. Это корень цепочки fallback, и он не меняется: без него
     /// перебор после отказа начинался бы заново с уже упавшей модели — лишний 503 на ровном месте.
@@ -140,7 +142,14 @@ internal static class VeniceTurnScope
     {
         var previous = CurrentContext.Value;
         CurrentContext.Value = context;
-        return new Popper(() => CurrentContext.Value = previous);
+        return new Popper(() =>
+        {
+            CurrentContext.Value = previous;
+            if (!ReferenceEquals(context, previous))
+            {
+                context?.CsvTables.Close();
+            }
+        });
     }
 
     /// <summary>

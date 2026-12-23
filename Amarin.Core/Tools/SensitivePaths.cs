@@ -82,12 +82,25 @@ internal static class SensitivePaths
             return false;
         }
 
+        return IsUnderProgramRoots(Candidates(path));
+    }
+
+    // Предварительная проверка имени. Перед чтением обязательно сверить его с полным
+    // путём открытого объекта и исключить ссылки во всех предках.
+    internal static bool IsProtectedNameForSearch(string path)
+    {
+        var canonical = Canonical(path);
+        return Classify(canonical) is not null || IsUnderProgramRoots([canonical]);
+    }
+
+    private static bool IsUnderProgramRoots(IEnumerable<string> candidates)
+    {
         var roots = new[] { ProgramDataRoot(), SnapshotsRoot() }
             .Where(root => !string.IsNullOrWhiteSpace(root))
             .Select(root => Canonical(root).TrimEnd('\\'))
             .ToArray();
 
-        foreach (var candidate in Candidates(path))
+        foreach (var candidate in candidates)
         {
             foreach (var root in roots)
             {

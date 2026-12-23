@@ -2011,6 +2011,9 @@
     <system:String x:Key="S.Tool.event_log" xml:space="preserve">Event logs</system:String>
     <system:String x:Key="S.Tool.fetch_image" xml:space="preserve">Images from a link</system:String>
     <system:String x:Key="S.Tool.filesystem" xml:space="preserve">Files and folders</system:String>
+    <system:String x:Key="S.Tool.search_content" xml:space="preserve">Search file contents (experimental)</system:String>
+    <system:String x:Key="S.Security.CsvCache" xml:space="preserve">Keep the parsed CSV table in memory until the reply is complete</system:String>
+    <system:String x:Key="S.Security.CompactEvents" xml:space="preserve">Group consecutive identical events in the output sent to the model (experimental)</system:String>
     <system:String x:Key="S.Tool.firewall_rules" xml:space="preserve">Firewall rules</system:String>
     <system:String x:Key="S.Tool.init_agent" xml:space="preserve">Starting the agent</system:String>
     <system:String x:Key="S.Tool.local_users" xml:space="preserve">Local users</system:String>

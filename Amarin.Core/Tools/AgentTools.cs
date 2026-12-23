@@ -20,17 +20,24 @@ internal static class AgentTools
         Func<IEnumerable<string?>>? knownSecrets = null,
         InstructionLibrary? instructions = null,
         IReadOnlyList<Instruction>? agentInstructions = null,
-        Func<AppSettings>? readSettings = null) =>
+        Func<AppSettings>? readSettings = null,
+        bool includeContentSearch = false,
+        RunPowerShellProcess? runProcess = null,
+        Func<string?>? findPwsh = null) =>
         new(
         [
             // Инструкции — только если человек открыл агенту хоть одну: без них и инструмента нет.
             .. instructions is not null && agentInstructions is { Count: > 0 }
                 ? [new ReadInstructionTool(instructions, agentInstructions)]
                 : Array.Empty<ITool>(),
-            new PowerShellTool(),
+            new PowerShellTool { RunProcess = runProcess, FindPwsh = findPwsh },
             new RegistryTool(),
             new ServiceTool(),
             new FileSystemTool(),
+            // У рецептов общий конструктор, но массовое чтение доступно только агенту.
+            .. includeContentSearch && readSettings is not null
+                ? [new SearchContentTool(readSettings)]
+                : Array.Empty<ITool>(),
             new SystemInfoTool(),
             new WebDownloadTool(downloadHttp, download, readSettings),
             new ScreenshotTool(),
@@ -41,7 +48,7 @@ internal static class AgentTools
                 venice.SearchWebAsync(query, webSearch?.Invoke(), ct)),
             new ScrapeUrlTool(venice.ScrapeUrlAsync),
             new FetchImageTool(),
-            new EventLogTool(),
+            new EventLogTool { CompactEvents = () => readSettings?.Invoke().CompactEventLog == true },
             new NetworkTool(),
             new ScheduledTaskTool(),
             new WmiTool(),

@@ -21,6 +21,19 @@ public static class Program
 {
     public static void Main(string[] args)
     {
+        if (args.Contains("--fast-tools"))
+        {
+            if (args is not ["--fast-tools", var directory, var scenario, var samples] ||
+                !int.TryParse(samples, out var count) || count <= 0)
+            {
+                Console.Error.WriteLine("--fast-tools DIRECTORY base|rtk|small|medium|large|ps-small|ps-medium|ps-large|quality|candidates|repeat|csv|csv-store SAMPLES");
+                Environment.ExitCode = 2;
+                return;
+            }
+            FastToolsLab.RunAsync(directory, scenario, count).GetAwaiter().GetResult();
+            return;
+        }
+
         // --quick — короткий прогон для проверки, что замеры вообще работают.
         var quick = args.Contains("--quick");
         var rest = args.Where(arg => arg != "--quick").ToArray();

@@ -317,7 +317,8 @@ internal sealed class AgentHost : IAgentHost
                 () => (options.Keys?.Keys.Select(key => (string?)key.Secret) ?? []).Append(options.ApiKey),
                 _instructions,
                 agentInstructions,
-                readSettings: _settings);
+                readSettings: _settings,
+                includeContentSearch: settings.ContentSearchEnabled);
             if (session is not null)
             {
                 // Инструмент — на попытку: видит ли модель снимки, зависит от модели попытки.

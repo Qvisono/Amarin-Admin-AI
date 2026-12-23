@@ -44,7 +44,7 @@ internal static class ChatToolPreview
             : output[..maxChars] + "\n… [обрезано для журнала]";
     }
 
-    internal const int ApiLimit = 12_000;
+    internal const int ApiLimit = DiagnosticView.Limit;
 
     /// <summary>
     /// Ответ агента чату уходит целиком (1.38.0-beta.4): обрезанный отчёт чат переспрашивал через
@@ -55,23 +55,31 @@ internal static class ChatToolPreview
 
     /// <summary>Модель увидит этот вывод обрезанным (D10): лента помечает такой вызов.</summary>
     public static bool IsCallTruncatedForApi(string toolName, ToolResult result) =>
-        !IsAgentReport(toolName) && IsTruncatedForApi(result);
+        !IsAgentReport(toolName) && (DiagnosticView.For(toolName, result)?.Truncated ?? IsTruncatedForApi(result));
 
     public static bool IsTruncatedForApi(ToolResult result) =>
         (result.Success ? result.Output?.Length ?? 0 : (result.Output?.Length ?? 0) + "ERROR: ".Length) > ApiLimit;
 
     public static string FormatCallForApi(string toolName, ToolResult result) =>
-        IsAgentReport(toolName) ? Text(result) : FormatForApi(result);
+        IsAgentReport(toolName) ? Text(result) : FormatForApi(result, toolName);
 
     private static string Text(ToolResult result) => result.Success ? result.Output : $"ERROR: {result.Output}";
 
-    public static string FormatForApi(ToolResult result)
+    public static string FormatForApi(ToolResult result, string toolName = "", bool agent = false)
     {
+        if (DiagnosticView.For(toolName, result) is { } view)
+        {
+            return view.Text;
+        }
         const int maxChars = ApiLimit;
         var output = Text(result);
+        if (toolName == "event_log" && !result.HasImages && !result.HasFiles)
+        {
+            return DiagnosticView.Ends(output, maxChars);
+        }
         return output.Length <= maxChars
             ? output
-            : output[..maxChars] + "\n... [обрезано для контекста API]";
+            : output[..maxChars] + (agent ? "\n... [truncated for the API context]" : "\n... [обрезано для контекста API]");
     }
 
     private static string ToSingleLine(string text, int maxLength)

@@ -847,6 +847,8 @@ public sealed class DataBundleImporter
             // Браузер агента и загрузка с любого сайта (1.37.0) — по тому же правилу: первое
             // отдаёт страницы провайдеру модели, второе выключает белый список загрузок.
             incoming.AgentBrowser = false;
+            incoming.ContentSearchEnabled = false;
+            incoming.CompactEventLog = false;
             incoming.DownloadAnySite = false;
             store.Save(incoming);
             state.SettingsChanged = true;
@@ -866,6 +868,9 @@ public sealed class DataBundleImporter
         // Выключенные инструменты — та же защита: архив с чужой машины не должен молча включить
         // то, что здесь выключили.
         incoming.DisabledTools = mine.DisabledTools;
+        incoming.ContentSearchEnabled = mine.ContentSearchEnabled;
+        incoming.CompactEventLog = mine.CompactEventLog;
+        incoming.DisableCsvTurnCache = mine.DisableCsvTurnCache;
 
         // Шифрование на диске и автоблокировка — тоже защита этой машины: чужой архив не должен
         // молча выключить ни то, ни другое.

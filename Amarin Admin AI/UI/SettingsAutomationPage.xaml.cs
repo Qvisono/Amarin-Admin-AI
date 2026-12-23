@@ -311,7 +311,7 @@ public partial class SettingsAutomationPage : UserControl
             return Loc.Get("S.Recipe.NeedName");
         }
 
-        if (!ToolCatalog.All.Contains(tool.Trim(), StringComparer.OrdinalIgnoreCase))
+        if (!ToolCatalog.RecipeTools.Contains(tool.Trim(), StringComparer.OrdinalIgnoreCase))
         {
             return Loc.Format("S.Recipe.UnknownTool", tool.Trim());
         }
@@ -339,7 +339,7 @@ public partial class SettingsAutomationPage : UserControl
         }
 
         _editing.Name = NameBox.Text.Trim();
-        _editing.Tool = ToolCatalog.All.First(tool => tool.Equals(ToolBox.Text.Trim(), StringComparison.OrdinalIgnoreCase));
+        _editing.Tool = ToolCatalog.RecipeTools.First(tool => tool.Equals(ToolBox.Text.Trim(), StringComparison.OrdinalIgnoreCase));
         _editing.Description = DescriptionBox.Text.Trim();
         _editing.Arguments = ArgumentsBox.Text;
         _editing.Parameters = _defaults.Select(value => new RecipeParameter(value.Name, value.Value)).ToList();

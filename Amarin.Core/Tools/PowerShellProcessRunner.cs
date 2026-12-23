@@ -3,6 +3,10 @@ using System.Text;
 
 namespace Amarin.Tools;
 
+internal delegate Task<ToolResult> RunPowerShellProcess(
+    string command, int timeoutSeconds, CancellationToken cancellationToken,
+    int maxStdout, int maxStderr, bool longOperation, string? input, string executable);
+
 internal static class PowerShellProcessRunner
 {
     /// <summary>Потолок обычного вызова PowerShell.</summary>

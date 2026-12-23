@@ -37,6 +37,7 @@ public sealed class ToolDiscoveryRequestTests(ITestOutputHelper output)
         Assert.Contains("FILES AND DOCUMENTS", SystemText(expanded), StringComparison.Ordinal);
         Assert.True(SystemText(small).Length < SystemText(expanded).Length);
         Assert.True(Names(small).Length < Names(expanded).Length);
+        FastToolsCapture.Save("chat-base-expanded", requests);
         foreach (var request in requests)
         {
             output.WriteLine($"Tools {Names(request).Length}, system characters {SystemText(request).Length}, tool JSON characters {request.GetProperty("tools").GetRawText().Length}");
@@ -111,11 +112,85 @@ public sealed class ToolDiscoveryRequestTests(ITestOutputHelper output)
         var other = new ChatSession { Id = "two", SelectedModelId = "grok-4-6" };
         await engine.RunTurnAsync(other, "hello", SilentTurnObserver.Instance, CancellationToken.None);
         Assert.DoesNotContain("fetch_image", Names(requests[^1]));
+        FastToolsCapture.Save("chat-discovery", requests);
 
         settings.DisabledTools = ["fetch_image"];
         await engine.RunTurnAsync(first, "again", SilentTurnObserver.Instance, CancellationToken.None);
         Assert.DoesNotContain("fetch_image", Names(requests[^1]));
         Assert.DoesNotContain("IMAGES", SystemText(requests[^1]), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Csv_cache_preserves_chat_requests_across_discovery_reuse_and_replacement()
+    {
+        var directory = Directory.CreateTempSubdirectory("amarin-chat-csv-");
+        var path = Path.Combine(directory.FullName, "sales.csv");
+        try
+        {
+            var baseline = await RunAsync(false);
+            Assert.Equal(baseline, await RunAsync(true));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+
+        async Task<string> RunAsync(bool enabled)
+        {
+            const string data = "Region;Amount\r\nNorth;1\r\nSouth;2\r\nNorth;3\r\n";
+            File.WriteAllText(path, data, Encoding.UTF8);
+            var timestamp = File.GetLastWriteTimeUtc(path);
+            var requests = new List<JsonElement>();
+            using var http = new HttpClient(new Handler(body =>
+            {
+                requests.Add(body);
+                if (requests.Count == 4)
+                {
+                    File.WriteAllText(path, data.Replace("North;3", "North;8", StringComparison.Ordinal), Encoding.UTF8);
+                    File.SetLastWriteTimeUtc(path, timestamp);
+                }
+                return requests.Count switch
+                {
+                    1 => Call("tool_search", new { query = "documents" }),
+                    2 or 3 or 4 => Call("analyze_table", new
+                    {
+                        path,
+                        filter = new[] { new { column = "Region", op = "eq", value = requests.Count == 3 ? "South" : "North" } },
+                        aggregate = new[] { new { column = "Amount", fn = "sum" } }
+                    }),
+                    _ => Final()
+                };
+            }));
+            var settings = AppSettings.CreateDefault();
+            settings.ApprovalMode = ApprovalMode.ReadOnly;
+            var turns = new List<VeniceTurnContext?>();
+            var tool = new AnalyzeTableTool
+            {
+                CacheEnabled = () =>
+                {
+                    turns.Add(VeniceTurnScope.Current);
+                    return enabled;
+                }
+            };
+            var session = new ChatSession { Id = "csv", SelectedModelId = "grok-4-6" };
+            var engine = Chat(http, settings, [tool]);
+            await engine.RunTurnAsync(session, "Compare the regions", SilentTurnObserver.Instance, CancellationToken.None);
+
+            Assert.Equal(5, requests.Count);
+            Assert.DoesNotContain(tool.Name, Names(requests[0]));
+            Assert.Contains(tool.Name, Names(requests[1]));
+            Assert.Equal(3, turns.Count);
+            Assert.NotNull(turns[0]);
+            Assert.All(turns, turn => Assert.Same(turns[0], turn));
+            var answers = requests[^1].GetProperty("messages").EnumerateArray()
+                .Where(m => m.GetProperty("role").GetString() == "tool")
+                .Select(m => m.GetProperty("content").ToString()).ToArray();
+            Assert.Equal(4, answers.Length);
+            Assert.Contains("| 4 |", answers[1], StringComparison.Ordinal);
+            Assert.Contains("| 2 |", answers[2], StringComparison.Ordinal);
+            Assert.Contains("| 9 |", answers[3], StringComparison.Ordinal);
+            return FastToolsCapture.Normalize(requests);
+        }
     }
 
     [Fact]
@@ -147,6 +222,7 @@ public sealed class ToolDiscoveryRequestTests(ITestOutputHelper output)
         Assert.Contains("fetch_image", Names(requests[1]));
         Assert.DoesNotContain("analyze_table", Names(requests[1]));
         Assert.DoesNotContain("run_powershell", Names(requests[1]));
+        FastToolsCapture.Save("chat-router", requests);
         Assert.Contains("IMAGES", SystemText(requests[1]), StringComparison.Ordinal);
     }
 

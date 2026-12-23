@@ -2011,6 +2011,9 @@
     <system:String x:Key="S.Tool.event_log" xml:space="preserve">Журналы событий</system:String>
     <system:String x:Key="S.Tool.fetch_image" xml:space="preserve">Картинки по ссылке</system:String>
     <system:String x:Key="S.Tool.filesystem" xml:space="preserve">Файлы и папки</system:String>
+    <system:String x:Key="S.Tool.search_content" xml:space="preserve">Поиск текста в файлах (эксперимент)</system:String>
+    <system:String x:Key="S.Security.CsvCache" xml:space="preserve">Хранить разобранную таблицу CSV в памяти до конца ответа</system:String>
+    <system:String x:Key="S.Security.CompactEvents" xml:space="preserve">Группировать одинаковые события подряд в ответе модели (эксперимент)</system:String>
     <system:String x:Key="S.Tool.firewall_rules" xml:space="preserve">Правила брандмауэра</system:String>
     <system:String x:Key="S.Tool.init_agent" xml:space="preserve">Запуск агента</system:String>
     <system:String x:Key="S.Tool.local_users" xml:space="preserve">Локальные пользователи</system:String>

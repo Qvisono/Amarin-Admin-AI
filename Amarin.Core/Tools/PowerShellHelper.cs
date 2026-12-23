@@ -34,23 +34,28 @@ internal static partial class PowerShellHelper
     /// <see cref="Core.ExecutionTarget"/>. Решается в одном месте, чтобы ни один инструмент на
     /// PowerShell не прошёл мимо цели.
     /// </summary>
-    private static Task<ToolResult> RunOnTargetAsync(
+    internal static Task<ToolResult> RunOnTargetAsync(
         string script,
         int timeoutSeconds,
         CancellationToken cancellationToken,
         int maxOutput,
-        bool longOperation)
+        bool longOperation,
+        bool wrapLocal = true,
+        RunPowerShellProcess? runProcess = null,
+        Func<string?>? findPwsh = null)
     {
+        runProcess ??= PowerShellProcessRunner.RunAsync;
         if (Core.ExecutionTarget.Current is not { } machine)
         {
-            return PowerShellProcessRunner.RunAsync(WrapScript(script), timeoutSeconds, cancellationToken, maxOutput,
-                maxOutput / 2, longOperation);
+            return runProcess(wrapLocal ? WrapScript(script) : script, timeoutSeconds, cancellationToken,
+                maxOutput, maxOutput / 2, longOperation, null, "powershell.exe");
         }
 
         var executable = "powershell.exe";
         if (machine.Method == Core.RemoteMethod.Ssh)
         {
-            if (Core.RemoteScript.FindPwsh() is not { } pwsh)
+            findPwsh ??= Core.RemoteScript.FindPwsh;
+            if (findPwsh() is not { } pwsh)
             {
                 return Task.FromResult(ToolResult.Fail(Core.Loc.Get("S.Remote.NoPwsh")));
             }
@@ -58,7 +63,7 @@ internal static partial class PowerShellHelper
             executable = pwsh;
         }
 
-        return PowerShellProcessRunner.RunAsync(
+        return runProcess(
             WrapScript(Core.RemoteScript.Wrap(script, machine)),
             timeoutSeconds,
             cancellationToken,
@@ -215,7 +220,7 @@ internal static partial class PowerShellHelper
         }
 
         var text = result.ToString().TrimEnd();
-        return success ? ToolResult.Ok(text) : ToolResult.Fail(text);
+        return DiagnosticView.Shell(new ToolResult(success, text), exitCode, stdout, reportStderr, maxStdout, maxStderr);
     }
 
     /// <summary>

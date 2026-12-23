@@ -38,6 +38,51 @@ public sealed class RemoteMachineTests : IDisposable
 
     private static JsonElement Args(object value) => JsonSerializer.SerializeToElement(value);
 
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData(RemoteMethod.WinRm, false)]
+    [InlineData(RemoteMethod.Ssh, true)]
+    [InlineData(RemoteMethod.Ssh, false)]
+    public async Task Registered_shell_runs_once_on_the_selected_target_or_refuses(RemoteMethod? method, bool hasPwsh)
+    {
+        var target = method.HasValue ? WinRm() : null;
+        if (target is not null)
+        {
+            target.Method = method!.Value;
+        }
+
+        using var scope = ExecutionTarget.Push(target);
+        using var http = new HttpClient();
+        const string script = "Write-Output 'probe-цель'";
+        const string pwsh = @"C:\Test\pwsh.exe";
+        var calls = new List<(string Script, string? Input, string Exe)>();
+        var registry = AgentTools.Create(new VeniceClient(http, new AgentOptions { ApiKey = "test" }),
+            http, new DownloadOptions(), findPwsh: () => hasPwsh ? pwsh : null,
+            runProcess: (command, seconds, token, stdout, stderr, longOperation, input, exe) =>
+            {
+                Assert.Equal(17, seconds);
+                Assert.Equal((32_000, 16_000, false), (stdout, stderr, longOperation));
+                calls.Add((command, input, exe));
+                return Task.FromResult(ToolResult.Ok("probe"));
+            });
+        var check = ToolGate.Check("run_powershell", Args(new { command = script, timeout_seconds = 17 }), new AppSettings());
+        Assert.Null(check.Refusal);
+        var result = await registry.ExecuteAsync("run_powershell", check.Arguments);
+        if (method == RemoteMethod.Ssh && !hasPwsh)
+        {
+            Assert.False(result.Success);
+            Assert.Empty(calls);
+            return;
+        }
+
+        Assert.True(result.Success);
+        var launched = Assert.Single(calls);
+        Assert.Equal(method == RemoteMethod.Ssh ? pwsh : "powershell.exe", launched.Exe);
+        Assert.Equal(method == RemoteMethod.WinRm ? "Secret-Pass-42" : null, launched.Input);
+        Assert.Equal(target is null ? script : PowerShellHelper.WrapScript(RemoteScript.Wrap(script, target)), launched.Script);
+        Assert.DoesNotContain("Secret-Pass-42", launched.Script, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_script_travels_inside_as_base64_and_the_password_does_not_travel_at_all()
     {

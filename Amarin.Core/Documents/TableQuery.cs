@@ -87,10 +87,87 @@ internal static class TableQuery
         }
 
         var width = rows.Max(row => row.Count);
-        var header = Enumerable.Range(0, width)
-            .Select(column => column < rows[0].Count && rows[0][column].Trim().Length > 0 ? rows[0][column].Trim() : CellAddress.ColumnName(column + 1))
-            .ToList();
+        var header = Header(rows[0], width);
         return new TableData(header, [.. rows.Skip(1).Select(row => (IReadOnlyList<string>)[.. Enumerable.Range(0, width).Select(column => column < row.Count ? row[column].Trim() : "")])]);
+    }
+
+    private static List<string> Header(IReadOnlyList<string> first, int width) =>
+        Enumerable.Range(0, width)
+            .Select(column => column < first.Count && first[column].Trim().Length > 0 ? first[column].Trim() : CellAddress.ColumnName(column + 1))
+            .ToList();
+
+    internal static TableData LoadCsvSnapshot(string path, byte[] bytes, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var source = new DocumentSource(path, bytes);
+        if (DocumentKinds.Of(source) != DocumentKind.Text)
+        {
+            return Load(source, null);
+        }
+        var text = TextFileReader.Decode(bytes).Text;
+        // Разделители, кавычки и типы ячеек разбирает тот же код, что для Excel.
+        // Для запросов нужен только текст, поэтому не строим промежуточный лист.
+        var rows = new List<IReadOnlyList<string>>();
+        string[]? first = null;
+        var width = 0;
+        foreach (var fields in ExcelWriter.DelimitedRows(text))
+        {
+            token.ThrowIfCancellationRequested();
+            var row = new string[fields.Count];
+            var filled = false;
+            for (var i = 0; i < fields.Count; i++)
+            {
+                row[i] = ExcelCells.Parse(fields[i]).Text.Trim();
+                filled |= row[i].Length != 0;
+            }
+            if (!filled)
+            {
+                continue;
+            }
+            width = Math.Max(width, row.Length);
+            if (first is null)
+            {
+                first = row;
+            }
+            else
+            {
+                rows.Add(row);
+            }
+        }
+        if (first is null)
+        {
+            throw new DocumentException("The table is empty.");
+        }
+
+        // Ширина определяется по всем непустым строкам, включая последнюю.
+        for (var i = 0; i < rows.Count; i++)
+        {
+            if (rows[i].Count < width)
+            {
+                token.ThrowIfCancellationRequested();
+                rows[i] = new PaddedRow(rows[i], width);
+            }
+        }
+        return new TableData(Header(first, width), rows);
+    }
+
+    // Одна широкая строка не должна раздувать каждую короткую до её размера в памяти.
+    private sealed class PaddedRow(IReadOnlyList<string> fields, int width) : IReadOnlyList<string>
+    {
+        public int Count => width;
+
+        public string this[int index] => index < fields.Count ? fields[index]
+            : index < width ? "" : throw new ArgumentOutOfRangeException(nameof(index));
+
+        public IEnumerator<string> GetEnumerator()
+        {
+            for (var i = 0; i < width; i++)
+            {
+                yield return this[i];
+            }
+        }
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     public static TableResult Run(TableData table, TableRequest request)

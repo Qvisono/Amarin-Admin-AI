@@ -30,6 +30,9 @@ public sealed class DataBundleCoverageTests
         nameof(AppSettings.ApprovalMode),
         nameof(AppSettings.SynGuardEnabled),
         nameof(AppSettings.DisabledTools),
+        nameof(AppSettings.ContentSearchEnabled),
+        nameof(AppSettings.CompactEventLog),
+        nameof(AppSettings.DisableCsvTurnCache),
         nameof(AppSettings.EncryptChats),
         nameof(AppSettings.AutoLockMinutes),
 
@@ -140,6 +143,12 @@ public sealed class DataBundleCoverageTests
             Assert.True(original.AgentBrowser);
             Assert.False(restored.AgentBrowser);
             restored.AgentBrowser = original.AgentBrowser;
+            Assert.True(original.ContentSearchEnabled);
+            Assert.False(restored.ContentSearchEnabled);
+            restored.ContentSearchEnabled = original.ContentSearchEnabled;
+            Assert.True(original.CompactEventLog);
+            Assert.False(restored.CompactEventLog);
+            restored.CompactEventLog = original.CompactEventLog;
             Assert.True(original.DownloadAnySite);
             Assert.False(restored.DownloadAnySite);
             restored.DownloadAnySite = original.DownloadAnySite;

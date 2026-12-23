@@ -4,7 +4,7 @@ namespace Amarin.Core;
 
 internal static class ApiContextLimiter
 {
-    private const int MaxToolContentChars = 12_000;
+    private const int MaxToolContentChars = ChatToolPreview.ApiLimit;
 
     public static List<ChatMessage> Prepare(IReadOnlyList<ChatMessage> messages)
     {

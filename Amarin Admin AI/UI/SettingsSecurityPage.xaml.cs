@@ -87,6 +87,10 @@ public partial class SettingsSecurityPage : UserControl
             }
 
             ShowToolsSummary(settings);
+            CompactEventsToggle.IsChecked = settings.CompactEventLog;
+            CompactEventsToggle.IsEnabled = !ToolGate.IsDisabled(settings, "event_log");
+            CsvCacheToggle.IsChecked = !settings.DisableCsvTurnCache;
+            CsvCacheToggle.IsEnabled = !ToolGate.IsDisabled(settings, "analyze_table");
 
             foreach (var toggle in PlanToggles)
             {
@@ -132,12 +136,14 @@ public partial class SettingsSecurityPage : UserControl
 
             foreach (var (tool, toggle) in _toolToggles)
             {
-                if (policy.DisablesTool(tool))
+                var disabled = ToolGate.DisabledByPolicy(policy, tool) ||
+                    (tool == "search_content" && ToolGate.IsDisabled(settings, "filesystem"));
+                if (disabled)
                 {
                     toggle.IsChecked = false;
                 }
 
-                toggle.IsEnabled = !policy.DisablesTool(tool);
+                toggle.IsEnabled = !disabled;
             }
 
             ComputerControlToggle.IsChecked = settings.ComputerControl && !policy.DisableComputerControl;
@@ -385,7 +391,11 @@ public partial class SettingsSecurityPage : UserControl
         var settings = _services.Settings;
         var disabled = settings.DisabledTools ?? [];
         disabled.RemoveAll(name => string.Equals(name, tool, StringComparison.OrdinalIgnoreCase));
-        if (toggle.IsChecked != true)
+        if (tool == "search_content")
+        {
+            settings.ContentSearchEnabled = toggle.IsChecked == true;
+        }
+        else if (toggle.IsChecked != true)
         {
             disabled.Add(tool);
         }
@@ -393,6 +403,11 @@ public partial class SettingsSecurityPage : UserControl
         // Пустой список — null: старый settings.json и новый с выключенным ничем пишутся одинаково.
         settings.DisabledTools = disabled.Count == 0 ? null : disabled;
         _services.SettingsStore.Save(settings);
+        if (tool is "filesystem" or "event_log" or "analyze_table")
+        {
+            Load(settings);
+            return;
+        }
         ShowToolsSummary(settings);
     }
 
@@ -406,6 +421,26 @@ public partial class SettingsSecurityPage : UserControl
         _services.Settings.DisabledTools = null;
         _services.SettingsStore.Save(_services.Settings);
         Load(_services.Settings);
+    }
+
+    private void CsvCache_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading || _services is null)
+        {
+            return;
+        }
+        _services.Settings.DisableCsvTurnCache = CsvCacheToggle.IsChecked != true;
+        _services.SettingsStore.Save(_services.Settings);
+    }
+
+    private void CompactEvents_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading || _services is null)
+        {
+            return;
+        }
+        _services.Settings.CompactEventLog = CompactEventsToggle.IsChecked == true;
+        _services.SettingsStore.Save(_services.Settings);
     }
 
     private void EnsureToolRows()

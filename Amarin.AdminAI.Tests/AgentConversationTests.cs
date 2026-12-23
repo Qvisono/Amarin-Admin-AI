@@ -19,6 +19,72 @@ public sealed class AgentConversationTests
     private readonly List<string> _bodies = [];
 
     [Fact]
+    public async Task Opt_in_content_search_opens_only_next_round_and_does_not_change_the_agent_system_text()
+    {
+        var settings = Settings();
+        var agents = new AgentConversations();
+        var before = Host(settings, [Final("[Completed] first")]);
+        await InChat(agents, () => before.RunAsync("search", null, CancellationToken.None));
+        settings.ContentSearchEnabled = true;
+        var after = Host(settings,
+        [
+            """
+            {"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[
+              {"id":"find","type":"function","function":{"name":"tool_search","arguments":"{\"query\":\"search_content\"}"}},
+              {"id":"early","type":"function","function":{"name":"search_content","arguments":"{}"}}
+            ]},"finish_reason":"tool_calls"}]}
+            """,
+            Final("[Completed] found")
+        ]);
+        await InChat(agents, () => after.RunAsync("search", null, CancellationToken.None));
+        Assert.Equal(3, _bodies.Count);
+        var requests = _bodies.Select(body => JsonSerializer.Deserialize<JsonElement>(body)).ToArray();
+        var system = requests[0].GetProperty("messages")[0].GetProperty("content").ToString();
+        Assert.All(requests, body => Assert.Equal(system, body.GetProperty("messages")[0].GetProperty("content").ToString()));
+        Assert.DoesNotContain("search text inside files", _bodies[0]);
+        Assert.Contains("search text inside files", _bodies[1]);
+        Assert.DoesNotContain("search_content", requests[1].GetProperty("tools").ToString());
+        Assert.Contains("search_content", requests[2].GetProperty("tools").ToString());
+        Assert.Contains(ToolDiscovery.HiddenReply, requests[2].GetProperty("messages").ToString());
+        FastToolsCapture.Save("agent-content-search", requests);
+    }
+
+    [Fact]
+    public async Task Agent_can_use_search_content_after_discovery_and_receive_the_matching_line()
+    {
+        var settings = Settings();
+        settings.ContentSearchEnabled = true;
+        settings.ApprovalMode = ApprovalMode.ReadOnly;
+        var folder = Directory.CreateTempSubdirectory("amarin-agent-search-");
+        try
+        {
+            File.WriteAllText(Path.Combine(folder.FullName, "sample.txt"), "start\nneedle 794");
+            var args = JsonSerializer.Serialize(new { path = folder.FullName, text = "needle" });
+            var host = Host(settings,
+            [
+                """
+                {"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[
+                  {"id":"find","type":"function","function":{"name":"tool_search","arguments":"{\"query\":\"search_content\"}"}}
+                ]},"finish_reason":"tool_calls"}]}
+                """,
+                """{"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"id":"read","type":"function","function":{"name":"search_content","arguments":""" +
+                JsonSerializer.Serialize(args) + """}}]},"finish_reason":"tool_calls"}]}""",
+                Final("[Completed] found")
+            ]);
+            await InChat(new AgentConversations(), () => host.RunAsync("search", null, CancellationToken.None));
+            Assert.Equal(3, _bodies.Count);
+            var messages = JsonSerializer.Deserialize<JsonElement>(_bodies[2]).GetProperty("messages");
+            var result = messages.EnumerateArray().Last();
+            Assert.Equal("tool", result.GetProperty("role").GetString());
+            Assert.Contains("sample.txt:2\n> needle 794", result.GetProperty("content").GetString());
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task Discovery_follows_message_agent_but_never_another_agent_in_the_chat()
     {
         var agents = new AgentConversations();
@@ -59,6 +125,7 @@ public sealed class AgentConversationTests
         Assert.DoesNotContain("event_log", offered[2]);
         Assert.Contains("event_log", offered[3]);
         Assert.Contains("Available next round", _bodies[1], StringComparison.Ordinal);
+        FastToolsCapture.Save("agent-discovery", _bodies.Select(body => JsonSerializer.Deserialize<JsonElement>(body)));
     }
 
     [Fact]

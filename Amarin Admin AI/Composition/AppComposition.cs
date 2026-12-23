@@ -189,7 +189,7 @@ internal static class AppComposition
         var chatTools = new ToolRegistry(
         [
             .. FileTools(fileState),
-            new AnalyzeTableTool(),
+            new AnalyzeTableTool { CacheEnabled = () => !ReadSettings().DisableCsvTurnCache },
             new RecognizeTextTool(),
             new WebSearchTool((query, ct) =>
                 venice.SearchWebAsync(query, ModelSlots.WebSearch(ReadSettings()), ct)),

@@ -9,6 +9,8 @@ namespace Amarin.Tools;
 [SupportedOSPlatform("windows")]
 public sealed class EventLogTool : ITool
 {
+    internal Func<bool>? CompactEvents { get; init; }
+
     public string Name => "event_log";
     public string Description =>
         "Read Windows Event Logs via Get-WinEvent: list logs, query events, or use presets for common diagnostics.";
@@ -64,6 +66,7 @@ public sealed class EventLogTool : ITool
     {
         try
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (!arguments.TryGetProperty("action", out var actionProp))
             {
                 return Task.FromResult(ToolResult.Fail("Missing required parameter: action"));
@@ -73,11 +76,11 @@ public sealed class EventLogTool : ITool
             return action switch
             {
                 "list_logs" => Task.FromResult(ListLogs()),
-                "read" => Task.FromResult(ReadEvents(arguments)),
+                "read" => Task.FromResult(ReadEvents(arguments, CompactEvents?.Invoke() == true, cancellationToken)),
                 _ => Task.FromResult(ToolResult.Fail($"Unknown action: {action}"))
             };
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             return Task.FromResult(ToolResult.Fail($"Event log error: {ex.Message}"));
         }
@@ -130,7 +133,7 @@ public sealed class EventLogTool : ITool
         return ToolResult.Ok(sb.ToString().TrimEnd());
     }
 
-    private static ToolResult ReadEvents(JsonElement arguments)
+    private static ToolResult ReadEvents(JsonElement arguments, bool compact, CancellationToken token)
     {
         var (logName, hours, level, maxEvents) = ResolveQuery(arguments);
         int? eventId = arguments.TryGetProperty("event_id", out var idProp) && idProp.TryGetInt32(out var id)
@@ -163,8 +166,7 @@ public sealed class EventLogTool : ITool
 
         xpath.Append("]]");
 
-        var sb = new StringBuilder();
-        var found = 0;
+        var entries = new List<EventLogPreview.Entry>(maxEvents);
         try
         {
             var query = new EventLogQuery(logName, PathType.LogName, xpath.ToString())
@@ -172,30 +174,27 @@ public sealed class EventLogTool : ITool
                 ReverseDirection = true
             };
             using var reader = new EventLogReader(query);
-            for (var record = reader.ReadEvent(); record is not null && found < maxEvents; record = reader.ReadEvent())
+            while (entries.Count < maxEvents)
             {
-                using (record)
+                token.ThrowIfCancellationRequested();
+                using var record = reader.ReadEvent();
+                if (record is null)
                 {
-                    var provider = record.ProviderName ?? "";
-                    if (!string.IsNullOrWhiteSpace(sourceFilter) &&
-                        provider.IndexOf(sourceFilter, StringComparison.OrdinalIgnoreCase) < 0)
-                    {
-                        continue;
-                    }
-
-                    var time = record.TimeCreated?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") ?? "-";
-                    var levelName = record.LevelDisplayName ?? record.Level?.ToString() ?? "";
-                    sb.AppendLine($"[{time}] {levelName} | ID {record.Id} | {provider}");
-
-                    var message = SafeMessage(record);
-                    if (!string.IsNullOrWhiteSpace(message))
-                    {
-                        sb.AppendLine(message);
-                    }
-
-                    sb.AppendLine();
-                    found++;
+                    break;
                 }
+                var provider = record.ProviderName ?? "";
+                if (!string.IsNullOrWhiteSpace(sourceFilter) &&
+                    provider.IndexOf(sourceFilter, StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    continue;
+                }
+
+                var timestamp = record.TimeCreated;
+                var time = timestamp?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") ?? "-";
+                var levelName = record.LevelDisplayName ?? record.Level?.ToString() ?? "";
+                var (message, incomplete, original) = SafeMessage(record);
+                compact &= original is not null && timestamp is not null;
+                entries.Add(new(time, levelName, record.Id, provider, message, incomplete, timestamp, original));
             }
         }
         catch (EventLogNotFoundException)
@@ -208,28 +207,32 @@ public sealed class EventLogTool : ITool
         }
         catch (EventLogException ex)
         {
-            return ToolResult.Ok($"Событий не найдено в {logName} за последние {hours} ч. ({ex.Message})");
+            return ToolResult.Fail($"Event log query failed for {logName}. Check the log and access rights. {ex.Message}");
         }
 
-        if (found == 0)
+        token.ThrowIfCancellationRequested();
+        if (entries.Count == 0)
         {
             return ToolResult.Ok($"Событий не найдено в {logName} за последние {hours} ч.");
         }
 
-        return ToolResult.Ok(sb.ToString().TrimEnd());
+        return EventLogPreview.Format(entries, compact, token);
     }
 
-    private static string SafeMessage(EventRecord record)
+    private static (string Message, bool Incomplete, string? Original) SafeMessage(EventRecord record)
     {
         try
         {
-            var raw = record.FormatDescription() ?? "";
-            raw = string.Join(' ', raw.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-            return raw.Length <= 300 ? raw : raw[..300];
+            var original = record.FormatDescription() ?? "";
+            var raw = string.Join(' ', original.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            // Разное форматирование и доли секунды могут исчезнуть из отображаемого текста.
+            // Слишком длинные оригиналы не удерживаем и не группируем.
+            return (DiagnosticView.Ends(raw, 300), raw.Length > 300,
+                original.Length <= 4096 ? original : null);
         }
         catch
         {
-            return "";
+            return ("[description unavailable]", true, null);
         }
     }
 

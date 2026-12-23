@@ -44,6 +44,9 @@ public sealed record ToolResult(
     InstructionRef? Instruction = null,
     Amarin.Core.DeferredRef? Deferred = null)
 {
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal DiagnosticView? Diagnostic { get; init; }
+
     public static ToolResult Ok(string output) => new(true, output);
     public static ToolResult Fail(string output) => new(false, output);
 

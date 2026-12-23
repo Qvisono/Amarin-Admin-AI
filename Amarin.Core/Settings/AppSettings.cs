@@ -179,6 +179,15 @@ public sealed class AppSettings : IJsonOnDeserializing
     /// </summary>
     public List<string>? DisabledTools { get; set; }
 
+    /// <summary>Пилот поиска внутри файлов. Для новых и старых профилей требуется явное включение.</summary>
+    public bool ContentSearchEnabled { get; set; }
+
+    /// <summary>Сводить точные соседние повторы в представлении журнала событий для модели.</summary>
+    public bool CompactEventLog { get; set; }
+
+    /// <summary>Отключить повторное использование разобранной таблицы в пределах хода.</summary>
+    public bool DisableCsvTurnCache { get; set; }
+
     /// <summary>
     /// Хранить переписки, их опись и новые строки журнала аудита зашифрованными DPAPI на
     /// текущего пользователя Windows (<see cref="AtRestCipher"/>). Выключено по умолчанию:

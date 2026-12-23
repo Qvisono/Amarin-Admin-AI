@@ -31,7 +31,7 @@ internal static class ToolEffects
     {
         "read_clipboard", "fetch_image", "analyze_folder", "init_agent", "read_file",
         "read_instruction", "scrape_url", "capture_screenshot", "system_info", "search_web", "wmi_query",
-        "youtube_transcript", "tool_search",
+        "youtube_transcript", "tool_search", "search_content",
 
         // Анализ таблицы и распознавание текста только читают файл, какой бы долгой ни была работа.
         "analyze_table", "recognize_text",

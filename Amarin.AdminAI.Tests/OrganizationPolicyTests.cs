@@ -137,6 +137,16 @@ public sealed class OrganizationPolicyTests : IDisposable
     }
 
     [Fact]
+    public void Filesystem_policy_also_blocks_the_experimental_search()
+    {
+        OrganizationPolicy.Current = new OrganizationPolicy { DisabledTools = ["filesystem"] };
+        var settings = new AppSettings { ContentSearchEnabled = true };
+        Assert.Empty(ToolGate.WithoutDisabled([Definition("search_content")], settings));
+        Assert.Equal(Loc.Format("S.Gate.DisabledPolicy", "search_content"),
+            ToolGate.Check("search_content", Args(new { text = "word" }), settings).Refusal);
+    }
+
+    [Fact]
     public void The_mouse_is_allowed_only_with_the_switch_and_without_the_ban()
     {
         var on = new AppSettings { ComputerControl = true };

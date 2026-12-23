@@ -14,6 +14,8 @@ namespace Amarin.Tools;
 /// </remarks>
 public sealed class AnalyzeTableTool : ITool
 {
+    internal Func<bool>? CacheEnabled { get; init; }
+
     public string Name => "analyze_table";
 
     public string Description =>
@@ -85,10 +87,17 @@ public sealed class AnalyzeTableTool : ITool
         """);
 
     public Task<ToolResult> ExecuteAsync(JsonElement arguments, CancellationToken cancellationToken = default) =>
-        Task.Run(() => Analyze(arguments), cancellationToken);
+        Task.Run(() => Analyze(arguments, cancellationToken), cancellationToken);
 
-    private static ToolResult Analyze(JsonElement arguments)
+    private ToolResult Analyze(JsonElement arguments, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
+        var cache = VeniceTurnScope.Current?.CsvTables;
+        if (cache is not null && CacheEnabled?.Invoke() == false)
+        {
+            cache.Forget();
+            cache = null;
+        }
         if (!FileToolPaths.TryResolveSource(FileToolPaths.String(arguments, "path"), out var source, out var error))
         {
             return ToolResult.Fail(error ?? "Invalid path.");
@@ -98,18 +107,22 @@ public sealed class AnalyzeTableTool : ITool
         {
             if (SensitivePaths.IsSensitive(source.Path, out var secret))
             {
+                cache?.Forget();
                 return ToolResult.Fail(secret);
             }
 
             if (!File.Exists(source.Path))
             {
+                cache?.Forget();
                 return ToolResult.Fail($"File not found: {source.Path}. Pass the full path of an existing table.");
             }
         }
 
         try
         {
-            var table = TableQuery.Load(source, FileToolPaths.String(arguments, "sheet"));
+            var sheet = FileToolPaths.String(arguments, "sheet");
+            var table = cache is null ? TableQuery.Load(source, sheet) : cache.Load(source, sheet, token);
+            token.ThrowIfCancellationRequested();
             var request = new TableRequest(
                 [.. Items(arguments, "filter").Select(item => new TableFilter(
                     Required(item, "column", "filter"),
@@ -124,6 +137,7 @@ public sealed class AnalyzeTableTool : ITool
                 FileToolPaths.Int(arguments, "limit") ?? TableQuery.DefaultLimit,
                 FileToolPaths.Flag(arguments, "totals"));
             var result = TableQuery.Run(table, request);
+            token.ThrowIfCancellationRequested();
             var report = new StringBuilder(TableQuery.Format(result));
 
             if (arguments.TryGetProperty("chart", out var chart) && chart.ValueKind == JsonValueKind.Object)
@@ -137,11 +151,16 @@ public sealed class AnalyzeTableTool : ITool
                 report.Append("\n\nChart block for your reply - put it in unchanged:\n").Append(spec.ToFence());
             }
 
+            token.ThrowIfCancellationRequested();
             return ToolResult.Ok(report.ToString());
         }
         catch (DocumentException ex)
         {
             return ToolResult.Fail(ex.Message);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return ToolResult.Fail("Table access denied. Ask the user for an accessible file. Do not bypass the restriction.");
         }
         catch (IOException ex)
         {

@@ -188,7 +188,7 @@ internal static class ToolGate
         {
             // Свой текст: совет «включите инструмент в настройках» организации не перебить.
             return Refused(Loc.Format(
-                OrganizationPolicy.Current.DisablesTool(ToolCatalog.SwitchName(tool)) ? "S.Gate.DisabledPolicy" : "S.Gate.Disabled",
+                DisabledByPolicy(OrganizationPolicy.Current, tool) ? "S.Gate.DisabledPolicy" : "S.Gate.Disabled",
                 tool));
         }
 
@@ -321,18 +321,26 @@ internal static class ToolGate
     /// <summary>Описания инструментов без выключенных человеком или организацией.</summary>
     public static List<ToolDefinition> WithoutDisabled(List<ToolDefinition> definitions, AppSettings? settings)
     {
-        if (settings?.DisabledTools is not { Count: > 0 } && OrganizationPolicy.Current.DisabledTools.Count == 0)
+        if (settings?.DisabledTools is not { Count: > 0 } && OrganizationPolicy.Current.DisabledTools.Count == 0 &&
+            (settings?.ContentSearchEnabled == true || !definitions.Exists(tool =>
+                tool.Function.Name.Equals("search_content", StringComparison.OrdinalIgnoreCase))))
         {
             return definitions;
         }
 
         return definitions
-            .Where(definition => !IsDisabledSwitch(settings, ToolCatalog.SwitchName(definition.Function.Name)))
+            .Where(definition => !IsDisabled(settings, definition.Function.Name))
             .ToList();
     }
 
-    public static bool IsDisabled(AppSettings settings, string toolName) =>
-        IsDisabledSwitch(settings, ToolCatalog.SwitchName(toolName));
+    public static bool IsDisabled(AppSettings? settings, string toolName) =>
+        IsDisabledSwitch(settings, ToolCatalog.SwitchName(toolName)) ||
+        (toolName.Trim().Equals("search_content", StringComparison.OrdinalIgnoreCase) &&
+         (settings?.ContentSearchEnabled != true || IsDisabledSwitch(settings, "filesystem")));
+
+    internal static bool DisabledByPolicy(OrganizationPolicy policy, string toolName) =>
+        policy.DisablesTool(ToolCatalog.SwitchName(toolName)) ||
+        (toolName.Equals("search_content", StringComparison.OrdinalIgnoreCase) && policy.DisablesTool("filesystem"));
 
     /// <summary>Выключен ли переключатель — в настройках или политикой организации (1.37.0).</summary>
     private static bool IsDisabledSwitch(AppSettings? settings, string switchName) =>

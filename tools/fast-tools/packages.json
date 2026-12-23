@@ -1,0 +1,110 @@
+[
+  {
+    "url": "https://github.com/ast-grep/ast-grep/releases/download/0.51.4/app-x86_64-pc-windows-msvc.zip",
+    "sha256": "815abb95d923b4468dc5cae419b8e5af337de2622711cff51545539294114295",
+    "files": [
+      "ast-grep.exe"
+    ]
+  },
+  {
+    "url": "https://github.com/qarmin/czkawka/releases/download/12.0.2/windows_czkawka_cli.exe",
+    "sha256": "eb7c2009d2dd49cf5202acbd65370caece0a3f819b9515e727cedb1ec088ed1a",
+    "files": [
+      "windows_czkawka_cli.exe"
+    ]
+  },
+  {
+    "url": "https://github.com/Wilfred/difftastic/releases/download/0.72.0/difft-0.72.0-x86_64-pc-windows-msvc.zip",
+    "sha256": "7b6295a9a433ba79978b02ad4b4b27f955423b8eb379927409b9ff4e5156379e",
+    "files": [
+      "difft.exe"
+    ]
+  },
+  {
+    "url": "https://github.com/kyo5uke/everyfind/releases/download/v0.1.1/everyfind-x86_64-pc-windows-msvc-v0.1.1.zip",
+    "sha256": "b357cf50fdd315323a569b5213252c725340eeb2d560d85c35a8ec22f432a565",
+    "files": [
+      "ef.exe",
+      "ef_search_engine.dll"
+    ]
+  },
+  {
+    "url": "https://github.com/omerbenamram/evtx/releases/download/v0.17.0/evtx_dump-v0.17.0.exe",
+    "sha256": "d5ad62960fc832a0a9dc6aa4e76a41a156675e9f5bcc196ab293bf853c9cdcf6",
+    "files": [
+      "evtx_dump-v0.17.0.exe"
+    ]
+  },
+  {
+    "url": "https://github.com/dmtrKovalenko/fff/releases/download/v0.12.1/fff-mcp-x86_64-pc-windows-msvc.exe",
+    "sha256": "e59f1778e0e7efc2acf237c97fcdcc12dd8757c44052c1cf9bfa28ad53745657",
+    "files": [
+      "fff-mcp-x86_64-pc-windows-msvc.exe"
+    ]
+  },
+  {
+    "url": "https://github.com/mustafaahci/goz/releases/download/v0.7.2/goz-v0.7.2-windows-x86_64.zip",
+    "sha256": "fa48e6d3e0e23e077c22e68d6ee2f260783ff544b46c73e359302f07b458516a",
+    "files": [
+      "goz.exe"
+    ]
+  },
+  {
+    "url": "https://github.com/Yamato-Security/hayabusa/releases/download/v4.5.2/hayabusa-4.5.2-win-x64.zip",
+    "sha256": "eeac5b15f40647ad478f1c2d33d41cc671eff61c718cefef1583b872fbdc4c0c",
+    "files": [
+      "hayabusa-4.5.2-win-x64.exe"
+    ]
+  },
+  {
+    "url": "https://github.com/pamburus/hl/releases/download/v0.36.8/hl-windows.zip",
+    "sha256": "0bf48757988d03f70d31ec1372f236f694f709482e66d01e12fc512c802d0efd",
+    "files": [
+      "hl.exe"
+    ]
+  },
+  {
+    "url": "https://github.com/nushell/nushell/releases/download/0.118.0/nu-0.118.0-x86_64-pc-windows-msvc.zip",
+    "sha256": "6ba22579b3c2c9a4a7754b195f83469b2dc2106642f5cc9d880d26300a8978b0",
+    "files": [
+      "nu.exe"
+    ]
+  },
+  {
+    "url": "https://github.com/dalance/procs/releases/download/v0.14.12/procs-v0.14.12-x86_64-windows.zip",
+    "sha256": "4928c399ae78ee82f99139a5629077b8d90a58599d834584dd4e613cb60c83d0",
+    "files": [
+      "procs.exe"
+    ]
+  },
+  {
+    "url": "https://github.com/dathere/qsv/releases/download/30.0.0/qsv-30.0.0-x86_64-pc-windows-msvc.zip",
+    "sha256": "874691f0704817ecc9f90ef6966a6a4e700a82ce1087e0bb583edfb9a616e187",
+    "files": [
+      "qsvlite.exe",
+      "qsv.exe"
+    ]
+  },
+  {
+    "url": "https://github.com/XAMPPRocky/tokei/releases/download/v12.1.2/tokei-x86_64-pc-windows-msvc.exe",
+    "sha256": "b1d6c4b18f5fa238bd2c6e47caa65a7a3e4a1bd0de6df0b7c19c8083c941f57b",
+    "files": [
+      "tokei-x86_64-pc-windows-msvc.exe"
+    ]
+  },
+  {
+    "url": "https://github.com/phiresky/ripgrep-all/releases/download/v0.10.9/ripgrep_all-v0.10.9-x86_64-pc-windows-msvc.zip",
+    "sha256": "da03e969ac01839443739c547ca8eb521e648e712251d61a98d34a1521b9f43b",
+    "files": [
+      "rga.exe",
+      "rga-preproc.exe"
+    ]
+  },
+  {
+    "url": "https://raw.githubusercontent.com/omerbenamram/evtx/v0.17.0/samples/Archive-ForwardedEvents-test.evtx",
+    "sha256": "098a5130841df80a01b0343ca24d4a63a9c5f8423b346e3c0b94eda1e41da6ce",
+    "files": [
+      "Archive-ForwardedEvents-test.evtx"
+    ]
+  }
+]

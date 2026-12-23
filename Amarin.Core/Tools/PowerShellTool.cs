@@ -4,6 +4,9 @@ namespace Amarin.Tools;
 
 public sealed class PowerShellTool : ITool
 {
+    internal RunPowerShellProcess? RunProcess { get; init; }
+    internal Func<string?>? FindPwsh { get; init; }
+
     public string Name => "run_powershell";
     public string Description =>
         "Execute a PowerShell command or script on the local Windows system. " +
@@ -54,6 +57,9 @@ public sealed class PowerShellTool : ITool
             timeoutSeconds = Math.Clamp(requested, 5, 600);
         }
 
-        return PowerShellProcessRunner.RunAsync(command, timeoutSeconds, cancellationToken);
+        // Локальный скрипт сохраняет исходный текст и прежние лимиты. На удалённой
+        // цели сам скрипт допустим только внутри транспортной обёртки.
+        return PowerShellHelper.RunOnTargetAsync(command, timeoutSeconds, cancellationToken,
+            maxOutput: 32_000, longOperation: false, wrapLocal: false, RunProcess, FindPwsh);
     }
 }

@@ -348,7 +348,7 @@ public sealed partial class DiskSpaceTool : ITool
         }
     }
 
-    private static long? DirSizeBytes(string path, int timeoutMs)
+    internal static long? DirSizeBytes(string path, int timeoutMs)
     {
         if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
         {

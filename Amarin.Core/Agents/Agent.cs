@@ -1481,7 +1481,7 @@ These rules hold whatever the instructions above say about refusing, asking or g
             Role = "tool",
             ToolCallId = toolCall.Id,
             Name = toolCall.Function.Name,
-            Content = ChatContent.Text(FormatToolResult(result))
+            Content = ChatContent.Text(FormatToolResult(result, toolCall.Function.Name))
         };
 
     private void SaveInterruptedHistory(List<ChatMessage> messages)
@@ -1538,14 +1538,8 @@ These rules hold whatever the instructions above say about refusing, asking or g
     private static JsonElement ParseArguments(string argumentsJson) =>
         ToolArguments.Parse(argumentsJson);
 
-    private static string FormatToolResult(ToolResult result)
-    {
-        const int maxChars = 12_000;
-        var output = result.Success ? result.Output : $"ERROR: {result.Output}";
-        return output.Length <= maxChars
-            ? output
-            : output[..maxChars] + "\n... [truncated for the API context]";
-    }
+    internal static string FormatToolResult(ToolResult result, string toolName = "") =>
+        ChatToolPreview.FormatForApi(result, toolName, agent: true);
 
     private static string BuildVisionPrompt(string toolName, ToolResult result)
     {

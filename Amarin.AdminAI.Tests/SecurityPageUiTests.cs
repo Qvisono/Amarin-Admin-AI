@@ -55,6 +55,66 @@ public sealed class SecurityPageUiTests : IDisposable
             .GetValue(page)!)[tool];
 
     [Fact]
+    public void Csv_cache_respects_the_analyze_table_switch_and_persists_opt_out()
+    {
+        var saved = WithPage((window, page, services) =>
+        {
+            var toggle = (CheckBox)page.FindName("CsvCacheToggle");
+            Assert.True(toggle.IsChecked);
+            toggle.IsChecked = false;
+            Toggle(page, "analyze_table").IsChecked = false;
+            Assert.False(toggle.IsEnabled);
+            Toggle(page, "analyze_table").IsChecked = true;
+            Assert.True(toggle.IsEnabled);
+            Assert.False(toggle.IsChecked);
+            return new AppSettingsStore(_root).Load();
+        });
+        Assert.True(saved.DisableCsvTurnCache);
+    }
+
+    [Fact]
+    public void Event_grouping_is_independent_and_requires_explicit_consent()
+    {
+        var saved = WithPage((window, page, services) =>
+        {
+            var toggle = (CheckBox)page.FindName("CompactEventsToggle");
+            Assert.False(toggle.IsChecked);
+            toggle.IsChecked = true;
+            Assert.True(new AppSettingsStore(_root).Load().CompactEventLog);
+            Toggle(page, "event_log").IsChecked = false;
+            Assert.False(toggle.IsEnabled);
+            Toggle(page, "event_log").IsChecked = true;
+            Assert.True(toggle.IsEnabled);
+            toggle.IsChecked = false;
+            return new AppSettingsStore(_root).Load();
+        });
+        Assert.False(saved.CompactEventLog);
+        Assert.False(saved.ContentSearchEnabled);
+    }
+
+    [Fact]
+    public void Content_search_requires_opt_in_and_respects_the_parent_switch()
+    {
+        var saved = WithPage((window, page, services) =>
+        {
+            var search = Toggle(page, "search_content");
+            Assert.False(search.IsChecked);
+            search.IsChecked = true;
+            Assert.True(new AppSettingsStore(_root).Load().ContentSearchEnabled);
+            Toggle(page, "filesystem").IsChecked = false;
+            Assert.False(search.IsEnabled);
+            Assert.False(search.IsChecked);
+            Toggle(page, "filesystem").IsChecked = true;
+            Assert.True(search.IsEnabled);
+            Assert.True(search.IsChecked);
+            search.IsChecked = false;
+            return new AppSettingsStore(_root).Load();
+        });
+        Assert.False(saved.ContentSearchEnabled);
+        Assert.Null(saved.DisabledTools);
+    }
+
+    [Fact]
     public void Choosing_a_mode_saves_it()
     {
         var saved = WithPage((window, page, services) =>

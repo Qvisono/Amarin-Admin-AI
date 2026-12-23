@@ -189,7 +189,7 @@ internal sealed class AgentUiAdapter : IAgentUi
         call.Status = result.Success ? ToolCallStatus.Done : ToolCallStatus.Failed;
         call.ResultPreview = ChatToolPreview.Summarize(result);
         call.ResultText = ChatToolPreview.ForJournal(result);
-        call.TruncatedForModel = ChatToolPreview.IsTruncatedForApi(result);
+        call.TruncatedForModel = ChatToolPreview.IsCallTruncatedForApi(name, result);
         call.SavedFiles = [.. result.GetFiles()];
 
         // Меряется по записи, а не секундомером: агент сообщает итог с того потока, где закончил,
