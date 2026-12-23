@@ -49,7 +49,10 @@ public sealed class McpServerConfig
 public sealed record McpToolInfo(string Name, string Description, JsonElement InputSchema);
 
 /// <summary>Ошибка разговора с сервером — текстом, который можно показать человеку.</summary>
-public sealed class McpException(string message) : Exception(message);
+public sealed class McpException(string message) : Exception(message)
+{
+    internal int? StatusCode { get; init; }
+}
 
 /// <summary>Способ доставки сообщений JSON-RPC.</summary>
 internal interface IMcpTransport : IAsyncDisposable
@@ -133,13 +136,18 @@ internal sealed class McpSession : IAsyncDisposable
 
     public async Task<ToolResult> CallToolAsync(string name, JsonElement arguments, CancellationToken cancellationToken)
     {
-        var result = await CallAsync("tools/call", new JsonObject
+        var result = await CallToolRawAsync(name, arguments, cancellationToken).ConfigureAwait(false);
+        return McpProtocol.ToToolResult(result);
+    }
+
+    // У поиска внутри текстового блока лежит JSON. Обрезать его до лимита вывода
+    // инструмента можно только после разбора, иначе теряются сразу все результаты.
+    internal Task<JsonElement> CallToolRawAsync(string name, JsonElement arguments, CancellationToken cancellationToken) =>
+        CallAsync("tools/call", new JsonObject
         {
             ["name"] = name,
             ["arguments"] = arguments.ValueKind == JsonValueKind.Object ? JsonNode.Parse(arguments.GetRawText()) : new JsonObject()
-        }, cancellationToken).ConfigureAwait(false);
-        return McpProtocol.ToToolResult(result);
-    }
+        }, cancellationToken);
 
     private async Task<JsonElement> CallAsync(string method, JsonObject parameters, CancellationToken cancellationToken)
     {
@@ -534,9 +542,23 @@ internal sealed class McpStdioTransport : IMcpTransport
 }
 
 /// <summary>Streamable HTTP: каждое сообщение — POST, ответ JSON или SSE, сессия — заголовком.</summary>
-internal sealed class McpHttpTransport(HttpClient http, Uri endpoint, string? authorization) : IMcpTransport
+internal sealed class McpHttpTransport(HttpClient http, Func<HttpRequestMessage> createRequest) : IMcpTransport
 {
     private string? _sessionId;
+
+    public McpHttpTransport(HttpClient http, Uri endpoint, string? authorization)
+        : this(http, () =>
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
+            if (!string.IsNullOrEmpty(authorization))
+            {
+                request.Headers.TryAddWithoutValidation("Authorization", authorization);
+            }
+
+            return request;
+        }) { }
+
+    internal bool RequireSessionId { get; init; }
 
     public string? ProtocolVersion { get; set; }
 
@@ -546,7 +568,10 @@ internal sealed class McpHttpTransport(HttpClient http, Uri endpoint, string? au
         var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
-            throw new McpException(Loc.Format("S.Mcp.HttpFailed", (int)response.StatusCode, Trim(body)));
+            throw new McpException(Loc.Format("S.Mcp.HttpFailed", (int)response.StatusCode, Trim(body)))
+            {
+                StatusCode = (int)response.StatusCode
+            };
         }
 
         var eventStream = response.Content.Headers.ContentType?.MediaType == "text/event-stream";
@@ -555,15 +580,22 @@ internal sealed class McpHttpTransport(HttpClient http, Uri endpoint, string? au
 
     public async Task NotifyAsync(JsonObject message, CancellationToken cancellationToken)
     {
-        using var _ = await SendAsync(message, cancellationToken).ConfigureAwait(false);
+        if (RequireSessionId && string.IsNullOrWhiteSpace(_sessionId))
+        {
+            throw new McpException(Loc.Get("S.Mcp.NoResponse"));
+        }
+
+        using var response = await SendAsync(message, cancellationToken).ConfigureAwait(false);
+        if (RequireSessionId && !response.IsSuccessStatusCode)
+        {
+            throw new McpException(Loc.Get("S.Mcp.NoResponse")) { StatusCode = (int)response.StatusCode };
+        }
     }
 
     private async Task<HttpResponseMessage> SendAsync(JsonObject message, CancellationToken cancellationToken)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, endpoint)
-        {
-            Content = new StringContent(message.ToJsonString(), Encoding.UTF8, "application/json")
-        };
+        using var request = createRequest();
+        request.Content = new StringContent(message.ToJsonString(), Encoding.UTF8, "application/json");
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
         if (_sessionId is not null)
@@ -574,11 +606,6 @@ internal sealed class McpHttpTransport(HttpClient http, Uri endpoint, string? au
         if (ProtocolVersion is not null)
         {
             request.Headers.TryAddWithoutValidation("MCP-Protocol-Version", ProtocolVersion);
-        }
-
-        if (!string.IsNullOrEmpty(authorization))
-        {
-            request.Headers.TryAddWithoutValidation("Authorization", authorization);
         }
 
         var response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false);

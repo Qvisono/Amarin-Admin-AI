@@ -743,6 +743,7 @@ public partial class SettingsKeyPage : UserControl
         var choose = new RadioButton
         {
             Style = (Style)FindResource("KeyChoice"),
+            Visibility = entry.Provider == LlmProvider.TinyFish ? Visibility.Hidden : Visibility.Visible,
             IsChecked = entry.IsActive,
             Margin = new Thickness(0, 0, 10, 0),
             IsEnabled = !entry.IsBroken,
@@ -916,7 +917,7 @@ public partial class SettingsKeyPage : UserControl
             Loc.Get("S.Key.TokenLimit") + "…",
             () => SetTokenLimit(entry),
             icon: "Icon.Menu.Limit",
-            enabled: stored));
+            enabled: stored && entry.Provider != LlmProvider.TinyFish));
         menu.Items.Add(AppMenu.Item(
             anchor,
             Loc.Get("S.Key.Send") + "…",
@@ -1045,6 +1046,13 @@ public partial class SettingsKeyPage : UserControl
             }
 
             var parts = new List<string>();
+            if (entry.Provider == LlmProvider.TinyFish)
+            {
+                line.Text = Loc.Get("S.Customize.WebSearch");
+                line.ToolTip = Loc.Get("S.Search.TinyFish.Direct");
+                continue;
+            }
+
             var used = _services.Ledger.TokensUsed(entry.Secret);
             try
             {

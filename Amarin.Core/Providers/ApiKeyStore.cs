@@ -548,7 +548,11 @@ internal sealed class ApiKeyStore
         // Ключи провайдеров, которых знает 1.33, — в её файл; остальные — в новый, которого
         // она не открывает (см. ProviderKeysFile).
         (ProviderSpec.For(provider).IsLegacy ? _file.Keys : _more.Keys).Add(record);
-        _file.ActiveKeyId = record.Id;
+        if (provider != LlmProvider.TinyFish)
+        {
+            _file.ActiveKeyId = record.Id;
+        }
+
         Save();
         return record;
     }
@@ -746,7 +750,7 @@ internal sealed class ApiKeyStore
                 return false;
             }
         }
-        else if (FindRecord(id) is null)
+        else if (FindRecord(id) is not { } record || record.Provider == LlmProvider.TinyFish)
         {
             return false;
         }
@@ -771,14 +775,14 @@ internal sealed class ApiKeyStore
                 return chosen;
             }
 
-            if (FindRecord(chosen) is not null)
+            if (FindRecord(chosen) is { } record && record.Provider != LlmProvider.TinyFish)
             {
                 return chosen;
             }
         }
 
         // Свой ключ вперёд переменной окружения: человек добавил его сознательно и позже.
-        return Records.FirstOrDefault()?.Id ?? FirstEnvironmentId();
+        return Records.FirstOrDefault(record => record.Provider != LlmProvider.TinyFish)?.Id ?? FirstEnvironmentId();
     }
 
     private string FirstEnvironmentId()

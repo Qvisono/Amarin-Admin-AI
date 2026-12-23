@@ -63,6 +63,7 @@ internal static class UiServices
             BalanceSink = options.BalanceSink ?? balances.Remember
         };
         var venice = new VeniceClient(http, options);
+        var models = new VeniceModelListCache(venice);
 
         return new AppServices
         {
@@ -75,12 +76,12 @@ internal static class UiServices
             Http = http,
             DownloadHttp = download,
             Venice = venice,
-            Models = new VeniceModelListCache(venice),
+            Models = models,
             AudioModels = new AudioModelCatalog(http),
             Balances = balances,
             Chat = new ChatEngine(venice, options, () => settings, new ToolRegistry([])),
             Titles = new ChatTitleGenerator(http, options, () => settings),
-            Summaries = new ChatSummaryGenerator(http, options, () => settings),
+            Summaries = new ChatSummaryGenerator(http, options, () => settings, models.Find),
             Confirmations = new ConfirmationQueue(() => settings)
         };
     }

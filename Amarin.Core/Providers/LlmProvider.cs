@@ -44,7 +44,8 @@ public readonly struct LlmProvider : IEquatable<LlmProvider>
         ("zAi", "ZAi"),
         ("qwen", "Qwen"),
         ("groq", "Groq"),
-        ("polza", "Polza")
+        ("polza", "Polza"),
+        ("tinyfish", "TinyFish")
     ];
 
     private readonly string? _id;
@@ -81,6 +82,9 @@ public readonly struct LlmProvider : IEquatable<LlmProvider>
 
     /// <summary>Polza.ai: единый API моделей разных производителей.</summary>
     public static LlmProvider Polza { get; } = new("polza");
+
+    /// <summary>Только поиск. Ключ TinyFish не назначается моделям.</summary>
+    public static LlmProvider TinyFish { get; } = new("tinyfish");
 
     public string Id => _id ?? VeniceId;
 

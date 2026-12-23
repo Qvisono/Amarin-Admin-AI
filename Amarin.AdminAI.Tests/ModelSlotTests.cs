@@ -109,12 +109,10 @@ public sealed class ModelSlotDefaultsTests
         Assert.Equal("claude-haiku-5-5", ModelSlotDefaults.Resolve(LlmProvider.Venice, ModelSlot.Fox, venice));
         Assert.Equal("deepseek-v4-flash-0731", ModelSlotDefaults.Resolve(LlmProvider.Venice, ModelSlot.Fast, venice));
         Assert.Equal("minimax-m3-1-flash", ModelSlotDefaults.Resolve(LlmProvider.Venice, ModelSlot.AgentFast, venice));
-        Assert.Equal("abliteration-abliterated-model-large-flash", ModelSlotDefaults.Resolve(LlmProvider.Venice, ModelSlot.Bypass, venice));
         Assert.Equal("claude-haiku-5-5", ModelSlotDefaults.Resolve(LlmProvider.Venice, ModelSlot.Lite, catalog: null));
 
         // У OpenRouter заводская модель остаётся собой, nitro-близнец — тоже.
         Assert.Equal(AppSettings.ShippedFastModelId, ModelSlotDefaults.Resolve(LlmProvider.OpenRouter, ModelSlot.Fast, catalog: null));
-        Assert.Equal(AppSettings.FactoryBypassModelId, ModelSlotDefaults.Resolve(LlmProvider.OpenRouter, ModelSlot.Bypass, catalog: null));
         Assert.Equal("anthropic:claude-haiku-5-5", ModelSlotDefaults.Resolve(LlmProvider.Anthropic, ModelSlot.Lite, catalog: null));
     }
 

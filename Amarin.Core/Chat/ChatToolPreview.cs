@@ -51,7 +51,7 @@ internal static class ChatToolPreview
     /// <c>message_agent</c>, и это стоило лишнего прогона агента.
     /// </summary>
     public static bool IsAgentReport(string toolName) =>
-        toolName is InitAgentTool.ToolName or MessageAgentTool.ToolName or AgentRefusedTool.ToolName;
+        toolName is InitAgentTool.ToolName or MessageAgentTool.ToolName;
 
     /// <summary>Модель увидит этот вывод обрезанным (D10): лента помечает такой вызов.</summary>
     public static bool IsCallTruncatedForApi(string toolName, ToolResult result) =>

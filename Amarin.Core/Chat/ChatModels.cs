@@ -314,6 +314,13 @@ public sealed class ChatDisplayMessage
 
     public string? ResolvedModelId { get; set; }
 
+    /// <summary>
+    /// Уровень «Авто» для продолжения. У одной модели в разных слотах могут быть разные
+    /// ключи и режимы размышления. Сами ключи в переписку не попадают.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ModelSlot? AutoSlot { get; set; }
+
     public TimeSpan Duration { get; set; }
 
     /// <summary>

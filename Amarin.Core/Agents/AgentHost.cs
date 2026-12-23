@@ -65,8 +65,8 @@ internal sealed class AgentHost : IAgentHost
     }
 
     /// <summary>
-    /// Одна попытка агента: чем она открывается (задание; у продолжения — сообщение чата, у
-    /// подъёма после отказа — пусто), модель, отмена этой попытки. Подменяется только в тестах —
+    /// Одна попытка агента: задание или сообщение чата, модель, отмена этой попытки.
+    /// Подменяется только в тестах:
     /// живая уходит в сеть, а проверять надо то, что вокруг неё: остановку и пересадку.
     /// </summary>
     internal Func<string, string, CancellationToken, Task<AgentRunResult>>? Attempt { get; set; }
@@ -86,7 +86,7 @@ internal sealed class AgentHost : IAgentHost
     private HttpClient CreateHttp(TimeSpan timeout) => Http?.Invoke(timeout) ?? HttpClients.Create(timeout);
 
     public Task<ToolResult> RunAsync(string prompt, string? notes, CancellationToken cancellationToken) =>
-        RunCoreAsync((prompt ?? "").Trim(), notes, conversation: null, history: null, message: null, tier: null, cancellationToken);
+        RunCoreAsync((prompt ?? "").Trim(), notes, conversation: null, message: null, cancellationToken);
 
     /// <summary>
     /// Сообщение чата агенту этого ответа (<c>message_agent</c>): агент продолжает свою переписку
@@ -102,50 +102,7 @@ internal sealed class AgentHost : IAgentHost
         try
         {
             return await RunCoreAsync(
-                    conversation.Prompt, null, conversation, conversation.History, message.Trim(), conversation.Tier, cancellationToken)
-                .ConfigureAwait(false);
-        }
-        finally
-        {
-            conversation.Exit();
-        }
-    }
-
-    /// <summary>
-    /// Задачу отказавшего агента берёт модель сильнее (<c>agent_refused</c>): лёгкая и быстрая →
-    /// тяжёлая → обход. Все отказы агента из его истории убираются, новая модель продолжает с того же
-    /// места (<see cref="AgentConversation.WithoutRefusals"/>).
-    /// </summary>
-    public async Task<ToolResult> EscalateAsync(string agentId, CancellationToken cancellationToken)
-    {
-        if (!TryEnter(agentId, out var conversation, out var refusal))
-        {
-            return refusal;
-        }
-
-        try
-        {
-            // При наследовании (1.38.0) агенты идут на модели чата, и поднимать их некуда:
-            // следующий уровень запустил бы другую модель и забрал бы у наследования смысл.
-            if (AgentRunScope.Current?.InheritedModel is not null)
-            {
-                return ToolResult.Fail(
-                    $"Agent {conversation.Id} inherits the chat model. No stronger model is available.");
-            }
-
-            if (conversation.LastStatus != AgentTaskStatus.Refused)
-            {
-                return ToolResult.Fail("No model refusal. Do not escalate. Use message_agent for a status check.");
-            }
-
-            if (NextTier(conversation.Tier, _settings()) is not { } tier)
-            {
-                return ToolResult.Fail(
-                    $"Agent {conversation.Id} has no stronger model. Convey the reasons to the user.");
-            }
-
-            return await RunCoreAsync(
-                    conversation.Prompt, null, conversation, conversation.WithoutRefusals(), message: null, tier, cancellationToken)
+                    conversation.Prompt, null, conversation, message.Trim(), cancellationToken)
                 .ConfigureAwait(false);
         }
         finally
@@ -189,41 +146,13 @@ internal sealed class AgentHost : IAgentHost
         return true;
     }
 
-    /// <summary>
-    /// Ступень выше после отказа агента: быстрая и лёгкая → тяжёлая → обход. Ступень с той же
-    /// моделью пропускается — та же модель откажет так же. <c>null</c> — выше некуда.
-    /// </summary>
-    internal static string? NextTier(string tier, AppSettings settings)
-    {
-        var current = ResolveModel(tier, settings);
-        string[] above = tier.ToLowerInvariant() switch
-        {
-            BypassTier => [],
-            "heavy" => [BypassTier],
-            _ => ["heavy", BypassTier]
-        };
-
-        return above.FirstOrDefault(next =>
-            !ResolveModel(next, settings).Equals(current, StringComparison.OrdinalIgnoreCase));
-    }
-
-    /// <summary>
-    /// Уровень модели обхода. Маршрутизатор уровней его не знает (<see cref="Tiers"/>): туда
-    /// агента поднимает только отказ.
-    /// </summary>
-    internal const string BypassTier = "bypass";
-
     /// <param name="conversation">Агент этого ответа, которого продолжают; null — свежий прогон.</param>
-    /// <param name="history">С чего продолжать; null — свежий прогон.</param>
-    /// <param name="message">Сообщение чата агенту; null — продолжить без новой реплики.</param>
-    /// <param name="tier">Уровень продолжения; null — его выбирают человек командой или маршрутизатор.</param>
+    /// <param name="message">Сообщение чата агенту при продолжении.</param>
     private async Task<ToolResult> RunCoreAsync(
         string prompt,
         string? notes,
         AgentConversation? conversation,
-        IReadOnlyList<ChatMessage>? history,
         string? message,
-        string? tier,
         CancellationToken cancellationToken)
     {
         var settings = _settings();
@@ -262,8 +191,7 @@ internal sealed class AgentHost : IAgentHost
         var resuming = false;
         IReadOnlyList<string> humanNotes = [];
 
-        // Наследование (1.38.0): модель, ключ и размышление чата. Ручная команда /agent-* сильнее
-        // и снимает его до конца прогона — вместе с пересадкой, которую она делает на ходу.
+        var history = conversation?.History;
         var inherited = scope?.InheritedModel;
         var useChatModel = inherited is not null;
 
@@ -341,19 +269,22 @@ internal sealed class AgentHost : IAgentHost
         }
 
         string currentComplexity;
-        if (!string.IsNullOrWhiteSpace(tier))
+        if (!string.IsNullOrWhiteSpace(conversation?.Tier))
         {
-            // Продолжение: уровень агента уже известен, а после отказа его назначил подъём.
-            currentComplexity = tier;
+            currentComplexity = conversation.Tier;
+        }
+        else if (inherited is not null)
+        {
+            // Уровень нужен для плана и отчёта. Модель, ключ и размышление берём у чата.
+            currentComplexity = "lite";
         }
         else if (!string.IsNullOrWhiteSpace(scope?.ForcedTier))
         {
             // Уровень назвал человек командой. Спрашивать о нём модель — тратить его деньги на
             // уже принятое решение.
             currentComplexity = scope.ForcedTier.Trim().ToLowerInvariant();
-            useChatModel = false;
         }
-        else if (inherited is null)
+        else
         {
             var decision = Route is { } route
                 ? await route(currentPrompt, notes, cancellationToken).ConfigureAwait(false)
@@ -361,12 +292,6 @@ internal sealed class AgentHost : IAgentHost
             discovery.Open(decision.Groups);
             currentComplexity = decision.Tier;
             spent = decision.Cost ?? VeniceCost.Zero;
-        }
-        else
-        {
-            // Модель придёт из чата, и маршрутизатор не нужен. Уровень остаётся служебным: по нему
-            // решаются план и отчёт, а в разговоре он не называется.
-            currentComplexity = "lite";
         }
 
         // Id агента для чата: у продолжения прежний, у свежего — первой записи в реестре, и с ним же
@@ -417,8 +342,7 @@ internal sealed class AgentHost : IAgentHost
                 new SessionUndoTracker(),
                 string.IsNullOrWhiteSpace(techAgent) ? null : techAgent)
             {
-                // Переписка сохраняется после отчёта: чат может продолжить разговор с агентом
-                // (message_agent) или отдать его задачу модели сильнее (agent_refused).
+                // После отчёта чат может продолжить разговор с тем же агентом через message_agent.
                 SessionMode = SessionMode.Continuous,
                 Discovery = discovery,
                 RunRecord = record,
@@ -479,7 +403,7 @@ internal sealed class AgentHost : IAgentHost
                     .ConfigureAwait(false);
                 interrupt.Token.ThrowIfCancellationRequested();
                 record.Cost = spent.Add(result.Cost);
-                var outcome = ReportFor(record, result, switched, useChatModel || NextTier(currentComplexity, settings) is null);
+                var outcome = ReportFor(record, result, switched);
                 if (scope?.Conversations is null && result.AssistantText is { Length: > 0 } direct && !result.Cancelled)
                 {
                     // Прогон по расписанию отдаёт текст человеку вместе со своей строкой статуса.
@@ -523,7 +447,7 @@ internal sealed class AgentHost : IAgentHost
                 }
 
                 record.Cost = spent;
-                var stopped = ReportFor(record, new AgentRunResult { Cancelled = true }, switched, true);
+                var stopped = ReportFor(record, new AgentRunResult { Cancelled = true }, switched);
                 if (agent.SessionHistory.Count > 0)
                 {
                     Keep(scope, conversation, agentId, currentPrompt, currentComplexity, agent.SessionHistory, record.TaskStatus, discovery);
@@ -534,7 +458,7 @@ internal sealed class AgentHost : IAgentHost
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
                 record.Cost = spent.Add(venice.RequestCost);
-                ReportFor(record, new AgentRunResult { Cancelled = true }, switched, true);
+                ReportFor(record, new AgentRunResult { Cancelled = true }, switched);
                 notify();
                 throw;
             }
@@ -582,7 +506,7 @@ internal sealed class AgentHost : IAgentHost
 
     // Состояние исполнения и результат задания различаются. Приоритет у фактов хоста,
     // даже если модель по ошибке назвала прерванное действие завершённым.
-    internal static ToolResult ReportFor(AgentRunRecord record, AgentRunResult result, bool switched, bool finalTier)
+    internal static ToolResult ReportFor(AgentRunRecord record, AgentRunResult result, bool switched)
     {
         var text = (result.Error ?? result.Refusal ?? result.AssistantText ?? "").Trim();
         var state = AgentTaskStatus.Completed;
@@ -611,7 +535,7 @@ internal sealed class AgentHost : IAgentHost
         {
             state = writes.Count > 0 ? AgentTaskStatus.Partial : AgentTaskStatus.Blocked;
             text = (record.UserDenied ? "User denied an action. " : "Tool access was blocked. ") +
-                   "Respect the restriction. Do not retry or escalate. " + text;
+                   "Respect the restriction. Do not retry. " + text;
         }
         else if (result.Error is not null)
         {
@@ -620,9 +544,7 @@ internal sealed class AgentHost : IAgentHost
         else if (result.Refusal is not null)
         {
             state = AgentTaskStatus.Refused;
-            text = "Model refused. " + text + (finalTier
-                ? " No stronger model is available."
-                : " Use message_agent to clarify or agent_refused to escalate.");
+            text = "Model refused. Report the refusal to the user. Do not retry. " + text;
         }
         else if (text.Length == 0)
         {
@@ -732,7 +654,6 @@ internal sealed class AgentHost : IAgentHost
         {
             "heavy" => ModelSlot.AgentHeavy,
             "fast" => ModelSlot.AgentFast,
-            BypassTier => ModelSlot.Bypass,
             _ => ModelSlot.AgentLite
         };
 
@@ -746,7 +667,6 @@ internal sealed class AgentHost : IAgentHost
         {
             "heavy" => settings.AgentHeavyModelId,
             "fast" => settings.AgentFastModelId,
-            BypassTier => settings.BypassModelId,
             _ => settings.AgentLiteModelId
         };
 
@@ -759,7 +679,6 @@ internal sealed class AgentHost : IAgentHost
         {
             "heavy" => settings.AgentHeavyReasoning,
             "fast" => settings.AgentFastReasoning,
-            BypassTier => settings.BypassReasoning,
             _ => settings.AgentLiteReasoning
         };
 

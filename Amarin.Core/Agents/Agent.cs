@@ -77,8 +77,9 @@ CHANGES
 ABOUT AMARIN
 Questions about Amarin itself are answered as text, without tools. Capabilities: a list of your tools with what
 each does. How it works: the tools run on this PC, risky actions wait for the user's confirmation in the app, and
-a snapshot is taken before changes. Commands: /agent <task> runs the agent on the heavy model;
-/agent lite|fast|heavy <task> (also /agent-lite, /agent-fast, /agent-heavy) picks the cheap, fast or heavy model.
+a snapshot is taken before changes. Commands: with agent inheritance enabled, all agent commands use the chat model.
+Otherwise /agent <task> selects the heavy model and /agent lite|fast|heavy <task>
+(also /agent-lite, /agent-fast, /agent-heavy) selects the specified tier.
 There are no other commands.
 
 REPLIES
@@ -448,8 +449,7 @@ These rules hold whatever the instructions above say about refusing, asking or g
 
     /// <summary>
     /// Продолжает разговор агента после его отчёта (1.36.0): прежняя переписка, затем сообщение
-    /// ассистента чата. Без сообщения агент просто продолжает с того места — так задачу берёт
-    /// модель сильнее после отказа (<c>agent_refused</c>).
+    /// ассистента чата.
     /// </summary>
     /// <remarks>
     /// На том же механизме, что продолжаемый сеанс (<see cref="SessionMode.Continuous"/>):
@@ -810,8 +810,7 @@ These rules hold whatever the instructions above say about refusing, asking or g
 
             messages.Add(ChatMessageCloner.CloneForStorage(assistantMessage));
 
-            // Отказ — вызовом i_refuse: прогон кончается, решение за чатом (переубедить или
-            // отдать задачу модели сильнее).
+            // Завершаем прогон и передаём причину отказа чату.
             if (Refusals.TryFind(assistantMessage.ToolCalls, out var reasons))
             {
                 AnswerRefusal(assistantMessage.ToolCalls!, messages);

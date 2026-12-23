@@ -18,6 +18,9 @@ public sealed record AgentOptions
     /// </summary>
     public ApiKeyProvider? Keys { get; init; }
 
+    /// <summary>Отдельный клиент без перенаправлений: заголовок X-API-Key нельзя пересылать другому сайту.</summary>
+    internal HttpClient? TinyFishHttp { get; init; }
+
     /// <summary>
     /// Куда записать списание: ключ, цена, за что. Собственный журнал трат программы, из
     /// которого строится график на странице «Key &amp; Info».

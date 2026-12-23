@@ -69,8 +69,16 @@ public sealed class AppSettingsStore
             settings.SynGuardReasoning ??= new ReasoningSettings();
             settings.SummaryReasoning ??= new ReasoningSettings();
             changed |= MigrateSummarySlot(settings);
+            // Старое назначение удалённого слота хранится отдельно от его модели.
+            if (settings.ModelKeys?.Remove("Bypass") == true)
+            {
+                if (settings.ModelKeys.Count == 0)
+                {
+                    settings.ModelKeys = null;
+                }
+                changed = true;
+            }
             settings.FoxReasoning ??= AppSettings.FactoryFoxReasoning();
-            settings.BypassReasoning ??= new ReasoningSettings();
             settings.FastReasoning ??= new ReasoningSettings();
             settings.Fox ??= new FoxSettings();
             changed |= settings.Fox.Normalize();
@@ -239,7 +247,6 @@ public sealed class AppSettingsStore
         settings.SynGuardReasoning = defaults.SynGuardReasoning;
         settings.SummaryReasoning = defaults.SummaryReasoning;
         settings.FoxReasoning = defaults.FoxReasoning;
-        settings.BypassReasoning = defaults.BypassReasoning;
         settings.ModelKeys = null;
         if (settings.FactoryModelsRevision < 3)
         {

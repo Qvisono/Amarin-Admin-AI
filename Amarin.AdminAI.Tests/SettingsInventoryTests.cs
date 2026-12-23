@@ -56,8 +56,8 @@ public sealed class SettingsInventoryTests
         ("NavModels",
         [
             "FastModelPicker", "LiteModelPicker", "HeavyModelPicker", "RouterModelPicker", "QuickAskModelPicker",
-            "AgentFastModelPicker", "AgentLiteModelPicker", "AgentHeavyModelPicker",
-            "TitleModelPicker", "SummaryModelPicker", "FoxModelPicker", "WebSearchField", "BypassModelPicker",
+            "AgentFastModelPicker", "AgentLiteModelPicker", "AgentHeavyModelPicker", "AutoChatSummaryToggle",
+            "TitleModelPicker", "SummaryModelPicker", "FoxModelPicker", "WebSearchField",
             "FoxLinkRow", "FoxSettings", "AgentMemoryCombo", "InheritAgentModelToggle"
         ]),
         ("NavPrompts",

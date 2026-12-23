@@ -137,7 +137,7 @@ internal sealed class ToolDiscovery(ToolRole role)
         if (role == ToolRole.Chat)
         {
             return name is "read_file" or "write_file" or "edit_file" or "init_agent" ||
-                   hasAgent && name is "message_agent" or "agent_refused";
+                   hasAgent && name == "message_agent";
         }
 
         return name is "system_info" or "filesystem";

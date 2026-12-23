@@ -100,7 +100,7 @@ public partial class ProviderKeyField : UserControl
 
         foreach (var key in _keys)
         {
-            if (key.Id.Equals(keyId, StringComparison.Ordinal))
+            if (key.Provider == _provider && !key.IsBroken && key.Id.Equals(keyId, StringComparison.Ordinal))
             {
                 return key.Label;
             }
@@ -120,6 +120,13 @@ public partial class ProviderKeyField : UserControl
             : Loc.Get("S.Models.Auto");
 
         var keyLabel = LabelOf(_keyId);
+        if (_provider == LlmProvider.TinyFish)
+        {
+            keyLabel ??= Loc.Get(string.IsNullOrWhiteSpace(_keyId)
+                ? "S.Search.TinyFish.Keyless"
+                : "S.Search.TinyFish.Unavailable");
+        }
+
         SelectedKeyLabel.Text = keyLabel ?? "";
         SelectedKeyLabel.Visibility = keyLabel is null ? Visibility.Collapsed : Visibility.Visible;
 
@@ -163,6 +170,15 @@ public partial class ProviderKeyField : UserControl
         try
         {
             RebuildProviders();
+            if (_provider == LlmProvider.TinyFish && !OrganizationPolicy.Current.AllowsProvider(LlmProvider.TinyFish))
+            {
+                AddKeyButton.Visibility = Visibility.Collapsed;
+                KeyItems.Children.Clear();
+                KeyItems.Children.Add(Hint(Loc.Get("S.Security.PolicyNote")));
+                EngineItems.Children.Clear();
+                return;
+            }
+
             RebuildKeys();
             RebuildEngines();
         }
@@ -188,16 +204,21 @@ public partial class ProviderKeyField : UserControl
 
         // Только те, у кого поиск есть: у прямых провайдеров его нет вовсе, и закрепить поиск
         // за ними значило бы молча искать нигде.
-        foreach (var spec in ProviderSpec.All.Where(spec => spec.HasWebSearch))
+        foreach (var spec in ProviderSpec.KeyProviders.Where(spec => spec.HasWebSearch))
         {
             var provider = spec.Provider;
-            var hasKey = HasKey(provider);
+            if (provider == LlmProvider.TinyFish && !OrganizationPolicy.Current.AllowsProvider(provider))
+            {
+                continue;
+            }
+
+            var available = provider == LlmProvider.TinyFish || HasKey(provider);
             ProviderItems.Children.Add(Item(
                 spec.Name,
-                hasKey ? null : Loc.Format("S.Models.NoKeyHint", spec.Name),
+                available ? null : Loc.Format("S.Models.NoKeyHint", spec.Name),
                 _providerGroup,
                 _provider == provider,
-                dim: !hasKey,
+                dim: !available,
                 () => Pick(provider)));
         }
     }
@@ -215,19 +236,20 @@ public partial class ProviderKeyField : UserControl
             return;
         }
 
-        if (!HasKey(provider))
+        var tinyFish = provider == LlmProvider.TinyFish;
+        if (!tinyFish && !HasKey(provider))
         {
             AddKeyButton.Visibility = Visibility.Visible;
             KeyItems.Children.Add(Hint(Loc.Format("S.Models.NoKeyHint", ProviderSpec.For(provider).Name)));
             return;
         }
 
-        AddKeyButton.Visibility = Visibility.Collapsed;
+        AddKeyButton.Visibility = tinyFish ? Visibility.Visible : Visibility.Collapsed;
         var chosen = _keyChoice.GetValueOrDefault(provider);
 
         KeyItems.Children.Add(Item(
-            Loc.Get("S.Models.KeyDefault"),
-            Loc.Get("S.Models.KeyDefaultTip"),
+            Loc.Get(tinyFish ? "S.Search.TinyFish.Keyless" : "S.Models.KeyDefault"),
+            Loc.Get(tinyFish ? "S.Search.TinyFish.Direct" : "S.Models.KeyDefaultTip"),
             _keyGroup,
             string.IsNullOrWhiteSpace(chosen),
             dim: false,
@@ -259,6 +281,12 @@ public partial class ProviderKeyField : UserControl
     private void RebuildEngines()
     {
         EngineItems.Children.Clear();
+
+        if (_provider == LlmProvider.TinyFish)
+        {
+            EngineItems.Children.Add(Hint(Loc.Get("S.Search.TinyFish.Direct")));
+            return;
+        }
 
         var venice = _provider == LlmProvider.Venice;
         if (venice)
@@ -370,6 +398,14 @@ public partial class ProviderKeyField : UserControl
     {
         _provider = provider;
         _keyId = provider is { } known ? _keyChoice.GetValueOrDefault(known) : null;
+        // Поле переживает смену профиля. Убираем чужую подсказку только при новом
+        // выборе провайдера. Сохранённое назначение в SetSelected остаётся явным.
+        if (provider == LlmProvider.TinyFish && _keyId is not null && LabelOf(_keyId) is null)
+        {
+            _keyId = null;
+            _keyChoice.Remove(LlmProvider.TinyFish);
+        }
+
         ShowLabel();
         Rebuild();
         Report();

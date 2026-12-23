@@ -598,8 +598,7 @@ public sealed class StreamedChatCompletion
     public string Text { get; init; } = "";
 
     /// <summary>
-    /// Размышление из <c>reasoning_content</c>. Ответом показывается, только если модель больше
-    /// ничего не дала, — см. <c>ChatEngine.StreamWithRetryAsync</c>.
+    /// Размышление из <c>reasoning_content</c>. Даже при пустом ответе остаётся отдельным от <see cref="Text"/>.
     /// </summary>
     public string ReasoningText { get; init; } = "";
 

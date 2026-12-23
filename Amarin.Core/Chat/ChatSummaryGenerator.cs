@@ -19,12 +19,16 @@ internal sealed class ChatSummaryGenerator
     private readonly HttpClient _http;
     private readonly AgentOptions _options;
     private readonly Func<AppSettings> _settings;
+    private readonly Func<string, VeniceModelInfo?>? _resolveModelInfo;
 
-    public ChatSummaryGenerator(HttpClient http, AgentOptions options, Func<AppSettings> settings)
+    public ChatSummaryGenerator(
+        HttpClient http, AgentOptions options, Func<AppSettings> settings,
+        Func<string, VeniceModelInfo?>? resolveModelInfo = null)
     {
         _http = http;
         _options = options;
         _settings = settings;
+        _resolveModelInfo = resolveModelInfo;
     }
 
     /// <summary>
@@ -189,7 +193,7 @@ internal sealed class ChatSummaryGenerator
             WebSearch = "off"
         };
 
-        var venice = new VeniceClient(_http, options);
+        var venice = new VeniceClient(_http, options) { ResolveModelInfo = _resolveModelInfo };
         try
         {
             var response = await venice.CreateChatCompletionAsync(
@@ -208,7 +212,7 @@ internal sealed class ChatSummaryGenerator
                         StripThinkingResponse = true
                     },
                     cancellationToken,
-                    (settings.AgentFastReasoning ?? new ReasoningSettings()).ToChoice())
+                    (settings.SummaryReasoning ?? new ReasoningSettings()).ToChoice())
                 .ConfigureAwait(false);
 
             // Рассуждающая модель иначе положила бы ход своих мыслей прямо в сводку.

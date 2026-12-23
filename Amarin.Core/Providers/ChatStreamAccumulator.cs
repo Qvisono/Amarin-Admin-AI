@@ -72,8 +72,7 @@ internal sealed class ChatStreamAccumulator(Action<string>? onReasoning = null)
     }
 
     /// <summary>
-    /// Размышление из <c>reasoning_content</c> без зашифрованного хвоста. Показывается свёрнутым
-    /// блоком над ответом, а ответом служит, только если модель не дала текста вовсе.
+    /// Размышление из <c>reasoning_content</c> без зашифрованного хвоста. В текст ответа не входит.
     /// </summary>
     public string ReasoningText => Sanitize(_reasoning.ToString());
 

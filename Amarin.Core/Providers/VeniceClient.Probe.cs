@@ -34,6 +34,13 @@ public sealed partial class VeniceClient
     /// <exception cref="VeniceApiException">Ключ отвергнут или сервер не ответил как надо.</exception>
     internal async Task CheckKeyAsync(ApiCredential credential, CancellationToken cancellationToken)
     {
+        if (credential.Provider == LlmProvider.TinyFish)
+        {
+            // Проверяем только открытие сессии, без расходования запроса поиска.
+            await TinyFishAsync(credential, query: null, cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
         var spec = ProviderSpec.Of(credential);
         if (spec.Balance is BalanceSource.VeniceRateLimits or BalanceSource.OpenRouterCredits)
         {

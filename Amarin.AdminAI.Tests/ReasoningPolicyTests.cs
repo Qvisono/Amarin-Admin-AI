@@ -205,6 +205,54 @@ public sealed class ReasoningPolicyTests
         Assert.DoesNotContain("reasoning_effort", json, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Summaries_and_reports_use_the_summary_slots_reasoning(bool disableThinking)
+    {
+        var settings = new AppSettings
+        {
+            SummaryModelId = "claude-sonnet-5",
+            SummaryReasoning = new() { DisableThinking = disableThinking, ReasoningEffort = "high" },
+            AgentFastReasoning = new() { DisableThinking = !disableThinking, ReasoningEffort = "low" }
+        };
+        var bodies = new List<string>();
+        using var http = new HttpClient(new ScriptedHandler((_, body) =>
+        {
+            bodies.Add(body);
+            return Json("""{"choices":[{"message":{"role":"assistant","content":"1"}}]}""");
+        }));
+        var options = new AgentOptions { ApiKey = "test", BaseUrl = "https://api.venice.ai/api/v1", Model = "grok-4-6" };
+        var model = Model(supportsEffort: true, options: ["low", "medium", "high"], defaultEffort: "medium");
+        VeniceModelInfo? Find(string id) => id == model.Id ? model : null;
+        var summaries = new ChatSummaryGenerator(http, options, () => settings, Find);
+        var reports = new WorkReportWriter(http, options, () => settings, Find);
+
+        await summaries.UpdateAsync(null, "User: проверь диск");
+        await summaries.CompactAsync(["User: проверь диск"], null, null, null);
+        await summaries.SearchAsync("диск", [("chat", "Проверка диска")]);
+        await reports.WriteAsync("проверь диск", [], CancellationToken.None);
+
+        Assert.Equal(4, bodies.Count);
+        Assert.All(bodies, body =>
+        {
+            using var json = JsonDocument.Parse(body);
+            var request = json.RootElement;
+            Assert.Equal(settings.SummaryModelId, request.GetProperty("model").GetString());
+            var parameters = request.GetProperty("venice_parameters");
+            if (disableThinking)
+            {
+                Assert.True(parameters.GetProperty("disable_thinking").GetBoolean());
+                Assert.False(request.TryGetProperty("reasoning_effort", out _));
+            }
+            else
+            {
+                Assert.False(parameters.TryGetProperty("disable_thinking", out _));
+                Assert.Equal("high", request.GetProperty("reasoning_effort").GetString());
+            }
+        });
+    }
+
     [Fact]
     public async Task Fallback_drops_effort_on_a_model_that_cannot_take_it()
     {

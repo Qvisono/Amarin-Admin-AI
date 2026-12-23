@@ -150,7 +150,19 @@ public sealed partial class VeniceClient
             VersionPolicy = HttpVersionPolicy.RequestVersionOrHigher
         };
 
-        if (!string.IsNullOrWhiteSpace(credential.Secret))
+        if (credential.Provider == LlmProvider.TinyFish)
+        {
+            request.Headers.UserAgent.ParseAdd("Amarin-Admin-AI");
+            if (credential.IsEmpty)
+            {
+                request.Headers.Add("X-TinyFish-Access-Mode", "keyless");
+            }
+            else
+            {
+                request.Headers.Add("X-API-Key", credential.Secret);
+            }
+        }
+        else if (!string.IsNullOrWhiteSpace(credential.Secret))
         {
             if (credential.Provider.IsCustom)
             {
@@ -257,7 +269,7 @@ public sealed partial class VeniceClient
                 "отправлен. Скажи пользователю выбрать модель другого провайдера. Не повторяй этот вызов.");
         }
 
-        return new Uri(baseUrl.TrimEnd('/') + "/" + path.TrimStart('/'));
+        return path.Length == 0 ? new Uri(baseUrl) : new Uri(baseUrl.TrimEnd('/') + "/" + path.TrimStart('/'));
     }
 
     /// <param name="credential">

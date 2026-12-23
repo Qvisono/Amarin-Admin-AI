@@ -32,7 +32,7 @@ public partial class KeyAddDialog : UserControl
         // Провайдера, запрещённого политикой организации (1.37.0), не предлагаем: ключ к нему
         // программа всё равно не предъявит.
         var policy = OrganizationPolicy.Current;
-        foreach (var spec in ProviderSpec.All.Where(spec => policy.AllowsProvider(spec.Provider)))
+        foreach (var spec in ProviderSpec.KeyProviders.Where(spec => policy.AllowsProvider(spec.Provider)))
         {
             var item = new ComboBoxItem { Content = spec.Name, Tag = spec };
             if (DescriptionKey(spec.Provider) is { } key)
@@ -123,6 +123,7 @@ public partial class KeyAddDialog : UserControl
     private static string? DescriptionKey(LlmProvider provider) =>
         provider == LlmProvider.Venice ? "S.Key.Provider.VeniceDesc"
         : provider == LlmProvider.OpenRouter ? "S.Key.Provider.OpenRouterDesc"
+        : provider == LlmProvider.TinyFish ? "S.Search.TinyFish.Direct"
         : null;
 
     private void Select(LlmProvider provider)
@@ -245,6 +246,15 @@ public partial class KeyAddDialog : UserControl
     {
         if (SaveButton.IsEnabled)
         {
+            // Сервис поиска может быть недоступен по политике организации. Диалог
+            // в таком случае показывает первого разрешённого провайдера.
+            if (ProviderSpec.ByKeyPrefix(Secret) is { } guess && guess.Provider != Provider &&
+                (guess.Provider == LlmProvider.TinyFish || Provider == LlmProvider.TinyFish))
+            {
+                ShowError(Loc.Format("S.Search.TinyFish.WrongProvider", guess.Name));
+                return;
+            }
+
             Submitted?.Invoke(this, EventArgs.Empty);
         }
     }

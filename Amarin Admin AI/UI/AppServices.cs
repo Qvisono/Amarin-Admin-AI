@@ -164,7 +164,7 @@ internal sealed class AppServices : IDisposable
 
     internal DraftStore Drafts => Profile.Drafts;
 
-    internal WorkReportWriter WorkReports => _workReports ??= new WorkReportWriter(Http, Options, () => Settings);
+    internal WorkReportWriter WorkReports => _workReports ??= new WorkReportWriter(Http, Options, () => Settings, Models.Find);
 
     private WorkReportWriter? _workReports;
 
@@ -218,6 +218,7 @@ internal sealed class AppServices : IDisposable
     {
         Mcp?.StopAll();
         Http.Dispose();
+        Options.TinyFishHttp?.Dispose();
         DownloadHttp.Dispose();
     }
 }

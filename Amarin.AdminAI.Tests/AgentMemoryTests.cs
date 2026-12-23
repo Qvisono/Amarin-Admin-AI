@@ -205,7 +205,6 @@ public sealed class AgentMemoryTests
         settings.AgentFastModelId = "agent-fast";
         settings.AgentLiteModelId = "agent-lite";
         settings.AgentHeavyModelId = "agent-heavy";
-        settings.BypassModelId = "agent-bypass";
         settings.SynGuardEnabled = false;
         settings.AgentMemory = mode;
         return settings;

@@ -73,7 +73,7 @@ internal static class RemoteSupport
     public static readonly string[] MachineFree =
     [
         "web_search", "scrape_url", "fetch_image", "youtube_transcript", "read_instruction",
-        "init_agent", "message_agent", "agent_refused", AgentPlans.SubmitTool, ToolDiscovery.SearchName
+        "init_agent", "message_agent", AgentPlans.SubmitTool, ToolDiscovery.SearchName
     ];
 
     public static bool Allows(string tool) =>

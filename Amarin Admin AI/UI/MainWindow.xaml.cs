@@ -1171,7 +1171,6 @@ namespace Amarin.UI
             ModelSlot.SynGuard => settings.SynGuardReasoning ??= new(),
             ModelSlot.Summary => settings.SummaryReasoning ??= new(),
             ModelSlot.Fox => settings.FoxReasoning ??= new(),
-            ModelSlot.Bypass => settings.BypassReasoning ??= new(),
             _ => throw new ArgumentOutOfRangeException(nameof(slot), slot, null)
         };
 
@@ -1561,8 +1560,7 @@ namespace Amarin.UI
             (ModelSlot.AgentLite, models.AgentLiteModelPicker, true),
             (ModelSlot.AgentHeavy, models.AgentHeavyModelPicker, true),
             (ModelSlot.Summary, models.SummaryModelPicker, true),
-            (ModelSlot.Fox, models.FoxModelPicker, true),
-            (ModelSlot.Bypass, models.BypassModelPicker, true)
+            (ModelSlot.Fox, models.FoxModelPicker, true)
         ];
 
         /// <summary>Только созданные страницы. Остальные прочитают настройки при открытии.</summary>

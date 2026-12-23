@@ -389,6 +389,22 @@ public sealed record ProviderSpec
         MoonshotSpec, MistralSpec, ZAiSpec, QwenSpec, GroqSpec, PolzaSpec
     ];
 
+    // У TinyFish нет каталога моделей. Даём выбрать его в поиске и диалоге ключа,
+    // не включая в подбор моделей и автоматический поиск через провайдера хода.
+    public static IReadOnlyList<ProviderSpec> KeyProviders { get; } =
+    [
+        .. All,
+        new()
+        {
+            Provider = LlmProvider.TinyFish,
+            Name = "TinyFish",
+            BaseUrl = "https://agent.tinyfish.ai/mcp",
+            KeysUrl = "https://agent.tinyfish.ai/api-keys",
+            KeyPrefixes = ["sk-tinyfish-"],
+            HasWebSearch = true
+        }
+    ];
+
     /// <summary>
     /// Чей это ключ — по его началу. <c>null</c> — начало ничего не говорит: у многих
     /// провайдеров оно такое же <c>sk-</c>.
@@ -396,7 +412,7 @@ public sealed record ProviderSpec
     public static ProviderSpec? ByKeyPrefix(string? secret)
     {
         var key = (secret ?? "").Trim();
-        foreach (var spec in All)
+        foreach (var spec in KeyProviders)
         {
             if (spec.KeyPrefixes.Any(prefix => key.StartsWith(prefix, StringComparison.Ordinal)))
             {
@@ -416,7 +432,7 @@ public sealed record ProviderSpec
     /// </remarks>
     public static ProviderSpec For(LlmProvider provider)
     {
-        foreach (var spec in All)
+        foreach (var spec in KeyProviders)
         {
             if (spec.Provider == provider)
             {

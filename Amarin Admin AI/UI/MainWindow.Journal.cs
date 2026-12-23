@@ -416,6 +416,7 @@ namespace Amarin.UI
             return _journalTab switch
             {
                 JournalTab.Snapshots => "S.Journal.NoSnapshots",
+                JournalTab.Summaries when _services?.Settings.AutoChatSummary == false => "S.Summary.Disabled",
                 JournalTab.Summaries => "S.Journal.NoSummaries",
                 JournalTab.Audit => "S.Journal.NoAudit",
                 _ => _journalAllChats ? "S.Journal.NoActionsAnywhere" : "S.Journal.NoActionsHere"

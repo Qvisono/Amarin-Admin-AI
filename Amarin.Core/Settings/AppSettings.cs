@@ -333,12 +333,6 @@ public sealed class AppSettings : IJsonOnDeserializing
     /// <summary>Заводская модель Розы (1.37.0): Claude Haiku без размышления.</summary>
     public const string FactoryFoxModelId = ShippedLiteModelId;
 
-    /// <summary>
-    /// Заводская модель обхода (1.37.0): Grok 4.3 у OpenRouter; у Venice — своя модель обхода
-    /// (<see cref="ModelSlotDefaults"/>).
-    /// </summary>
-    public const string FactoryBypassModelId = "openrouter:x-ai/grok-4.3";
-
     /// <summary>Заводская озвучка «Авто» (1.37.0): ElevenLabs v4 у OpenRouter.</summary>
     public const string FactorySpeechModelId = "openrouter:elevenlabs/eleven-v4";
 
@@ -476,6 +470,9 @@ public sealed class AppSettings : IJsonOnDeserializing
         DisableThinking = true
     };
 
+    /// <summary>Обновлять сводку для поиска по чатам после каждого ответа.</summary>
+    public bool AutoChatSummary { get; set; } = true;
+
     /// <summary>
     /// Модель скрытых сводок переписки.
     /// </summary>
@@ -514,23 +511,6 @@ public sealed class AppSettings : IJsonOnDeserializing
     public ReasoningSettings FoxReasoning { get; set; } = FactoryFoxReasoning();
 
     internal static ReasoningSettings FactoryFoxReasoning() => new() { DisableThinking = true };
-
-    /// <summary>
-    /// Модель обхода (1.36.0): последняя ступень после отказов — ответа чата (<c>i_refuse</c>) и
-    /// агента (<c>agent_refused</c>).
-    /// </summary>
-    /// <remarks>
-    /// Слот новый, как у Розы: старый файл без поля получает начальное значение свойства, и
-    /// ревизия заводских моделей ради него не поднимается — она сбросила бы выбор человека во всех
-    /// остальных слотах.
-    /// </remarks>
-    public string BypassModelId { get; set; } = FactoryBypassModelId;
-
-    public ReasoningSettings BypassReasoning { get; set; } = new()
-    {
-        DisableThinking = false,
-        ReasoningEffort = "low"
-    };
 
     /// <summary>
     /// Может ли агент управлять компьютером мышью и клавиатурой (1.36.0). Заводская — нет.
@@ -610,9 +590,8 @@ public sealed class AppSettings : IJsonOnDeserializing
     /// </summary>
     /// <remarks>
     /// Настройка профиля, как и модели агентов: чат может переопределить её у себя
-    /// (<see cref="ChatSession.InheritAgentModelOverride"/>), а ручная команда <c>/agent-*</c>
-    /// остаётся сильнее и запускает агента на модели своего уровня. Прогон по расписанию
-    /// наследование не применяет: выбранной модели чата у него нет.
+    /// (<see cref="ChatSession.InheritAgentModelOverride"/>). Действует и для команд с явным уровнем.
+    /// Прогон по расписанию наследование не применяет: выбранной модели чата у него нет.
     /// </remarks>
     public bool InheritAgentModel { get; set; }
 
@@ -631,7 +610,7 @@ public sealed class AppSettings : IJsonOnDeserializing
     /// </remarks>
     public LlmProvider? WebSearchProvider { get; set; }
 
-    /// <summary>Ключ, которым платится поиск. Пусто — ключ провайдера по умолчанию.</summary>
+    /// <summary>Пусто означает «без ключа» для TinyFish, у остальных берётся ключ провайдера.</summary>
     public string? WebSearchKeyId { get; set; }
 
     /// <summary>

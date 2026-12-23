@@ -56,7 +56,7 @@ public sealed class ProviderKeyDialogTests
                     ReferenceEquals(box.Style, Window().FindResource("DialogComboBox")));
         });
 
-        Assert.Equal([.. ProviderSpec.All.Select(spec => spec.Name), Loc.Get("S.Key.CustomServer")], names);
+        Assert.Equal([.. ProviderSpec.All.Select(spec => spec.Name), "TinyFish", Loc.Get("S.Key.CustomServer")], names);
         Assert.True(styled, "список провайдеров не взял стиль полей диалога");
     }
 
@@ -74,6 +74,77 @@ public sealed class ProviderKeyDialogTests
     [Fact]
     public void The_dialog_opens_on_the_provider_it_was_asked_for() =>
         Assert.Equal(LlmProvider.Anthropic, WithDialog(dialog => dialog.Provider, LlmProvider.Anthropic));
+
+    [Fact]
+    public void TinyFish_offers_an_explicit_keyless_choice_and_only_its_own_keys() => _wpf.Ui.Invoke(() =>
+    {
+        var field = new ProviderKeyField();
+        field.SetKeys([
+            new ApiKeyEntry("venice", "Chat", "example", ApiKeySource.Stored, true),
+            new ApiKeyEntry("search", "Search", "example2", ApiKeySource.Stored, false, LlmProvider.TinyFish)
+        ]);
+        field.SetSelected(LlmProvider.OpenRouter, null, "exa", "deep");
+        var choices = ((StackPanel)field.FindName("ProviderItems")).Children.OfType<RadioButton>();
+        choices.Single(button => ((TextBlock)button.Content).Text == "TinyFish").IsChecked = true;
+        Assert.Equal(LlmProvider.TinyFish, field.SelectedProvider);
+        Assert.Null(field.SelectedKeyId);
+        var keys = ((StackPanel)field.FindName("KeyItems")).Children.OfType<RadioButton>().ToArray();
+        Assert.Equal([Loc.Get("S.Search.TinyFish.Keyless"), "Search"], keys.Select(key => ((TextBlock)key.Content).Text));
+        Assert.True(keys[0].IsChecked);
+        Assert.Empty(((StackPanel)field.FindName("EngineItems")).Children.OfType<RadioButton>());
+        Assert.Equal(Visibility.Visible, ((Button)field.FindName("AddKeyButton")).Visibility);
+        keys[1].IsChecked = true;
+        Assert.Equal("search", field.SelectedKeyId);
+        keys[0].IsChecked = true;
+        Assert.Null(field.SelectedKeyId);
+        return true;
+    });
+
+    [Fact]
+    public void A_new_TinyFish_selection_does_not_restore_another_profiles_key() => _wpf.Ui.Invoke(() =>
+    {
+        var field = new ProviderKeyField();
+        field.SetKeys([new ApiKeyEntry("first", "Search", "test", ApiKeySource.Stored, false, LlmProvider.TinyFish)]);
+        field.SetSelected(LlmProvider.TinyFish, "first", null, null);
+        field.SetKeys([]);
+        Assert.Equal("first", field.SelectedKeyId);
+        Assert.Equal(Loc.Get("S.Search.TinyFish.Unavailable"), ((TextBlock)field.FindName("SelectedKeyLabel")).Text);
+
+        field.SetSelected(LlmProvider.OpenRouter, null, null, null);
+        var choices = ((StackPanel)field.FindName("ProviderItems")).Children.OfType<RadioButton>();
+        choices.Single(button => ((TextBlock)button.Content).Text == "TinyFish").IsChecked = true;
+        Assert.Null(field.SelectedKeyId);
+        Assert.True(((StackPanel)field.FindName("KeyItems")).Children.OfType<RadioButton>().Single().IsChecked);
+        return true;
+    });
+
+    [Fact]
+    public void A_policy_blocked_TinyFish_key_cannot_be_submitted_to_the_first_provider() => _wpf.Ui.Invoke(() =>
+    {
+        var previous = OrganizationPolicy.Current;
+        try
+        {
+            OrganizationPolicy.Current = new OrganizationPolicy { AllowedProviders = ["venice"] };
+            var field = new ProviderKeyField();
+            field.SetSelected(LlmProvider.TinyFish, null, null, null);
+            Assert.Equal(Visibility.Collapsed, ((Button)field.FindName("AddKeyButton")).Visibility);
+            Assert.Empty(((StackPanel)field.FindName("KeyItems")).Children.OfType<RadioButton>());
+
+            var dialog = new KeyAddDialog();
+            dialog.Reset(null);
+            var submitted = false;
+            dialog.Submitted += (_, _) => submitted = true;
+            ((TextBox)dialog.FindName("KeyValue")).Text = "sk-tinyfish-fixture";
+            ((Button)dialog.FindName("SaveButton")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            Assert.False(submitted);
+            Assert.Contains("TinyFish", ((TextBlock)dialog.FindName("Status")).Text, StringComparison.Ordinal);
+            return true;
+        }
+        finally
+        {
+            OrganizationPolicy.Current = previous;
+        }
+    });
 
     /// <summary>
     /// «Где взять» идёт за выбором: отправлять человека на venice.ai за ключом OpenRouter значило

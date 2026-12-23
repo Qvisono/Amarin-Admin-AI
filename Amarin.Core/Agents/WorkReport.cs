@@ -336,12 +336,16 @@ internal sealed class WorkReportWriter
     private readonly HttpClient _http;
     private readonly AgentOptions _options;
     private readonly Func<AppSettings> _settings;
+    private readonly Func<string, VeniceModelInfo?>? _resolveModelInfo;
 
-    public WorkReportWriter(HttpClient http, AgentOptions options, Func<AppSettings> settings)
+    public WorkReportWriter(
+        HttpClient http, AgentOptions options, Func<AppSettings> settings,
+        Func<string, VeniceModelInfo?>? resolveModelInfo = null)
     {
         _http = http;
         _options = options;
         _settings = settings;
+        _resolveModelInfo = resolveModelInfo;
     }
 
     public async Task<WorkReportDraft> WriteAsync(string request, IReadOnlyList<WorkFact> facts, CancellationToken cancellationToken)
@@ -362,7 +366,7 @@ internal sealed class WorkReportWriter
             WebSearch = "off"
         };
 
-        var venice = new VeniceClient(_http, options);
+        var venice = new VeniceClient(_http, options) { ResolveModelInfo = _resolveModelInfo };
         var response = await venice.CreateChatCompletionAsync(
                 model,
                 [
@@ -384,7 +388,7 @@ internal sealed class WorkReportWriter
                     StripThinkingResponse = true
                 },
                 cancellationToken,
-                (settings.AgentFastReasoning ?? new ReasoningSettings()).ToChoice())
+                (settings.SummaryReasoning ?? new ReasoningSettings()).ToChoice())
             .ConfigureAwait(false);
 
         var reply = ReasoningSplit.Split(ChatContent.ReadText(response.Choices.FirstOrDefault()?.Message.Content) ?? "").Answer;

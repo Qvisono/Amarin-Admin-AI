@@ -98,6 +98,71 @@ internal sealed partial class ChatEngine
         return (reasoning ?? new ReasoningSettings()).ToChoice();
     }
 
+    private ModelSlot ResumeAutoSlot(ChatDisplayMessage assistant, string modelId)
+    {
+        if (assistant.AutoSlot is ModelSlot.Fast or ModelSlot.Lite or ModelSlot.Heavy)
+        {
+            return assistant.AutoSlot.Value;
+        }
+
+        // Старые чаты хранили только модель. Сохраняем прежний порядок при совпадении id.
+        var lite = LiteModelId();
+        if (modelId.Equals(FirstNonEmpty(_settings().HeavyModelId, lite), StringComparison.OrdinalIgnoreCase))
+        {
+            return ModelSlot.Heavy;
+        }
+
+        return modelId.Equals(FastModelId(lite), StringComparison.OrdinalIgnoreCase)
+            && !modelId.Equals(lite, StringComparison.OrdinalIgnoreCase) ? ModelSlot.Fast : ModelSlot.Lite;
+    }
+
+    private static void DropPreviousModelThinking(ChatSession session)
+    {
+        // Подпись Anthropic нельзя передавать другой модели. Повторно отправляются только
+        // блоки последнего хода, а его вызовы и ответы должны сохраниться.
+        lock (session.Gate)
+        {
+            var history = session.ApiMessages;
+            var start = history.FindLastIndex(ChatContent.IsTurnStart);
+            for (var i = start + 1; i < history.Count; i++)
+            {
+                if (history[i].ReplayBlocks is not null)
+                {
+                    history[i] = ChatMessageCloner.CloneForStorage(history[i], preserveReplayBlocks: false);
+                }
+            }
+        }
+    }
+
+    private async Task ResolveTurnModelAsync(
+        ChatSession session, ChatDisplayMessage assistant, string prompt, IChatTurnObserver observer,
+        VeniceTurnContext turn, CancellationToken cancellationToken)
+    {
+        // У продолжения «Авто» и у отчёта после /agent конкретная модель уже известна.
+        if (!VeniceModelCatalog.IsAuto(turn.ModelId))
+        {
+            return;
+        }
+
+        var decision = await RouteAsync(prompt, ChatSessionEdit.PreviousUser(session)?.Text, cancellationToken)
+            .ConfigureAwait(false);
+        turn.ModelId = decision.ModelId;
+        turn.AutoSlot = decision.Slot;
+        turn.Credential = KeyFor(decision.ModelId, decision.KeyId);
+        turn.Reasoning = ReasoningOf(decision.Slot);
+        // При повторном выборе «Авто» после ручной модели в этом же сообщении уже мог быть счёт.
+        if (decision.Cost is { } cost)
+        {
+            turn.RouterCost = turn.RouterCost?.Add(cost) ?? cost;
+        }
+
+        assistant.RouterCost = turn.RouterCost;
+        assistant.ResolvedModelId = decision.ModelId;
+        assistant.AutoSlot = decision.Slot;
+        session.Discovery.Open(decision.Groups);
+        observer.OnAssistantText(assistant);
+    }
+
     private async Task<RouterDecision> RouteAsync(
         string userText,
         string? previousUserText,

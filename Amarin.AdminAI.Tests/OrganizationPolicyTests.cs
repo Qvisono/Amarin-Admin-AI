@@ -186,6 +186,19 @@ public sealed class OrganizationPolicyTests : IDisposable
     }
 
     [Fact]
+    public async Task TinyFish_honors_the_provider_policy_even_without_a_key()
+    {
+        OrganizationPolicy.Current = new OrganizationPolicy { AllowedProviders = ["openRouter"] };
+        var handler = new CountingHandler();
+        using var http = new HttpClient(handler);
+        var client = new VeniceClient(http, new AgentOptions());
+        var search = ModelSlots.WebSearch(new AppSettings { WebSearchProvider = LlmProvider.TinyFish });
+        var error = await Assert.ThrowsAsync<VeniceApiException>(() => client.SearchWebAsync("test", search));
+        Assert.Equal(Loc.Format("S.Policy.ProviderBlocked", "TinyFish"), error.Message);
+        Assert.Equal(0, handler.Calls);
+    }
+
+    [Fact]
     public async Task A_blocked_model_gets_no_request_at_all()
     {
         OrganizationPolicy.Current = new OrganizationPolicy { AllowedModels = ["zai-org-glm-5"] };

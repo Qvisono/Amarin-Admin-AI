@@ -20,13 +20,242 @@ public sealed class ResumeTurnTests
         MaxToolRounds = 4
     };
 
-    private static ChatEngine Engine(HttpMessageHandler handler, ITool tool, out HttpClient http)
+    private static ChatEngine Engine(HttpMessageHandler handler, ITool tool, out HttpClient http,
+        AppSettings? settings = null, ApiKeyProvider? keys = null)
     {
-        var options = Options();
+        var options = Options() with { Keys = keys };
         http = new HttpClient(handler) { BaseAddress = new Uri("https://api.venice.ai/api/v1/") };
-        var settings = AppSettings.CreateDefault();
+        settings ??= AppSettings.CreateDefault();
         return new ChatEngine(
             new VeniceClient(http, options), options, () => settings, new ToolRegistry([tool]));
+    }
+
+    private static ChatSession Interrupted(string requested, string resolved) => new()
+    {
+        Id = "resume",
+        SelectedModelId = requested,
+        Messages =
+        [
+            new() { Role = "user", Id = "u", Text = "user-request" },
+            new()
+            {
+                Role = "assistant", Id = "a", Text = "old-draft", Status = AssistantStatus.Cancelled,
+                RequestedModelId = requested, ResolvedModelId = resolved
+            }
+        ],
+        ApiMessages = [new() { Role = "user", Content = ChatContent.Text("user-request") }]
+    };
+
+    [Theory]
+    [InlineData("auto")]
+    [InlineData("grok-4-6")]
+    public async Task Continuing_uses_the_model_key_and_reasoning_now_selected_in_the_chat(string initial)
+    {
+        var session = Interrupted(initial, "grok-4-6");
+        var answer = session.Messages[^1];
+        session.SelectedModelId = "openrouter:vendor/selected";
+        session.SelectedKeyId = "picked";
+        session.DisableThinking = false;
+        session.ReasoningEffort = "high";
+        var keys = new ApiKeyProvider();
+        keys.Use(new ApiCredential(LlmProvider.Venice, "old"), null,
+            [new("default", LlmProvider.OpenRouter, "other"), new("picked", LlmProvider.OpenRouter, "new")]);
+        var handler = new ScriptedHandler(_ => Sse("Готово."));
+        var engine = Engine(handler, new SilentTool(), out var http, keys: keys);
+        using (http)
+        {
+            await engine.ResumeAssistantAsync(session, answer, new SilentObserver(), CancellationToken.None);
+        }
+
+        var sent = Assert.Single(handler.Requests);
+        Assert.Equal("vendor/selected", sent.Body.GetProperty("model").GetString());
+        Assert.Equal("openrouter.ai", sent.Host);
+        Assert.Equal("new", sent.Key);
+        Assert.Equal(session.Reasoning, sent.Reasoning);
+        Assert.Equal(session.SelectedModelId, answer.RequestedModelId);
+        Assert.Equal(session.SelectedModelId, answer.ResolvedModelId);
+        Assert.Equal(AssistantStatus.Complete, answer.Status);
+        Assert.DoesNotContain("old-draft", sent.Body.GetRawText(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("grok-4-6")]
+    [InlineData("auto")]
+    public async Task New_or_unresolved_auto_routes_once_and_reuses_the_exact_slot_after_reopening(string initial)
+    {
+        var session = Interrupted(initial, initial);
+        session.SelectedModelId = "auto";
+        var answer = session.Messages[^1];
+        answer.RouterCost = new VeniceCost { HasData = true, Usd = 0.003m };
+        var settings = new AppSettings
+        {
+            RouterModelId = "router", LiteModelId = "grok-4-6", FastModelId = "grok-4-6",
+            FastReasoning = new ReasoningSettings { DisableThinking = false, ReasoningEffort = "low" }
+        };
+        ModelSlots.WriteKey(settings, ModelSlot.Fast, "slot");
+        var keys = new ApiKeyProvider();
+        keys.Use(new ApiCredential(LlmProvider.Venice, "default"), null,
+            [new("slot", LlmProvider.Venice, "fast-key")]);
+        var count = 0;
+        var handler = new ScriptedHandler(_ => ++count == 1
+            ? new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""
+                    {"choices":[{"message":{"role":"assistant","content":"fast"}}],"cost":{"usd":0.001}}
+                    """, Encoding.UTF8, "application/json")
+            }
+            : Sse(""));
+        var engine = Engine(handler, new SilentTool(), out var http, settings, keys);
+        using (http)
+        {
+            await engine.ResumeAssistantAsync(session, answer, new SilentObserver(), CancellationToken.None);
+            Assert.Equal(AssistantStatus.Error, answer.Status);
+            Assert.Equal(ModelSlot.Fast, answer.AutoSlot);
+            Assert.Equal(0.004m, answer.RouterCost?.Usd);
+            var routed = handler.Requests[0].Body;
+            Assert.Equal("router", routed.GetProperty("model").GetString());
+            Assert.Contains("user-request", routed.GetRawText(), StringComparison.Ordinal);
+            Assert.DoesNotContain("old-draft", routed.GetRawText(), StringComparison.Ordinal);
+
+            var saved = JsonSerializer.Serialize(session, AppJson.Options);
+            Assert.DoesNotContain("fast-key", saved, StringComparison.Ordinal);
+            var reopened = JsonSerializer.Deserialize<ChatSession>(saved, AppJson.Options)!;
+            handler.Script = _ => Sse("Готово.");
+            await engine.ResumeAssistantAsync(reopened, reopened.Messages[^1], new SilentObserver(), CancellationToken.None);
+            Assert.Equal(AssistantStatus.Complete, reopened.Messages[^1].Status);
+            Assert.Equal(0.004m, reopened.Messages[^1].Cost?.Usd);
+        }
+
+        Assert.Equal(4, handler.Requests.Count);
+        Assert.All(handler.Requests.Skip(1), sent =>
+        {
+            Assert.Equal("grok-4-6", sent.Body.GetProperty("model").GetString());
+            Assert.Equal("fast-key", sent.Key);
+            Assert.Equal(settings.FastReasoning.ToChoice(), sent.Reasoning);
+        });
+    }
+
+    [Fact]
+    public async Task Continuing_auto_keeps_its_model_when_the_slot_moves_to_another_provider()
+    {
+        var session = Interrupted("auto", "grok-4-6");
+        session.Messages[^1].AutoSlot = ModelSlot.Heavy;
+        var settings = new AppSettings();
+        ModelSlots.WriteBinding(settings, ModelSlot.Heavy, new("openrouter:vendor/another", "other"));
+        var keys = new ApiKeyProvider();
+        keys.Use(new ApiCredential(LlmProvider.Venice, "original"), null,
+            [new("other", LlmProvider.OpenRouter, "foreign")]);
+        var handler = new ScriptedHandler(_ => Sse("Готово."));
+        var engine = Engine(handler, new SilentTool(), out var http, settings, keys);
+        using (http)
+        {
+            await engine.ResumeAssistantAsync(session, session.Messages[^1], new SilentObserver(), CancellationToken.None);
+        }
+
+        var sent = Assert.Single(handler.Requests);
+        Assert.Equal("grok-4-6", sent.Body.GetProperty("model").GetString());
+        Assert.Equal("original", sent.Key);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Reasoning_only_after_a_tool_never_becomes_an_answer_and_the_turn_can_still_resume(bool inline)
+    {
+        var session = Interrupted("grok-4-6", "grok-4-6");
+        var answer = session.Messages[^1];
+        var calls = 0;
+        var handler = new ScriptedHandler(_ => ++calls == 1
+            ? SseWithToolCall("before-tool", "read_file")
+            : inline ? Sse("<think>private-thought</think>")
+            : new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""
+                    data: {"choices":[{"delta":{"reasoning_content":"private-thought"},"finish_reason":"length"}],"cost":{"usd":0.01}}
+                    data: [DONE]
+                    """, Encoding.UTF8, "text/event-stream")
+            });
+        var engine = Engine(handler, new SilentTool(), out var http);
+        using (http)
+        {
+            await engine.ResumeAssistantAsync(session, answer, new SilentObserver(), CancellationToken.None);
+            Assert.Equal(3, calls);
+            Assert.Equal(AssistantStatus.Error, answer.Status);
+            Assert.NotEmpty(answer.Text);
+            Assert.DoesNotContain("before-tool", answer.Text, StringComparison.Ordinal);
+            Assert.DoesNotContain("private-thought", answer.Text, StringComparison.Ordinal);
+            Assert.Equal("tool", session.ApiMessages[^1].Role);
+            var diagnostic = answer.Text;
+            handler.Script = _ => Sse("Готово.");
+            await engine.ResumeAssistantAsync(session, answer, new SilentObserver(), CancellationToken.None);
+            Assert.Equal(AssistantStatus.Complete, answer.Status);
+            Assert.Equal("Готово.", answer.Text);
+            Assert.Single(answer.ToolRounds);
+            Assert.Equal(inline ? 0m : 0.02m, answer.Cost?.Usd);
+            Assert.DoesNotContain(session.ApiMessages, message => ChatContent.ReadText(message.Content) == diagnostic);
+            Assert.DoesNotContain("private-thought", handler.Requests[^1].Body.GetRawText(), StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task A_late_closing_think_tag_clears_the_draft_even_if_the_retry_is_cancelled()
+    {
+        var session = Interrupted("grok-4-6", "grok-4-6");
+        var answer = session.Messages[^1];
+        var handler = new ScriptedHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("""
+                data: {"choices":[{"delta":{"content":"private-thought"}}]}
+                data: {"choices":[{"delta":{"content":"</think>"},"finish_reason":"stop"}]}
+                data: [DONE]
+                """, Encoding.UTF8, "text/event-stream")
+        });
+        var first = handler.Script;
+        handler.Script = request => handler.Requests.Count == 1 ? first(request) : throw new OperationCanceledException();
+        var engine = Engine(handler, new SilentTool(), out var http);
+        using (http)
+        {
+            await engine.ResumeAssistantAsync(session, answer, new SilentObserver(), CancellationToken.None);
+        }
+
+        Assert.Equal(AssistantStatus.Cancelled, answer.Status);
+        Assert.Empty(answer.Text);
+        Assert.Single(session.ApiMessages);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Signed_thinking_is_replayed_only_for_the_same_model(bool sameModel)
+    {
+        var session = Interrupted("anthropic:source", "anthropic:source");
+        session.SelectedModelId = sameModel ? "anthropic:source" : "anthropic:target";
+        session.ApiMessages.Add(new ChatMessage
+        {
+            Role = "assistant",
+            ToolCalls = [new() { Id = "c1", Function = new FunctionCall { Name = "read_file", Arguments = "{}" } }],
+            ReplayBlocks = JsonSerializer.Deserialize<JsonElement>("""
+                [{"type":"thinking","thinking":"earlier-thought","signature":"original-signature"}]
+                """)
+        });
+        session.ApiMessages.Add(new ChatMessage { Role = "tool", ToolCallId = "c1", Content = ChatContent.Text("kept-data") });
+        var handler = new ScriptedHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("""
+                data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"done"}}
+                data: {"type":"message_delta","delta":{"stop_reason":"end_turn"}}
+                """, Encoding.UTF8, "text/event-stream")
+        });
+        var engine = Engine(handler, new SilentTool(), out var http, keys: new ApiKeyProvider("test", LlmProvider.Anthropic));
+        using (http)
+        {
+            await engine.ResumeAssistantAsync(session, session.Messages[^1], new SilentObserver(), CancellationToken.None);
+        }
+
+        var body = Assert.Single(handler.Requests).Body.GetRawText();
+        Assert.Contains("kept-data", body, StringComparison.Ordinal);
+        Assert.Equal(sameModel, body.Contains("original-signature", StringComparison.Ordinal));
+        Assert.Equal("done", session.Messages[^1].Text);
     }
 
     [Fact]
@@ -212,10 +441,17 @@ public sealed class ResumeTurnTests
     {
         public Func<HttpRequestMessage, HttpResponseMessage> Script { get; set; } = script;
 
-        protected override Task<HttpResponseMessage> SendAsync(
+        public List<(JsonElement Body, string? Key, string? Host, ReasoningChoice? Reasoning)> Requests { get; } = [];
+
+        protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
-            CancellationToken cancellationToken) =>
-            Task.FromResult(Script(request));
+            CancellationToken cancellationToken)
+        {
+            var body = await request.Content!.ReadAsStringAsync(cancellationToken);
+            Requests.Add((JsonSerializer.Deserialize<JsonElement>(body), request.Headers.Authorization?.Parameter,
+                request.RequestUri?.Host, VeniceTurnScope.Current?.Reasoning));
+            return Script(request);
+        }
     }
 
     /// <summary>Отменяет ход изнутри собственного вызова — так же, как кнопка «стоп».</summary>

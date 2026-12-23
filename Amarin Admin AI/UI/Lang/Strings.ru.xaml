@@ -1071,20 +1071,18 @@
     <system:String x:Key="S.Message.VariantCount" xml:space="preserve">Вариант {0} из {1}</system:String>
     <system:String x:Key="S.Message.VariantNext" xml:space="preserve">Следующий вариант</system:String>
     <system:String x:Key="S.Message.VariantPrev" xml:space="preserve">Предыдущий вариант</system:String>
-    <system:String x:Key="S.Models.Bypass" xml:space="preserve">Модель обхода</system:String>
-    <system:String x:Key="S.Models.Bypass.Desc" xml:space="preserve">Берёт задачу, от которой отказались другие модели</system:String>
     <system:String x:Key="S.Models.AgentMemory" xml:space="preserve">Разговор с агентом</system:String>
     <system:String x:Key="S.Models.AgentMemoryDesc" xml:space="preserve">Сколько чат может писать агенту после его отчёта</system:String>
     <system:String x:Key="S.Models.AgentMemory.Answer" xml:space="preserve">До конца ответа</system:String>
     <system:String x:Key="S.Models.AgentMemory.Session" xml:space="preserve">Пока открыта программа</system:String>
     <system:String x:Key="S.Models.AgentMemory.Chat" xml:space="preserve">Сохранять в чате</system:String>
     <system:String x:Key="S.Models.InheritAgent" xml:space="preserve">Наследование агентов</system:String>
-    <system:String x:Key="S.Models.InheritAgentDesc" xml:space="preserve">Все агенты работают на модели чата, маршрутизатор не выбирает их модель</system:String>
+    <system:String x:Key="S.Models.InheritAgentDesc" xml:space="preserve">Агент использует модель чата, даже если в команде указан уровень</system:String>
+    <system:String x:Key="S.Models.AutoTiers" xml:space="preserve">Модели для «Авто»</system:String>
     <system:String x:Key="S.Models.Fast" xml:space="preserve">Быстрые задачи</system:String>
     <system:String x:Key="S.Models.QuickAsk" xml:space="preserve">Быстрые вопросы</system:String>
     <system:String x:Key="S.Models.Group.Agent" xml:space="preserve">Агент</system:String>
     <system:String x:Key="S.Models.Group.Answer" xml:space="preserve">Ответ в чате</system:String>
-    <system:String x:Key="S.Models.Group.Bypass" xml:space="preserve">Обход</system:String>
     <system:String x:Key="S.Models.Group.Service" xml:space="preserve">Служебные задачи</system:String>
     <system:String x:Key="S.Notice.AgentTitle" xml:space="preserve">Команда /agent</system:String>
     <system:String x:Key="S.Notice.NoKeyTitle" xml:space="preserve">Нужен ключ API</system:String>
@@ -1208,11 +1206,14 @@
     <system:String x:Key="S.Customize.Router" xml:space="preserve">Маршрутизатор</system:String>
     <system:String x:Key="S.Customize.RouterDesc" xml:space="preserve">Анализирует запрос и выбирает одну из моделей выше</system:String>
     <system:String x:Key="S.Customize.Summary" xml:space="preserve">Сводка чата</system:String>
+    <system:String x:Key="S.Summary.AfterReply" xml:space="preserve">После каждого ответа</system:String>
+    <system:String x:Key="S.Summary.Auto" xml:space="preserve">Автоматически обновлять сводку для поиска по чатам</system:String>
+    <system:String x:Key="S.Summary.Disabled" xml:space="preserve">Сводок пока нет. Их автоматическое создание отключено в настройках моделей.</system:String>
     <system:String x:Key="S.Customize.TechPrompt" xml:space="preserve">Технический промпт ИИ</system:String>
 
     <system:String x:Key="S.Customize.WebSearch" xml:space="preserve">Поиск в интернете</system:String>
     <system:String x:Key="S.Customize.WebSearch.AutoTip" xml:space="preserve">Искать у того же провайдера, что ведёт разговор</system:String>
-    <system:String x:Key="S.Customize.WebSearch.Desc" xml:space="preserve">Через кого искать и с какого ключа платить</system:String>
+    <system:String x:Key="S.Customize.WebSearch.Desc" xml:space="preserve">Провайдер поиска и ключ доступа</system:String>
     <system:String x:Key="S.Data.Allowlist" xml:space="preserve">Разрешённые источники загрузки</system:String>
     <system:String x:Key="S.Data.AllowlistDesc" xml:space="preserve">Загрузка с других сайтов отклоняется. Поддомены разрешены автоматически</system:String>
     <system:String x:Key="S.Data.AllowlistEmpty" xml:space="preserve">Список пуст, поэтому любые загрузки заблокированы</system:String>
@@ -1792,6 +1793,16 @@
     <system:String x:Key="S.Search.Engine.Native" xml:space="preserve">Свой у модели</system:String>
     <system:String x:Key="S.Search.Engine.PriceTip" xml:space="preserve">{0} за запрос по ценам OpenRouter, они могут измениться</system:String>
     <system:String x:Key="S.Search.Engine.VeniceOnly" xml:space="preserve">У Venice поиск один, движок не выбирается</system:String>
+    <system:String x:Key="S.Search.TinyFish.Keyless" xml:space="preserve">Без ключа</system:String>
+    <system:String x:Key="S.Search.TinyFish.Limit" xml:space="preserve">Достигнут лимит поиска TinyFish без ключа. Попробуйте позже или выберите личный ключ в настройках поиска.</system:String>
+    <system:String x:Key="S.Search.TinyFish.WrongProvider" xml:space="preserve">Этот ключ относится к {0}. Проверьте выбранного провайдера.</system:String>
+    <system:String x:Key="S.Search.TinyFish.Unavailable" xml:space="preserve">Ключ недоступен</system:String>
+    <system:String x:Key="S.Search.TinyFish.Direct" xml:space="preserve">TinyFish ищет напрямую. Без ключа действует общий лимит, с ключом действует ваш тариф.</system:String>
+    <system:String x:Key="S.Search.TinyFish.MissingKey" xml:space="preserve">Ключ TinyFish недоступен. Выберите другой ключ или режим «Без ключа» в настройках поиска.</system:String>
+    <system:String x:Key="S.Search.TinyFish.Query" xml:space="preserve">Для поиска TinyFish нужен запрос от 1 до 2000 символов. Измените запрос.</system:String>
+    <system:String x:Key="S.Search.TinyFish.Access" xml:space="preserve">TinyFish отклонил запрос. Проверьте ключ или выберите другой способ поиска в настройках.</system:String>
+    <system:String x:Key="S.Search.TinyFish.Failed" xml:space="preserve">Не удалось получить результаты TinyFish. Попробуйте позже или выберите другого провайдера поиска.</system:String>
+    <system:String x:Key="S.Search.TinyFish.Sources" xml:space="preserve">Ссылки</system:String>
     <system:String x:Key="S.Search.Failed" xml:space="preserve">Поиск не удался. Попробуйте ещё раз.</system:String>
     <system:String x:Key="S.Search.Found" xml:space="preserve">Найдено</system:String>
     <system:String x:Key="S.Search.Mode.Content" xml:space="preserve">Смысл</system:String>

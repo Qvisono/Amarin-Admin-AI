@@ -493,6 +493,7 @@ namespace Amarin.UI
                         ShowSettingsModelSelections();
                         models.FoxSettings.Load(this, _services);
                         RefreshFoxLink();
+                        models.AutoChatSummaryToggle.IsChecked = settings.AutoChatSummary;
                         models.AgentMemoryCombo.SelectedIndex = (int)settings.AgentMemory;
                         models.InheritAgentModelToggle.IsChecked = settings.InheritAgentModel;
                         break;
@@ -653,9 +654,22 @@ namespace Amarin.UI
 
             p.WebSearchField.Changed += WebSearchTargetChanged;
             p.WebSearchField.AddKeyRequested += SettingsPickerAddKeyRequested;
+            p.AutoChatSummaryToggle.Checked += AutoChatSummaryToggle_Changed;
+            p.AutoChatSummaryToggle.Unchecked += AutoChatSummaryToggle_Changed;
             p.AgentMemoryCombo.SelectionChanged += AgentMemoryCombo_SelectionChanged;
             p.InheritAgentModelToggle.Checked += InheritAgentModelToggle_Changed;
             p.InheritAgentModelToggle.Unchecked += InheritAgentModelToggle_Changed;
+        }
+
+        private void AutoChatSummaryToggle_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_settingsUiLoading || _services is null)
+            {
+                return;
+            }
+
+            _services.Settings.AutoChatSummary = ModelsPage.AutoChatSummaryToggle.IsChecked == true;
+            _services.SettingsStore.Save(_services.Settings);
         }
 
         /// <summary>

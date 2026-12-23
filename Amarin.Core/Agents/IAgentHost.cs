@@ -11,6 +11,4 @@ internal interface IAgentHost
     Task<ToolResult> RunAsync(string prompt, string? notes, CancellationToken cancellationToken);
 
     Task<ToolResult> ContinueAsync(string agentId, string message, CancellationToken cancellationToken);
-
-    Task<ToolResult> EscalateAsync(string agentId, CancellationToken cancellationToken);
 }

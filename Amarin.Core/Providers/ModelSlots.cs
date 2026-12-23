@@ -24,14 +24,9 @@ public enum ModelSlot
     Fox,
 
     /// <summary>
-    /// Обход (1.36.0): последняя ступень после отказов лёгкой и тяжёлой модели — в чате и у агента.
-    /// </summary>
-    Bypass,
-
-    /// <summary>
     /// Быстрая модель чата (1.37.0): ступень «Авто» для ответа, которому не нужно думать.
     /// </summary>
-    Fast,
+    Fast = 12,
 
     QuickAsk
 }
@@ -59,7 +54,6 @@ public static class ModelSlots
         (ModelSlot.SynGuard, s => s.SynGuardModelId, (s, v) => s.SynGuardModelId = v),
         (ModelSlot.Summary, s => s.SummaryModelId, (s, v) => s.SummaryModelId = v),
         (ModelSlot.Fox, s => s.FoxModelId, (s, v) => s.FoxModelId = v),
-        (ModelSlot.Bypass, s => s.BypassModelId, (s, v) => s.BypassModelId = v),
         (ModelSlot.Fast, s => s.FastModelId, (s, v) => s.FastModelId = v),
         (ModelSlot.QuickAsk, s => s.QuickAskModelId, (s, v) => s.QuickAskModelId = v)
     ];
@@ -117,9 +111,8 @@ public static class ModelSlots
     /// Чем вести поиск в интернете. Пустая привязка — искать там же, где идёт разговор.
     /// </summary>
     /// <remarks>
-    /// Человек выбирает провайдера и ключ, а модель подбирается здесь: отдельной «ручки поиска»
-    /// у провайдеров нет, поиск едет надстройкой на обычном запросе, и какая модель его везёт,
-    /// человека не касается. Берём слот «лёгкие задачи», если он того же провайдера: эту модель
+    /// TinyFish ищет напрямую. У Venice и OpenRouter поиск едет надстройкой на обычном
+    /// запросе. Берём слот «лёгкие задачи», если он того же провайдера: эту модель
     /// человек выбрал сам, и она уже сверена с живым каталогом. Иначе — подбор по умолчанию.
     /// </remarks>
     public static WebSearchPlan WebSearch(AppSettings settings)
@@ -134,6 +127,11 @@ public static class ModelSlots
         if (settings.WebSearchProvider is not { } provider)
         {
             return new WebSearchPlan(ModelBinding.Empty, engine, mode);
+        }
+
+        if (provider == LlmProvider.TinyFish)
+        {
+            return new WebSearchPlan(new ModelBinding("", settings.WebSearchKeyId), null, null) { UseTinyFish = true };
         }
 
         var lite = settings.LiteModelId;

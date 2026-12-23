@@ -5,7 +5,7 @@ namespace Amarin.AdminAI.Tests;
 
 /// <summary>
 /// Отчёт агента уходит чату целиком: обрезка длинного вывода касается прочих инструментов, но не
-/// <c>init_agent</c>, <c>message_agent</c> и <c>agent_refused</c>. Обрезанный отчёт чат
+/// <c>init_agent</c> и <c>message_agent</c>. Обрезанный отчёт чат
 /// переспрашивал через <c>message_agent</c>, и это стоило лишнего прогона агента.
 /// </summary>
 /// <remarks>
@@ -19,7 +19,6 @@ public sealed class AgentReportLimitTests
     [Theory]
     [InlineData("init_agent")]
     [InlineData("message_agent")]
-    [InlineData("agent_refused")]
     public void An_agent_report_reaches_the_chat_model_whole(string tool)
     {
         var text = LongText();

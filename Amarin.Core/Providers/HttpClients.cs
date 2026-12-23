@@ -25,10 +25,11 @@ internal static class HttpClients
     /// Слать заголовки как у браузера — для всего, что ходит на обычные сайты; API провайдера
     /// маскировка не нужна.
     /// </param>
-    public static HttpClient Create(TimeSpan timeout, bool browserIdentity = false)
+    public static HttpClient Create(TimeSpan timeout, bool browserIdentity = false, bool allowRedirects = true)
     {
         var handler = new SocketsHttpHandler
         {
+            AllowAutoRedirect = allowRedirects,
             PooledConnectionLifetime = TimeSpan.FromMinutes(10),
             PooledConnectionIdleTimeout = TimeSpan.FromMinutes(2),
             EnableMultipleHttp2Connections = true,

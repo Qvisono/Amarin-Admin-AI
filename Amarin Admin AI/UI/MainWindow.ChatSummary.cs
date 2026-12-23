@@ -6,8 +6,7 @@ using Amarin.Core;
 namespace Amarin.UI
 {
     /// <summary>
-    /// Сводка переписки: её дописывает модель «быстрая» после каждого ответа, по ней же идёт
-    /// поиск по содержимому чатов.
+    /// Сводка переписки для поиска по содержимому чатов.
     /// </summary>
     /// <remarks>
     /// Устроено по образцу генерации заголовка (<c>MainWindow.GenerateTitleAsync</c>) и с теми
@@ -22,7 +21,8 @@ namespace Amarin.UI
         private void MaybeUpdateSummary(ChatSession session)
         {
             // Сводка нужна поиску, а временный чат в поиск не попадает (1.37.0): платить не за что.
-            if (_services is null || session.Messages.Count == 0 || session.IsTemporary)
+            if (_services is null || !_services.Settings.AutoChatSummary ||
+                session.Messages.Count == 0 || session.IsTemporary)
             {
                 return;
             }
@@ -317,6 +317,7 @@ namespace Amarin.UI
         {
             ContentSearchState.Prompt => Loc.Get("S.Search.PressEnter"),
             ContentSearchState.Working => Loc.Get("S.Search.Working"),
+            ContentSearchState.Empty when _services?.Settings.AutoChatSummary == false => Loc.Get("S.Summary.Disabled"),
             ContentSearchState.Empty => Loc.Get("S.Search.NoSummaries"),
             ContentSearchState.NoKey => Loc.Get("S.Turn.NoApiKey"),
             ContentSearchState.Failed => Loc.Get("S.Search.Failed"),

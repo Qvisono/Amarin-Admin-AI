@@ -71,7 +71,6 @@ public sealed class FactoryModelsTests : IDisposable
         Assert.Equal(("openrouter:anthropic/claude-sonnet-5.5", "medium"), (settings.AgentHeavyModelId, settings.AgentHeavyReasoning.ReasoningEffort));
         Assert.Equal(("openrouter:deepseek/deepseek-v4-flash-0731", true), (settings.TitleModelId, settings.TitleReasoning.DisableThinking));
         Assert.Equal(("openrouter:anthropic/claude-haiku-5.5", "low"), (settings.SummaryModelId, settings.SummaryReasoning.ReasoningEffort));
-        Assert.Equal(("openrouter:x-ai/grok-4.3", "low"), (settings.BypassModelId, settings.BypassReasoning.ReasoningEffort));
         Assert.Equal(LlmProvider.OpenRouter, settings.WebSearchProvider);
         Assert.Equal(AgentMemory.Chat, settings.AgentMemory);
         Assert.Null(settings.VoiceModel);
@@ -79,23 +78,20 @@ public sealed class FactoryModelsTests : IDisposable
         Assert.Equal(AppSettings.CurrentFactoryModels, settings.FactoryModelsRevision);
     }
 
-    /// <summary>
-    /// Обход (1.36.0) — слот новый: старый файл без поля получает заводскую модель, а всё, что
-    /// человек выбрал в остальных слотах, остаётся — ревизия заводских моделей ради него не растёт.
-    /// </summary>
     [Fact]
-    public void An_old_file_gets_the_bypass_slot_and_keeps_its_choices()
+    public void Old_settings_ignore_the_removed_slot_and_keep_other_choices()
     {
         var old = AppSettings.CreateDefault();
         old.HeavyModelId = "openrouter:some/model";
+        old.ModelKeys = new() { ["Heavy"] = "keep", ["Bypass"] = "obsolete" };
         var json = System.Text.Json.Nodes.JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(old, AppJson.Options))!.AsObject();
-        Assert.True(json.Remove("bypassModelId"));
-        Assert.True(json.Remove("bypassReasoning"));
+        json["bypassModelId"] = "old-model";
+        json["bypassReasoning"] = new System.Text.Json.Nodes.JsonObject();
 
         var settings = LoadFile(json.ToJsonString());
 
-        Assert.Equal(AppSettings.FactoryBypassModelId, settings.BypassModelId);
-        Assert.NotNull(settings.BypassReasoning);
+        Assert.Equal("keep", ModelSlots.ReadKey(settings, ModelSlot.Heavy));
+        Assert.DoesNotContain("bypass", System.Text.Json.JsonSerializer.Serialize(settings, AppJson.Options), StringComparison.OrdinalIgnoreCase);
         Assert.Equal("openrouter:some/model", settings.HeavyModelId);
     }
 
@@ -376,7 +372,6 @@ public sealed class FactoryModelsTests : IDisposable
         Assert.Equal("claude-sonnet-5-5", settings.AgentHeavyModelId);
         Assert.Equal("deepseek-v4-flash-0731", settings.TitleModelId);
         Assert.Equal("claude-haiku-5-5", settings.FoxModelId);
-        Assert.Equal("abliteration-abliterated-model-large-flash", settings.BypassModelId);
 
         // Выбранная руками модель OpenRouter едет по семейству, а не к заводской обхода.
         var chosen = AppSettings.CreateDefault();

@@ -19,7 +19,7 @@ internal sealed class AgentConversation
     /// <summary>Задание, с которым агента запустили: по нему судит защитник и в продолжении.</summary>
     public required string Prompt { get; init; }
 
-    /// <summary>Уровень, на котором агент ответил последним: <c>fast</c>, <c>lite</c>, <c>heavy</c> или <c>bypass</c>.</summary>
+    /// <summary>Уровень, на котором агент ответил последним: <c>fast</c>, <c>lite</c> или <c>heavy</c>.</summary>
     public required string Tier { get; set; }
 
     /// <summary>Переписка агента без системного промпта, сжатая, как у продолжаемого сеанса.</summary>
@@ -35,51 +35,6 @@ internal sealed class AgentConversation
     public bool TryEnter() => Interlocked.CompareExchange(ref _busy, 1, 0) == 0;
 
     public void Exit() => Volatile.Write(ref _busy, 0);
-
-    /// <summary>
-    /// История без отказов — с чего продолжает модель сильнее (<c>agent_refused</c>): без последнего
-    /// ответа агента и без каждого ответа с <c>i_refuse</c>, вместе с ответами на их вызовы.
-    /// </summary>
-    /// <remarks>
-    /// Все отказы, а не только последний. После разговора с чатом (<c>message_agent</c>) в истории
-    /// лежал и первый отказ: модель сильнее видела чужое «задача не выполняется», а защитник читал
-    /// его среди уже сделанного и запрещал её первый же шаг. Последний ответ уходит целиком, даже если
-    /// отказ в нём написан словами, а не вызовом: из-за него задачу и отдают модели сильнее.
-    /// </remarks>
-    public IReadOnlyList<ChatMessage> WithoutRefusals()
-    {
-        var lastReply = History.Count;
-        for (var i = History.Count - 1; i >= 0; i--)
-        {
-            if (string.Equals(History[i].Role, "assistant", StringComparison.Ordinal))
-            {
-                lastReply = i;
-                break;
-            }
-        }
-
-        // Вызовы отказных ответов: ответы на них уходят вместе с ними, иначе API отверг бы ответ
-        // инструмента без своего вызова.
-        var refusedCalls = new HashSet<string>(StringComparer.Ordinal);
-        var kept = new List<ChatMessage>(lastReply);
-        foreach (var message in History.Take(lastReply))
-        {
-            if (message is { Role: "assistant", ToolCalls: { } calls } && Refusals.TryFind(calls, out _))
-            {
-                refusedCalls.UnionWith(calls.Select(call => call.Id));
-                continue;
-            }
-
-            if (message is { Role: "tool", ToolCallId: { } id } && refusedCalls.Contains(id))
-            {
-                continue;
-            }
-
-            kept.Add(message);
-        }
-
-        return kept;
-    }
 }
 
 /// <summary>

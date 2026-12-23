@@ -1,7 +1,7 @@
 namespace Amarin.Core;
 
 /// <summary>Команда через «/» из поля ввода, уже разделённая на имя и аргумент.</summary>
-internal readonly record struct ChatCommand(string Name, string Argument, string Complexity, bool ExplicitTier = false);
+internal readonly record struct ChatCommand(string Name, string Argument, string Complexity);
 
 /// <summary>Команда «/» для подсказки и справки (D9): имя, что писать после, что делает.</summary>
 /// <param name="ArgumentKey">Ключ подписи аргумента; null — команда без аргумента.</param>
@@ -132,7 +132,7 @@ internal static class ChatCommands
         "The user can type these commands in the input box; the app runs them itself, you never receive them: " +
         string.Join(", ", All.Where(command => agents || command.Name != Agent).Select(command => "/" + command.Name)) + "." +
         (agents ? " The agent command uses the chat model when agent inheritance is enabled. " +
-        "An explicit fast, light (also lite), or heavy tier uses the configured agent model." : "") + " " +
+        "Only when inheritance is off does an explicit fast, light (also lite), or heavy tier select an agent model." : "") + " " +
         "Mention a command only when it directly solves what the user asks about.";
 
     /// <summary>
@@ -163,12 +163,12 @@ internal static class ChatCommands
             var tier = tail.Length > 0 ? AgentTier(word) : null;
             return rest.Length == 0
                 ? null
-                : new ChatCommand(Agent, tier is null ? rest : tail, tier ?? Heavy, tier is not null);
+                : new ChatCommand(Agent, tier is null ? rest : tail, tier ?? Heavy);
         }
 
         return verb.StartsWith(Agent + "-", StringComparison.OrdinalIgnoreCase) &&
                AgentTier(verb[(Agent.Length + 1)..]) is { } explicitTier && rest.Length > 0
-            ? new ChatCommand(Agent, rest, explicitTier, ExplicitTier: true)
+            ? new ChatCommand(Agent, rest, explicitTier)
             : null;
     }
 

@@ -142,9 +142,6 @@ public sealed class Wave3ChatToolsTests
 
         public Task<ToolResult> ContinueAsync(string agentId, string message, CancellationToken cancellationToken) =>
             Task.FromResult(ToolResult.Ok("x"));
-
-        public Task<ToolResult> EscalateAsync(string agentId, CancellationToken cancellationToken) =>
-            Task.FromResult(ToolResult.Ok("x"));
     }
 
     [Fact]

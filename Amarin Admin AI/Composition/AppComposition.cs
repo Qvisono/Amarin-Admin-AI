@@ -115,6 +115,7 @@ internal static class AppComposition
         {
             ApiKey = configuration.VeniceKey,
             Keys = keys,
+            TinyFishHttp = HttpClients.Create(HttpClients.ServiceTimeout, allowRedirects: false),
             // Записал цену — сразу сверил с порогом: предупреждение о лимите обязано прозвучать
             // на том запросе, что к нему подвёл, а не на следующем.
             SpendSink = (secret, cost, sku) =>
@@ -137,6 +138,7 @@ internal static class AppComposition
             Download = configuration.Download
         };
 
+        options.TinyFishHttp.MaxResponseContentBufferSize = 256 * 1024;
         var http = HttpClients.Create(TimeSpan.FromMinutes(5));
         var downloadHttp = HttpClients.Create(TimeSpan.FromMinutes(15), browserIdentity: true);
         var venice = new VeniceClient(http, options);
@@ -197,7 +199,6 @@ internal static class AppComposition
             new YouTubeTranscriptTool(),
             new InitAgentTool(agentSlots, agentHost),
             new MessageAgentTool(agentSlots, agentHost),
-            new AgentRefusedTool(agentSlots, agentHost),
             new ReadInstructionTool(instructions),
             new DeferredTaskTool(scope.Deferred)
         ]);
@@ -226,7 +227,7 @@ internal static class AppComposition
             },
             AgentBook = agentMemory,
             Titles = new ChatTitleGenerator(http, options, ReadSettings),
-            Summaries = new ChatSummaryGenerator(http, options, ReadSettings),
+            Summaries = new ChatSummaryGenerator(http, options, ReadSettings, models.Find),
             Confirmations = confirmations,
             PlanReviews = planReviews,
             AgentHost = agentHost,

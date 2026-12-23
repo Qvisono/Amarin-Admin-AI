@@ -223,6 +223,51 @@ public sealed class DataBundleTests
     }
 
     [Theory]
+    [InlineData(DataImportMode.Merge, true)]
+    [InlineData(DataImportMode.Replace, false)]
+    public void TinyFish_search_preserves_the_mode_and_key_reference_without_exporting_secrets(DataImportMode mode, bool keyed)
+    {
+        var source = NewTempRoot();
+        var target = NewTempRoot();
+        try
+        {
+            var profileId = mode == DataImportMode.Merge ? "search01" : ProfileStore.DefaultProfileId;
+            SeedProfiles(source, Profile(ProfileStore.DefaultProfileId, "Default"), Profile("search01", "Search"));
+            var root = new ProfileStore(source).DataRootFor(profileId);
+            Directory.CreateDirectory(root);
+            var store = new ApiKeyStore(root);
+            var record = store.Add("TinyFish", "fake-search-value", LlmProvider.TinyFish);
+            Assert.NotNull(record);
+            var keyId = keyed ? record.Id : null;
+            new AppSettingsStore(root).Save(new AppSettings
+            {
+                WebSearchProvider = LlmProvider.TinyFish, WebSearchKeyId = keyId,
+                WebSearchEngine = "exa", WebSearchEngineMode = "deep"
+            });
+            var archive = Export(source, DataCategory.All);
+            try
+            {
+                Assert.DoesNotContain(EntryNames(archive), name => name.EndsWith("keys.json", StringComparison.Ordinal));
+                Assert.True(new DataBundleImporter(target).Apply(archive, DataCategory.All, mode).Ok);
+                var restored = new AppSettingsStore(new ProfileStore(target).DataRootFor(profileId)).Load();
+                Assert.True(ModelSlots.WebSearch(restored).UseTinyFish);
+                Assert.Equal(keyId, ModelSlots.WebSearch(restored).Binding.KeyId);
+                Assert.Equal("exa", restored.WebSearchEngine);
+                Assert.Equal("deep", restored.WebSearchEngineMode);
+            }
+            finally
+            {
+                File.Delete(archive);
+            }
+        }
+        finally
+        {
+            Cleanup(source);
+            Cleanup(target);
+        }
+    }
+
+    [Theory]
     [InlineData(DataImportMode.Merge)]
     [InlineData(DataImportMode.Replace)]
     public void A_decision_router_survives_export_import_and_catalog_refresh(DataImportMode mode)
@@ -263,6 +308,7 @@ public sealed class DataBundleTests
             chat.Messages.Add(new ChatDisplayMessage
             {
                 Role = "assistant", Text = "Answer", ResearchPlan = "Check both reports.",
+                AutoSlot = ModelSlot.Fast,
                 RouterCost = new VeniceCost { Usd = 0.003m, HasData = true },
                 GuardCost = new VeniceCost { Usd = 0.002m, HasData = true }
             });
@@ -301,6 +347,7 @@ public sealed class DataBundleTests
                 Assert.False(restoredChat.AgentBrowserOverride);
                 Assert.True(restoredChat.InheritAgentModelOverride);
                 Assert.Equal("Check both reports.", Assert.Single(restoredChat.Messages).ResearchPlan);
+                Assert.Equal(ModelSlot.Fast, Assert.Single(restoredChat.Messages).AutoSlot);
                 Assert.Equal(0.003m, Assert.Single(restoredChat.Messages).RouterCost?.Usd);
                 Assert.Equal(0.002m, Assert.Single(restoredChat.Messages).GuardCost?.Usd);
                 ModelSlotHealing.Heal(restored, LlmProvider.OpenRouter,

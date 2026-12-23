@@ -160,7 +160,7 @@ internal sealed partial class ChatEngine
                             Observer = observer,
                             SessionId = session.Id,
                             ChatTitle = session.Title,
-                            ForcedTier = forcedAgentTier,
+                            ForcedTier = inherited is null ? forcedAgentTier : null,
                             PlanAllowed = planAllowed,
                             HumanWords = humanWords,
                             Conversations = conversations,

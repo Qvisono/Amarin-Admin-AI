@@ -27,6 +27,9 @@ internal sealed class VeniceTurnContext
 
     public required string ModelId { get; set; }
 
+    /// <summary>Уровень «Авто» общий для ответов из очереди, даже если маршрутизатор оплачен первым.</summary>
+    public ModelSlot? AutoSlot { get; set; }
+
     /// <summary>
     /// Ключ, которым ход платит.
     /// </summary>
@@ -70,8 +73,8 @@ internal sealed class VeniceTurnContext
     public TimeSpan ElapsedBefore { get; set; }
 
     /// <summary>
-    /// Агенты, которым чат может написать после отчёта (<c>message_agent</c>,
-    /// <c>agent_refused</c>). Свои на ход или общие на чат — решает <see cref="AgentMemoryBook"/>.
+    /// Агенты, которым чат может написать после отчёта (<c>message_agent</c>).
+    /// Свои на ход или общие на чат — решает <see cref="AgentMemoryBook"/>.
     /// </summary>
     public AgentConversations Agents { get; init; } = new();
 

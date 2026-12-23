@@ -344,7 +344,7 @@ internal static partial class SynGuard
             {
                 // Отказ (i_refuse) — не действие на машине, а мнение модели. Среди сделанного
                 // защитник читал его «задача не выполняется» и запрещал следующий же шаг: после того
-                // как агента переубедили или подняли на модель сильнее, работа шла вопреки отказу.
+                // как агент получил уточнение, работа шла вопреки отказу.
                 if (string.Equals(call.Function.Name, Refusals.ToolName, StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(call.Function.Name, ToolDiscovery.SearchName, StringComparison.OrdinalIgnoreCase))
                 {

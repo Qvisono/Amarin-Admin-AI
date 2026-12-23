@@ -30,7 +30,7 @@ public sealed class FoxCoreTests : IDisposable
     {
         Assert.Equal(9, (int)ModelSlot.Summary);
         Assert.Equal(10, (int)ModelSlot.Fox);
-        Assert.Equal(11, (int)ModelSlot.Bypass);
+        Assert.False(Enum.IsDefined((ModelSlot)11));
         Assert.Equal(12, (int)ModelSlot.Fast);
         Assert.Contains(ModelSlots.All, entry => entry.Slot == ModelSlot.Fox);
     }

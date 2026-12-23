@@ -40,12 +40,14 @@ public readonly record struct WebSearchTarget(
 /// </summary>
 /// <remarks>
 /// Модель здесь уже подобрана (<see cref="ModelSlots.WebSearch"/>) — человек её не выбирает.
-/// Пустая привязка означает «как у модели хода»; движок при этом остаётся в силе, если ход
-/// всё равно окажется у OpenRouter.
+/// Без модели и без отдельного сервиса поиск следует за ходом. Движок нужен только OpenRouter.
 /// </remarks>
 public readonly record struct WebSearchPlan(ModelBinding Binding, string? Engine, string? Mode)
 {
+    /// <summary>Прямой поиск без модели. Пустой KeyId явно выбирает режим без ключа.</summary>
+    public bool UseTinyFish { get; init; }
+
     /// <summary>Провайдер не закреплён — искать там же, где идёт разговор.</summary>
     public bool FollowsTurn =>
-        string.IsNullOrWhiteSpace(Binding.ModelId) || VeniceModelCatalog.IsAuto(Binding.ModelId);
+        !UseTinyFish && (string.IsNullOrWhiteSpace(Binding.ModelId) || VeniceModelCatalog.IsAuto(Binding.ModelId));
 }

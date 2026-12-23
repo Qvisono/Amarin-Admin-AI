@@ -39,9 +39,9 @@ internal static class ToolEffects
         // Запись нагрузки и замер связи только смотрят, сколько бы ни длились.
         "perf_record", "network_quality",
 
-        // Разговор с агентом и его подъём после отказа — то же, что init_agent: агент пишет сам и
+        // Разговор с агентом — то же, что init_agent: агент пишет сам и
         // проходит шлюз сам.
-        "message_agent", "agent_refused"
+        "message_agent"
     }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Инструменты без действий, которые всегда пишут, — чтобы таблица знала их по имени.</summary>

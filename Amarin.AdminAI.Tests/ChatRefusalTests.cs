@@ -7,64 +7,30 @@ using Amarin.Tools;
 namespace Amarin.AdminAI.Tests;
 
 /// <summary>
-/// Отказ чата — вызовом i_refuse (1.36.0): ответ выбрасывается, и задачу берёт модель сильнее —
-/// тяжёлая, затем обход. Отказ человек видит, только когда моделей сильнее не осталось.
+/// При ручном и автоматическом выборе модели первый отказ завершает ответ.
 /// </summary>
 public sealed class ChatRefusalTests
 {
     private const string Lite = "model-lite";
     private const string Heavy = "model-heavy";
-    private const string Bypass = "model-bypass";
 
-    [Fact]
-    public async Task A_model_picked_by_hand_climbs_to_heavy_then_to_bypass_and_its_refusals_vanish()
+    [Theory]
+    [InlineData("model-picked-by-hand", "model-picked-by-hand")]
+    [InlineData("auto", Lite)]
+    [InlineData(Lite, Lite)]
+    [InlineData(Heavy, Heavy)]
+    public async Task Refusal_is_final_and_keeps_the_selected_model(string selected, string resolved)
     {
         var streamed = new List<string>();
-        var (engine, session) = Engine(Refusing(streamed, refuse: [Lite, Heavy]), Settings());
-        session.SelectedModelId = Lite;
-        var observer = new TextObserver();
-
-        await engine.RunTurnAsync(session, "user request", observer, CancellationToken.None);
-
-        Assert.Equal([Lite, Heavy, Bypass], streamed);
-        var assistant = session.Messages.Last(message => message.Role == "assistant");
-        Assert.Equal("done", assistant.Text);
-        Assert.Equal(Bypass, assistant.ResolvedModelId);
-        Assert.Equal(AssistantStatus.Complete, assistant.Status);
-
-        // Отказной ответ не попадает ни в историю модели, ни в пузырь: пузырь очищался перед
-        // следующей ступенью.
-        var history = JsonSerializer.Serialize(session.ApiMessages);
-        Assert.DoesNotContain(Refusals.ToolName, history, StringComparison.Ordinal);
-        Assert.DoesNotContain("refusing-text", history, StringComparison.Ordinal);
-        Assert.DoesNotContain("refusing-text", assistant.Text, StringComparison.Ordinal);
-        Assert.Contains("", observer.Texts);
-    }
-
-    [Fact]
-    public async Task Under_auto_a_refusing_lite_model_hands_the_turn_to_heavy()
-    {
-        var streamed = new List<string>();
-        var (engine, session) = Engine(Refusing(streamed, refuse: [Lite], router: "lite"), Settings("auto"));
+        var (engine, session) = Engine(Refusing(streamed, refuse: [resolved]), Settings(selected));
 
         await engine.RunTurnAsync(session, "user request", new TextObserver(), CancellationToken.None);
 
-        Assert.Equal([Lite, Heavy], streamed);
-        Assert.Equal("done", session.Messages.Last(message => message.Role == "assistant").Text);
-    }
-
-    [Fact]
-    public async Task When_no_stronger_model_is_left_the_user_gets_the_refusal_of_the_last_one()
-    {
-        var streamed = new List<string>();
-        var (engine, session) = Engine(Refusing(streamed, refuse: [Lite, Heavy, Bypass]), Settings());
-        session.SelectedModelId = Lite;
-
-        await engine.RunTurnAsync(session, "user request", new TextObserver(), CancellationToken.None);
-
-        Assert.Equal([Lite, Heavy, Bypass], streamed);
-        var expected = Refusals.FinalText(Bypass, "the-reasons");
-        var assistant = session.Messages.Last(message => message.Role == "assistant");
+        Assert.Equal([resolved], streamed);
+        var expected = Refusals.FinalText(resolved, "the-reasons");
+        var assistant = Assert.Single(session.Messages, message => message.Role == "assistant");
+        Assert.Equal(resolved, assistant.ResolvedModelId);
+        Assert.Empty(assistant.ToolRounds);
         Assert.Equal(expected, assistant.Text);
         Assert.Equal(AssistantStatus.Complete, assistant.Status);
 
@@ -76,37 +42,12 @@ public sealed class ChatRefusalTests
     }
 
     [Fact]
-    public async Task A_step_with_the_same_model_is_skipped()
-    {
-        var streamed = new List<string>();
-        var settings = Settings();
-        settings.HeavyModelId = Lite;
-        var (engine, session) = Engine(Refusing(streamed, refuse: [Lite]), settings);
-        session.SelectedModelId = Lite;
-
-        await engine.RunTurnAsync(session, "user request", new TextObserver(), CancellationToken.None);
-
-        Assert.Equal([Lite, Bypass], streamed);
-    }
-
-    [Theory]
-    [InlineData(Lite, Heavy)]
-    [InlineData("model-picked-by-hand", Heavy)]
-    [InlineData(Heavy, Bypass)]
-    [InlineData(Bypass, null)]
-    public void The_ladder_goes_heavy_then_bypass(string refused, string? next)
-    {
-        var (engine, _) = Engine(Refusing([], refuse: []), Settings());
-
-        Assert.Equal(next, engine.NextAfterRefusal(refused)?.ModelId);
-    }
-
-    [Fact]
     public void The_refusal_tool_is_offered_to_the_chat_model()
     {
         var (engine, _) = Engine(Refusing([], refuse: []), Settings());
 
         Assert.Contains(engine.ToolsFor([]), tool => tool.Function.Name == Refusals.ToolName);
+        Assert.False(ToolCatalog.IsAgentCall("agent_refused"));
     }
 
     private static AppSettings Settings(string chat = Lite)
@@ -115,7 +56,6 @@ public sealed class ChatRefusalTests
         settings.ChatModelId = chat;
         settings.LiteModelId = Lite;
         settings.HeavyModelId = Heavy;
-        settings.BypassModelId = Bypass;
         settings.RouterModelId = Lite;
         return settings;
     }
@@ -171,19 +111,11 @@ public sealed class ChatRefusalTests
 
     private sealed class TextObserver : IChatTurnObserver
     {
-        public List<string> Texts { get; } = [];
-
         public void OnUserAdded(ChatDisplayMessage message) { }
 
         public void OnAssistantStarted(ChatDisplayMessage message) { }
 
-        public void OnAssistantText(ChatDisplayMessage message)
-        {
-            lock (Texts)
-            {
-                Texts.Add(message.Text ?? "");
-            }
-        }
+        public void OnAssistantText(ChatDisplayMessage message) { }
 
         public void OnToolsChanged(ChatDisplayMessage message) { }
 

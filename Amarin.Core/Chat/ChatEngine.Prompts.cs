@@ -127,7 +127,7 @@ internal sealed partial class ChatEngine
         // И подсказка, и кольцо контекста следуют тем же группам, что и схемы текущего чата.
         var active = offered.Select(tool => tool.Function.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var agents = active.Contains(InitAgentToolName);
-        var conversation = agents && active.Contains("message_agent") && active.Contains("agent_refused");
+        var conversation = agents && active.Contains("message_agent");
         var discover = active.Contains(ToolDiscovery.SearchName);
         var builtIn = tech.Length == 0 || tech.ReplaceLineEndings() == DefaultTechPrompt.ReplaceLineEndings();
         var basic = builtIn && !conversation && !ToolDiscovery.ChatGroups.Any(group => active.Any(group.Contains));
@@ -216,7 +216,7 @@ internal sealed partial class ChatEngine
                 For an empty, unclear, partial or off-topic report, use message_agent with the same id.
                 Request evidence and current state first. Never restart or repeat a possible change
                 just to obtain a report. Respect cancellation and blocks. Ask for missing input.
-                Only a model refusal permits agent_refused. Never use it for an operational failure.
+                Report a model refusal and its reasons to the user. Do not retry the refused task.
                 """);
         }
         parts.Add(basic

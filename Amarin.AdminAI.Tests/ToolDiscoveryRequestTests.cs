@@ -55,7 +55,7 @@ public sealed class ToolDiscoveryRequestTests(ITestOutputHelper output)
         }));
         var settings = AppSettings.CreateDefault();
         settings.AgentMemory = AgentMemory.Session;
-        var engine = Chat(http, settings, [new Probe("init_agent"), new Probe("message_agent"), new Probe("agent_refused")]);
+        var engine = Chat(http, settings, [new Probe("init_agent"), new Probe("message_agent")]);
         var first = new ChatSession { Id = "first", SelectedModelId = "grok-4-6" };
         var other = new ChatSession { Id = "other", SelectedModelId = "grok-4-6" };
         await engine.RunTurnAsync(first, "start", SilentTurnObserver.Instance, CancellationToken.None);

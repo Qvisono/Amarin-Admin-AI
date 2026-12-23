@@ -224,19 +224,19 @@ internal sealed partial class ChatEngine
     {
         AgentMemory.Answer => """
             AGENT LIFETIME
-            An agent you start stays available for message_agent and agent_refused until your answer
+            An agent you start stays available for message_agent until your answer
             is complete. In a later answer start a new agent and give it everything it needs.
             """,
         AgentMemory.Chat => """
             AGENT LIFETIME
-            An agent you start stays available for message_agent and agent_refused in this chat, in
+            An agent you start stays available for message_agent in this chat, in
             your later answers too and after the app restarts: its id is at the start of its report.
             When an earlier agent already holds the context a new request needs, write to it instead
             of starting a new agent.
             """,
         _ => """
             AGENT LIFETIME
-            An agent you start stays available for message_agent and agent_refused in this chat, in
+            An agent you start stays available for message_agent in this chat, in
             your later answers too, until the app closes: its id is at the start of its report. When
             an earlier agent already holds the context a new request needs, write to it instead of
             starting a new agent.
@@ -704,23 +704,8 @@ internal sealed partial class ChatEngine
         var clock = Stopwatch.StartNew();
         try
         {
-            if (VeniceModelCatalog.IsAuto(requested))
-            {
-                var decision = await RouteAsync(
-                        prompt,
-                        ChatSessionEdit.PreviousUser(session)?.Text,
-                        cancellationToken)
-                    .ConfigureAwait(false);
-                assistant.ResolvedModelId = decision.ModelId;
-                observer.OnAssistantText(assistant);
-                turn.ModelId = decision.ModelId;
-                // Ключ вслед за моделью: «лёгкая» и «тяжёлая» могут стоять у разных
-                // провайдеров, и ключ хода обязан смениться вместе с выбором.
-                turn.Credential = KeyFor(decision.ModelId, decision.KeyId);
-                turn.Reasoning = ReasoningOf(decision.Slot);
-                turn.RouterCost = decision.Cost;
-                session.Discovery.Open(decision.Groups);
-            }
+            await ResolveTurnModelAsync(session, assistant, prompt, observer, turn, cancellationToken)
+                .ConfigureAwait(false);
 
             var messages = BuildApiMessages(session, turn.ModelId, ActiveInstructions(session));
 
@@ -750,13 +735,9 @@ internal sealed partial class ChatEngine
             assistant.ToolRounds = [.. assistant.ToolRounds, toolRound];
             observer.OnToolsChanged(assistant);
 
-            var forcedTier = ChatCommands.TryParse(displayText) is { Name: ChatCommands.Agent, ExplicitTier: false } &&
-                             session.InheritsAgentModel(_settings())
-                ? null
-                : complexity;
             var queued = await RunObservedRoundAsync(
                     toolRound, messages, session, assistant, observer, ToolsFor([], session),
-                    cancellationToken, forcedTier, planAllowed)
+                    cancellationToken, complexity, planAllowed)
                 .ConfigureAwait(false);
 
             toolRound.InfoLine = EngineLines.AgentDone;
@@ -767,7 +748,7 @@ internal sealed partial class ChatEngine
             {
                 ContinueAfterTools(session, assistant, observer, clock, turn);
                 assistant = NextAnswer(session, observer, turn);
-                await RunAssistantAsync(session, assistant, "", observer, turn, resumed: true, cancellationToken, planAllowed)
+                await RunAssistantAsync(session, assistant, "", observer, turn, cancellationToken, planAllowed)
                     .ConfigureAwait(false);
                 return;
             }
@@ -777,7 +758,7 @@ internal sealed partial class ChatEngine
                 // Дальше — обычный ход в том же пузыре: история уже несёт вызов агента и его отчёт,
                 // маршрутизация сделана. Свои отмена и ошибки обычный ход разбирает сам.
                 turn.ElapsedBefore = clock.Elapsed;
-                await RunAssistantAsync(session, assistant, prompt: "", observer, turn, resumed: true, cancellationToken, planAllowed)
+                await RunAssistantAsync(session, assistant, prompt: "", observer, turn, cancellationToken, planAllowed)
                     .ConfigureAwait(false);
                 return;
             }
@@ -798,7 +779,7 @@ internal sealed partial class ChatEngine
             {
                 observer.OnAssistantContinued(assistant);
                 assistant = NextAnswer(session, observer, turn);
-                await RunAssistantAsync(session, assistant, "", observer, turn, resumed: true, cancellationToken, planAllowed)
+                await RunAssistantAsync(session, assistant, "", observer, turn, cancellationToken, planAllowed)
                     .ConfigureAwait(false);
                 return;
             }
@@ -913,7 +894,7 @@ internal sealed partial class ChatEngine
 
         observer.OnAssistantStarted(assistant);
 
-        await RunAssistantAsync(session, assistant, text, observer, turn, resumed: false, cancellationToken)
+        await RunAssistantAsync(session, assistant, text, observer, turn, cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -945,19 +926,24 @@ internal sealed partial class ChatEngine
         ArgumentNullException.ThrowIfNull(assistant);
         ArgumentNullException.ThrowIfNull(observer);
 
-        var requested = assistant.RequestedModelId ?? ReadSelectedModel(session);
-        var resolved = assistant.ResolvedModelId ?? requested;
+        var requested = ReadSelectedModel(session);
+        var previous = assistant.ResolvedModelId ?? assistant.RequestedModelId ?? "";
+        // Если «Авто» осталось выбранным, сохраняем его решение и не платим повторно.
+        // Отмена во время самой маршрутизации ещё не оставила модели для продолжения.
+        var keepAuto = VeniceModelCatalog.IsAuto(requested) && VeniceModelCatalog.IsAuto(assistant.RequestedModelId)
+            && !string.IsNullOrWhiteSpace(previous) && !VeniceModelCatalog.IsAuto(previous);
+        var resolved = keepAuto ? previous : requested;
+        ModelSlot? slot = keepAuto ? ResumeAutoSlot(assistant, resolved) : null;
 
         var turn = new VeniceTurnContext
         {
             RequestedModelId = requested,
             ModelId = resolved,
-            Credential = KeyFor(resolved, ReadSelectedKey(session)),
-            // Маршрутизатор во второй раз не запускается: модель уже выбрана, и платить за
-            // выбор снова не за что. Размышление поэтому берётся под неё, а не под «Авто».
-            Reasoning = VeniceModelCatalog.IsAuto(requested)
-                ? ResolveAutoReasoning(resolved)
-                : session.Reasoning,
+            AutoSlot = slot,
+            Credential = slot.HasValue
+                ? KeyFor(SlotBinding(slot.Value, resolved))
+                : KeyFor(resolved, ReadSelectedKey(session)),
+            Reasoning = slot.HasValue ? ReasoningOf(slot.Value) : session.Reasoning,
             RouterCost = assistant.RouterCost,
             ElapsedBefore = assistant.Duration,
             CacheKey = session.Id,
@@ -968,12 +954,26 @@ internal sealed partial class ChatEngine
         // обнулилась бы, и деньги прерванного хода пропали бы из счёта.
         turn.Add(RecoverTurnTotal(assistant));
 
+        assistant.RequestedModelId = requested;
+        assistant.ResolvedModelId = resolved;
+        assistant.AutoSlot = slot;
         assistant.Text = "";
         assistant.Status = AssistantStatus.Streaming;
         observer.OnAssistantStarted(assistant);
 
-        await RunAssistantAsync(session, assistant, prompt: "", observer, turn, resumed: true, cancellationToken)
-            .ConfigureAwait(false);
+        var prompt = "";
+        if (VeniceModelCatalog.IsAuto(resolved) && ChatSessionEdit.LastUser(session) is { } user)
+        {
+            // Маршрутизатор видит только просьбу человека, без выдачи инструментов и черновика ответа.
+            prompt = ChatCommands.TryParse(user.Text)?.Argument ?? user.Text;
+            if (string.IsNullOrWhiteSpace(prompt))
+            {
+                prompt = ChatContent.StandIn(user.Images, user.Files);
+            }
+        }
+
+        await RunAssistantAsync(session, assistant, prompt, observer, turn, cancellationToken,
+            resumedFrom: previous).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1013,6 +1013,7 @@ internal sealed partial class ChatEngine
             CreatedAt = DateTime.Now,
             RequestedModelId = turn.RequestedModelId,
             ResolvedModelId = turn.ModelId,
+            AutoSlot = turn.AutoSlot,
             Status = AssistantStatus.Streaming,
             Text = ""
         };
@@ -1035,12 +1036,9 @@ internal sealed partial class ChatEngine
     }
 
     /// <param name="prompt">
-    /// Просьба человека — нужна только маршрутизатору «Авто». У продолжения пуста: модель уже
-    /// выбрана.
+    /// Просьба человека для маршрутизатора «Авто». Пусто, когда модель уже выбрана.
     /// </param>
-    /// <param name="resumed">
-    /// Ход возобновлён. Маршрутизация пропускается, а всё остальное идёт как у обычного хода.
-    /// </param>
+    /// <param name="resumedFrom">Модель прерванного ответа. Нужна для проверки подписи размышления.</param>
     /// <param name="planAllowed">Можно ли агентам хода начинать с плана: у прогона без человека — нет.</param>
     private async Task RunAssistantAsync(
         ChatSession session,
@@ -1048,32 +1046,20 @@ internal sealed partial class ChatEngine
         string prompt,
         IChatTurnObserver observer,
         VeniceTurnContext turn,
-        bool resumed,
         CancellationToken cancellationToken,
-        bool planAllowed = true)
+        bool planAllowed = true,
+        string? resumedFrom = null)
     {
         using var turnScope = VeniceTurnScope.Push(turn);
-        var requested = turn.RequestedModelId;
 
         var clock = Stopwatch.StartNew();
         try
         {
-            if (!resumed && VeniceModelCatalog.IsAuto(requested))
+            await ResolveTurnModelAsync(session, assistant, prompt, observer, turn, cancellationToken)
+                .ConfigureAwait(false);
+            if (resumedFrom is not null && !string.Equals(resumedFrom, turn.ModelId, StringComparison.OrdinalIgnoreCase))
             {
-                var decision = await RouteAsync(
-                        prompt,
-                        ChatSessionEdit.PreviousUser(session)?.Text,
-                        cancellationToken)
-                    .ConfigureAwait(false);
-                assistant.ResolvedModelId = decision.ModelId;
-                observer.OnAssistantText(assistant);
-                turn.ModelId = decision.ModelId;
-                // Ключ вслед за моделью: «лёгкая» и «тяжёлая» могут стоять у разных
-                // провайдеров, и ключ хода обязан смениться вместе с выбором.
-                turn.Credential = KeyFor(decision.ModelId, decision.KeyId);
-                turn.Reasoning = ReasoningOf(decision.Slot);
-                turn.RouterCost = decision.Cost;
-                session.Discovery.Open(decision.Groups);
+                DropPreviousModelThinking(session);
             }
 
             while (true)
@@ -1227,17 +1213,9 @@ internal sealed partial class ChatEngine
                 return true;
             }
 
-            // Отказ — вызовом i_refuse: ответ выбрасывается целиком, ещё до записи в историю, и
-            // задачу берёт модель сильнее. Выше никого — человек получает отказ этой модели.
+            // В историю попадает только текст отказа. Соседние вызовы не выполняются.
             if (Refusals.TryFind(streamed.ToolCalls, out var reasons))
             {
-                if (ClimbAfterRefusal(assistant, observer, turn))
-                {
-                    // Заново под новую модель: её лимит контекста и её имя в блоке моделей.
-                    messages = ResearchMessages();
-                    continue;
-                }
-
                 FinishAssistant(session, assistant, clock, AsFinalRefusal(streamed, turn.ModelId, reasons), turn);
                 return NotifyCompleted();
             }
@@ -1365,33 +1343,9 @@ internal sealed partial class ChatEngine
             $"reasoning_chars={streamed.ReasoningText.Length} - retrying once");
         cancellationToken.ThrowIfCancellationRequested();
 
-        var retry = await StreamOnceAsync(
+        return await StreamOnceAsync(
                 messages, tools, toolChoice, assistant, observer, clock, turn, cancellationToken)
             .ConfigureAwait(false);
-
-        if (!IsEmptyCompletion(retry))
-        {
-            return retry;
-        }
-
-        // Обе попытки думали и ничего не сказали. Пойманное размышление — куда лучший ответ, чем
-        // голое «нет текста», отдаём его.
-        var salvage = retry.ReasoningText.Length > 0 ? retry.ReasoningText : streamed.ReasoningText;
-        if (salvage.Length == 0)
-        {
-            return retry;
-        }
-
-        PerfLog.Write($"chat empty_completion model={retry.Model} - falling back to reasoning text");
-        return new StreamedChatCompletion
-        {
-            Text = salvage,
-            ReasoningText = salvage,
-            ToolCalls = retry.ToolCalls,
-            FinishReason = retry.FinishReason,
-            Cost = retry.Cost,
-            Model = retry.Model
-        };
     }
 
     private static bool IsEmptyCompletion(StreamedChatCompletion streamed) =>
@@ -1443,7 +1397,9 @@ internal sealed partial class ChatEngine
 
         assistant.ResolvedModelId = streamed.Model;
         assistant.Duration = turn.ElapsedBefore + clock.Elapsed;
-        if (!string.IsNullOrWhiteSpace(streamed.Text))
+        // Закрывающий </think> иногда приходит отдельно и превращает уже показанный
+        // черновик в размышление. Убираем его даже при обрыве повторной попытки.
+        if (!string.IsNullOrWhiteSpace(streamed.Text) || (streamed.InlineReasoning.Length > 0 && assistant.Text.Length > 0))
         {
             assistant.Text = streamed.Text;
             observer.OnAssistantText(assistant);
@@ -1460,14 +1416,6 @@ internal sealed partial class ChatEngine
         VeniceTurnContext turn)
     {
         clock.Stop();
-        var answer = string.IsNullOrWhiteSpace(streamed.Text)
-            ? (string.IsNullOrWhiteSpace(assistant.Text)
-                ? EmptyCompletionMessage(streamed)
-                : assistant.Text)
-            : streamed.Text;
-
-        // Человеку — текст файла, модели в историю — короткая запись (FileBlocks).
-        assistant.Text = FileBlocks.Expand(answer, path => KnowsFile(session, path));
         assistant.Duration = turn.ElapsedBefore + clock.Elapsed;
         assistant.ResolvedModelId = streamed.Model;
 
@@ -1476,7 +1424,6 @@ internal sealed partial class ChatEngine
         assistant.RouterCost ??= turn.RouterCost;
         ChatTitleCost.Attach(session, assistant);
         ApplyCosts(assistant, MessageCost(turn, streamed.Cost));
-        assistant.Status = AssistantStatus.Complete;
 
         // prompt_tokens считает то, что нёс этот запрос, поэтому отметка ставится до того, как ответ
         // ляжет в историю: всё, что допишется после, кольцо контекста прикидывает сверху. Только при
@@ -1488,12 +1435,24 @@ internal sealed partial class ChatEngine
             session.LastPromptTokensApiIndex = session.ApiMessages.Count;
         }
 
+        session.UpdatedAt = DateTime.Now;
+        // В пузыре могла остаться фраза перед вызовом инструмента. Ни она, ни размышление
+        // не заменяют ответ. Диагностика видна только человеку, «Продолжить» остаётся доступно.
+        if (string.IsNullOrWhiteSpace(streamed.Text))
+        {
+            assistant.Text = EmptyCompletionMessage(streamed);
+            assistant.Status = AssistantStatus.Error;
+            return;
+        }
+
+        // Человеку — текст файла, модели в историю — короткая запись (FileBlocks).
+        assistant.Text = FileBlocks.Expand(streamed.Text, path => KnowsFile(session, path));
+        assistant.Status = AssistantStatus.Complete;
         session.ApiMessages.Add(new ChatMessage
         {
             Role = "assistant",
-            Content = ChatContent.Text(answer)
+            Content = ChatContent.Text(streamed.Text)
         });
-        session.UpdatedAt = DateTime.Now;
     }
 
     /// <summary>Открывала ли модель этот файл в этом чате: сейчас или, судя по истории, до перезапуска.</summary>
@@ -1583,7 +1542,7 @@ internal sealed partial class ChatEngine
     }
 
     /// <summary>
-    /// Последний текст, когда две попытки не дали ни ответа, ни размышления: называет модель и
+    /// Последний текст, когда две попытки не дали ответа: называет модель и
     /// причину остановки, чтобы было видно, в чём дело, а не голое «нет текста».
     /// </summary>
     private static string EmptyCompletionMessage(StreamedChatCompletion streamed)
@@ -1599,30 +1558,6 @@ internal sealed partial class ChatEngine
 
     private static JsonElement ParseArguments(string argumentsJson) =>
         ToolArguments.Parse(argumentsJson);
-
-    private ReasoningChoice ResolveAutoReasoning(string resolvedModelId)
-    {
-        var settings = _settings();
-        var liteId = FirstNonEmpty(
-            settings.LiteModelId,
-            ModelSlotDefaults.LastResort(_options.Provider, ModelSlot.Lite, _options.Model),
-            ModelSlotDefaults.LastResort(_options.Provider, ModelSlot.Lite, AppSettings.FactoryLiteModelId));
-        var heavyId = FirstNonEmpty(settings.HeavyModelId, liteId);
-        var fastId = FirstNonEmpty(settings.FastModelId, liteId);
-
-        // Модель обхода в ходе «Авто» бывает только после отказов (i_refuse), и «Продолжить»
-        // такого ответа должно взять её размышление, а не лёгкой. Быстрая — только когда она не
-        // та же модель, что лёгкая: по одному идентификатору их не различить, и лёгкая надёжнее.
-        var slot = resolvedModelId.Equals(heavyId, StringComparison.OrdinalIgnoreCase)
-            ? settings.HeavyReasoning
-            : resolvedModelId.Equals(FirstNonEmpty(settings.BypassModelId, heavyId), StringComparison.OrdinalIgnoreCase)
-                ? settings.BypassReasoning
-                : resolvedModelId.Equals(fastId, StringComparison.OrdinalIgnoreCase) &&
-                  !fastId.Equals(liteId, StringComparison.OrdinalIgnoreCase)
-                    ? settings.FastReasoning
-                    : settings.LiteReasoning;
-        return (slot ?? new ReasoningSettings()).ToChoice();
-    }
 
     private static VeniceParameters BuildVeniceParameters(AgentOptions options) =>
         new()

@@ -50,7 +50,6 @@ public sealed partial class ChatPromptRuleTests
         new YouTubeTranscriptTool(),
         new InitAgentTool(new AgentSlotLimiter(), null!),
         new MessageAgentTool(new AgentSlotLimiter(), null!),
-        new AgentRefusedTool(new AgentSlotLimiter(), null!),
         new ReadInstructionTool(new InstructionLibrary(root)),
         new DeferredTaskTool(new DeferredBook(root))
     ];

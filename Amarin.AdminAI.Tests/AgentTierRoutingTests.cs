@@ -242,7 +242,7 @@ public sealed class AgentTierRoutingTests
     }
 
     [Fact]
-    public async Task A_tier_named_by_the_person_overrides_inheritance()
+    public async Task Inheritance_takes_precedence_even_with_an_explicit_tier()
     {
         var settings = AppSettings.CreateDefault();
         settings.AgentHeavyModelId = "heavy-model";
@@ -258,14 +258,12 @@ public sealed class AgentTierRoutingTests
 
         await RunAsync(host, forcedTier: "heavy", inherited: Inherited("chat-model"));
 
-        Assert.Equal(["heavy-model"], models);
+        Assert.Equal(["chat-model"], models);
     }
 
     [Fact]
-    public async Task A_continuation_returns_an_inherited_agent_to_the_chat_model()
+    public async Task Inherited_agent_uses_the_chat_model_for_the_command_and_follow_up()
     {
-        // Запуск командой — исключение на один прогон. message_agent продолжает разговор уже
-        // по общему правилу наследования, иначе агент остался бы на уровне до конца жизни.
         var settings = AppSettings.CreateDefault();
         settings.AgentHeavyModelId = "heavy-model";
 
@@ -292,39 +290,7 @@ public sealed class AgentTierRoutingTests
             await host.ContinueAsync("a1", "продолжай", CancellationToken.None);
         }
 
-        Assert.Equal(["heavy-model", "chat-model"], models);
-    }
-
-    [Fact]
-    public async Task A_refused_inherited_agent_is_not_escalated_to_another_model()
-    {
-        var settings = AppSettings.CreateDefault();
-        var host = Host(settings);
-        var models = new List<string>();
-        host.Attempt = (_, modelId, _) =>
-        {
-            models.Add(modelId);
-            return Task.FromResult(new AgentRunResult { AssistantText = "Готово." });
-        };
-
-        ToolResult escalation;
-        using (AgentRunScope.Push(new AgentRunContext
-        {
-            Call = new ToolCallRecord { Id = "c1", Name = InitAgentTool.ToolName },
-            Assistant = new ChatDisplayMessage { Role = "assistant" },
-            Observer = new SilentObserver(),
-            SessionId = "s",
-            Conversations = new AgentConversations(),
-            InheritedModel = Inherited("chat-model")
-        }))
-        {
-            await host.RunAsync("задание", null, CancellationToken.None);
-            escalation = await host.EscalateAsync("a1", CancellationToken.None);
-        }
-
-        Assert.False(escalation.Success);
-        Assert.Contains("inherits the chat model", escalation.Output, StringComparison.Ordinal);
-        Assert.Equal(["chat-model"], models);
+        Assert.Equal(["chat-model", "chat-model"], models);
     }
 
     private static InheritedAgentModel Inherited(string modelId) => new(
@@ -446,8 +412,11 @@ public sealed class AgentTierRoutingTests
         }
     }
 
-    [Fact]
-    public async Task The_chat_model_key_and_reasoning_travel_to_the_agent()
+    [Theory]
+    [InlineData("/agent-fast", "fast")]
+    [InlineData("/agent light", "lite")]
+    [InlineData("/agent-heavy", "heavy")]
+    public async Task The_chat_model_key_and_reasoning_travel_to_the_agent(string command, string tier)
     {
         var settings = AppSettings.CreateDefault();
         settings.InheritAgentModel = true;
@@ -467,12 +436,13 @@ public sealed class AgentTierRoutingTests
                 DisableThinking = false,
                 ReasoningEffort = "high"
             },
-            "/agent-fast посмотри диск",
+            command + " посмотри диск",
             "посмотри диск",
-            "fast",
+            tier,
             new SilentObserver(),
             CancellationToken.None);
 
+        Assert.Null(probe.SeenTier);
         var inherited = Assert.IsType<InheritedAgentModel>(probe.SeenInherited);
         Assert.Equal("chat-model", inherited.ModelId);
         Assert.Equal("test", inherited.Credential.Secret);
@@ -502,6 +472,7 @@ public sealed class AgentTierRoutingTests
             CancellationToken.None);
 
         Assert.Null(probe.SeenInherited);
+        Assert.Equal("fast", probe.SeenTier);
     }
 
     /// <summary>Встаёт на место <c>init_agent</c> и запоминает, какой уровень до него доехал.</summary>
@@ -560,9 +531,6 @@ public sealed class AgentTierRoutingTests
         }
 
         public Task<ToolResult> ContinueAsync(string agentId, string message, CancellationToken cancellationToken) =>
-            Task.FromResult(ToolResult.Ok("готово"));
-
-        public Task<ToolResult> EscalateAsync(string agentId, CancellationToken cancellationToken) =>
             Task.FromResult(ToolResult.Ok("готово"));
     }
 

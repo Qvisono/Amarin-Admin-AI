@@ -78,6 +78,12 @@ public sealed partial class VeniceClient
         WebSearchPlan? plan = null,
         CancellationToken cancellationToken = default)
     {
+        if (plan is { UseTinyFish: true } search)
+        {
+            return await TinyFishAsync(TinyFishCredential(search.Binding.KeyId), query, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
         // Поиск раньше «случайно» попадал на модель чата: её только что записал SetActiveModel.
         // Теперь поле клиента не дрейфует, поэтому модель хода берём из его собственного контекста.
         // Модель хода, а вне хода — своя, подобранная под провайдера: в _options.Model лежит

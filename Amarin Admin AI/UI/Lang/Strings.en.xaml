@@ -1071,20 +1071,18 @@
     <system:String x:Key="S.Message.VariantCount" xml:space="preserve">Version {0} of {1}</system:String>
     <system:String x:Key="S.Message.VariantNext" xml:space="preserve">Next version</system:String>
     <system:String x:Key="S.Message.VariantPrev" xml:space="preserve">Previous version</system:String>
-    <system:String x:Key="S.Models.Bypass" xml:space="preserve">Bypass model</system:String>
-    <system:String x:Key="S.Models.Bypass.Desc" xml:space="preserve">Takes over a task the other models refused</system:String>
     <system:String x:Key="S.Models.AgentMemory" xml:space="preserve">Talking to an agent</system:String>
     <system:String x:Key="S.Models.AgentMemoryDesc" xml:space="preserve">How long the chat can write to an agent after its report</system:String>
     <system:String x:Key="S.Models.AgentMemory.Answer" xml:space="preserve">Until the answer ends</system:String>
     <system:String x:Key="S.Models.AgentMemory.Session" xml:space="preserve">While the app is open</system:String>
     <system:String x:Key="S.Models.AgentMemory.Chat" xml:space="preserve">Saved in the chat</system:String>
     <system:String x:Key="S.Models.InheritAgent" xml:space="preserve">Agent model inheritance</system:String>
-    <system:String x:Key="S.Models.InheritAgentDesc" xml:space="preserve">Every agent uses the chat model; the router does not pick their model</system:String>
+    <system:String x:Key="S.Models.InheritAgentDesc" xml:space="preserve">Use the chat model even when the agent command specifies a tier</system:String>
+    <system:String x:Key="S.Models.AutoTiers" xml:space="preserve">Models for Auto</system:String>
     <system:String x:Key="S.Models.Fast" xml:space="preserve">Fast tasks</system:String>
     <system:String x:Key="S.Models.QuickAsk" xml:space="preserve">Quick questions</system:String>
     <system:String x:Key="S.Models.Group.Agent" xml:space="preserve">Agent</system:String>
     <system:String x:Key="S.Models.Group.Answer" xml:space="preserve">Chat answers</system:String>
-    <system:String x:Key="S.Models.Group.Bypass" xml:space="preserve">Bypass</system:String>
     <system:String x:Key="S.Models.Group.Service" xml:space="preserve">Service tasks</system:String>
     <system:String x:Key="S.Notice.AgentTitle" xml:space="preserve">The /agent command</system:String>
     <system:String x:Key="S.Notice.NoKeyTitle" xml:space="preserve">API key required</system:String>
@@ -1208,11 +1206,14 @@
     <system:String x:Key="S.Customize.Router" xml:space="preserve">Router</system:String>
     <system:String x:Key="S.Customize.RouterDesc" xml:space="preserve">Reads the request and picks one of the models above</system:String>
     <system:String x:Key="S.Customize.Summary" xml:space="preserve">Chat summary</system:String>
+    <system:String x:Key="S.Summary.AfterReply" xml:space="preserve">After each reply</system:String>
+    <system:String x:Key="S.Summary.Auto" xml:space="preserve">Automatically update the summary for chat search</system:String>
+    <system:String x:Key="S.Summary.Disabled" xml:space="preserve">No summaries yet. Automatic summaries are off in model settings.</system:String>
     <system:String x:Key="S.Customize.TechPrompt" xml:space="preserve">Technical AI prompt</system:String>
 
     <system:String x:Key="S.Customize.WebSearch" xml:space="preserve">Web search</system:String>
     <system:String x:Key="S.Customize.WebSearch.AutoTip" xml:space="preserve">Search with the same provider as the conversation</system:String>
-    <system:String x:Key="S.Customize.WebSearch.Desc" xml:space="preserve">Which provider searches, and which key pays for it</system:String>
+    <system:String x:Key="S.Customize.WebSearch.Desc" xml:space="preserve">Search provider and access key</system:String>
     <system:String x:Key="S.Data.Allowlist" xml:space="preserve">Allowed download sources</system:String>
     <system:String x:Key="S.Data.AllowlistDesc" xml:space="preserve">Downloads from other sites are refused. Subdomains are allowed automatically</system:String>
     <system:String x:Key="S.Data.AllowlistEmpty" xml:space="preserve">The list is empty, so every download is blocked</system:String>
@@ -1792,6 +1793,16 @@
     <system:String x:Key="S.Search.Engine.Native" xml:space="preserve">The model's own</system:String>
     <system:String x:Key="S.Search.Engine.PriceTip" xml:space="preserve">{0} per request at OpenRouter's prices, which can change</system:String>
     <system:String x:Key="S.Search.Engine.VeniceOnly" xml:space="preserve">Venice has a single search; there is no engine to choose</system:String>
+    <system:String x:Key="S.Search.TinyFish.Keyless" xml:space="preserve">No key</system:String>
+    <system:String x:Key="S.Search.TinyFish.Limit" xml:space="preserve">TinyFish has reached its keyless search limit. Try again later or select a personal key in search settings.</system:String>
+    <system:String x:Key="S.Search.TinyFish.WrongProvider" xml:space="preserve">This key belongs to {0}. Check the selected provider.</system:String>
+    <system:String x:Key="S.Search.TinyFish.Unavailable" xml:space="preserve">Key unavailable</system:String>
+    <system:String x:Key="S.Search.TinyFish.Direct" xml:space="preserve">TinyFish searches directly. Without a key, a shared limit applies. With a key, your plan applies.</system:String>
+    <system:String x:Key="S.Search.TinyFish.MissingKey" xml:space="preserve">The TinyFish key is unavailable. Choose a different key or select “No key” in web search settings.</system:String>
+    <system:String x:Key="S.Search.TinyFish.Query" xml:space="preserve">TinyFish needs a query between 1 and 2000 characters. Adjust the query.</system:String>
+    <system:String x:Key="S.Search.TinyFish.Access" xml:space="preserve">TinyFish denied access. Check the key or choose another search provider in settings.</system:String>
+    <system:String x:Key="S.Search.TinyFish.Failed" xml:space="preserve">TinyFish could not return search results. Try again later or choose another search provider.</system:String>
+    <system:String x:Key="S.Search.TinyFish.Sources" xml:space="preserve">Sources</system:String>
     <system:String x:Key="S.Search.Failed" xml:space="preserve">The search failed. Try again.</system:String>
     <system:String x:Key="S.Search.Found" xml:space="preserve">Found</system:String>
     <system:String x:Key="S.Search.Mode.Content" xml:space="preserve">Meaning</system:String>

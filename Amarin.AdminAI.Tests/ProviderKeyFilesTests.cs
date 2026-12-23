@@ -66,6 +66,25 @@ public sealed class ProviderKeyFilesTests : IDisposable
     };
 
     [Fact]
+    public void A_TinyFish_key_is_protected_and_never_chosen_for_a_model()
+    {
+        const string searchSecret = "sk-tinyfish-fixture";
+        var store = Store();
+        var saved = store.Add("Search", searchSecret, LlmProvider.TinyFish);
+        Assert.NotNull(saved);
+        Assert.DoesNotContain(searchSecret, File.ReadAllText(Path.Combine(_root, ApiKeyStore.ProviderKeysFileName)));
+        Assert.True(Store().ActiveCredential().IsEmpty);
+        Assert.False(store.SetActive(saved.Id));
+        Assert.Equal(LlmProvider.TinyFish, ProviderSpec.ByKeyPrefix(searchSecret)?.Provider);
+        Assert.DoesNotContain(ProviderSpec.All, spec => spec.Provider == LlmProvider.TinyFish);
+        Assert.Equal(searchSecret, Assert.Single(Store().Handles()).Secret);
+
+        store.Add("Chat", VeniceKey);
+        store.Add("Search 2", "search-key-2", LlmProvider.TinyFish);
+        Assert.Equal(VeniceKey, Store().ActiveSecret());
+    }
+
+    [Fact]
     public void A_new_provider_key_never_reaches_the_old_file()
     {
         var store = Store();
