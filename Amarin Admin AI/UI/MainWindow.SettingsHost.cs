@@ -702,7 +702,7 @@ namespace Amarin.UI
 
             _services.Settings.InheritAgentModel = ModelsPage.InheritAgentModelToggle.IsChecked == true;
             _services.SettingsStore.Save(_services.Settings);
-            RefreshSessionRail();
+            RefreshContextRing();
         }
 
         private void WireSlot(ModelPickerField picker)

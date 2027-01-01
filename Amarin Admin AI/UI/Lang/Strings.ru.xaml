@@ -1151,9 +1151,47 @@
     <system:String x:Key="S.Context.Filling" xml:space="preserve">Контекст заполняется. Для длинной задачи лучше начать новый чат.</system:String>
     <system:String x:Key="S.Context.Full" xml:space="preserve">Контекст почти заполнен: начало разговора скоро выпадет из памяти модели.</system:String>
     <system:String x:Key="S.Context.Label" xml:space="preserve">Контекст</system:String>
+    <system:String x:Key="S.Step.Live" xml:space="preserve">Рассуждение</system:String>
+    <system:String x:Key="S.Step.Toggle" xml:space="preserve">Свернуть или раскрыть шаги</system:String>
+    <system:String x:Key="S.Inspect.CacheRate" xml:space="preserve">Кэш {0}</system:String>
+    <system:String x:Key="S.Inspect.AddedOverTime" xml:space="preserve">Прирост по запросам</system:String>
+    <system:String x:Key="S.Inspect.TotalOverTime" xml:space="preserve">Объём по запросам</system:String>
+    <system:String x:Key="S.Inspect.CacheOverTime" xml:space="preserve">Кэш по запросам</system:String>
+    <system:String x:Key="S.Step.Tools.One" xml:space="preserve">{0} инструмент</system:String>
+    <system:String x:Key="S.Step.Tools.Few" xml:space="preserve">{0} инструмента</system:String>
+    <system:String x:Key="S.Step.Tools.Many" xml:space="preserve">{0} инструментов</system:String>
+    <system:String x:Key="S.Step.Tools.Other" xml:space="preserve">{0} инструмент</system:String>
+    <system:String x:Key="S.Step.Pending" xml:space="preserve">ожидает</system:String>
+    <system:String x:Key="S.Inspect.Export" xml:space="preserve">Сохранить текст контекста в JSON, включая сообщения и инструкции</system:String>
+    <system:String x:Key="S.Inspect.Raw" xml:space="preserve">Состав</system:String>
+    <system:String x:Key="S.Inspect.Preview" xml:space="preserve">Оценка следующего запроса до преобразования под провайдера. Доли рассчитаны по длине текста.</system:String>
+    <system:String x:Key="S.Inspect.Title" xml:space="preserve">Состав контекста</system:String>
+    <system:String x:Key="S.Inspect.Used" xml:space="preserve">Что занимает контекст</system:String>
+    <system:String x:Key="S.Inspect.Added" xml:space="preserve">Прирост</system:String>
+    <system:String x:Key="S.Inspect.Total" xml:space="preserve">Всего</system:String>
+    <system:String x:Key="S.Inspect.Cache" xml:space="preserve">Кэш</system:String>
+    <system:String x:Key="S.Inspect.Hit" xml:space="preserve">Из кэша в последнем запросе {0} · {1}</system:String>
+    <system:String x:Key="S.Inspect.Messages" xml:space="preserve">Сообщения</system:String>
+    <system:String x:Key="S.Inspect.Shell" xml:space="preserve">Команды</system:String>
+    <system:String x:Key="S.Inspect.Catalog" xml:space="preserve">Каталог инструментов</system:String>
+    <system:String x:Key="S.Inspect.Summary" xml:space="preserve">Сводка</system:String>
+    <system:String x:Key="S.Inspect.Session" xml:space="preserve">Сеанс</system:String>
+    <system:String x:Key="S.Inspect.Setup" xml:space="preserve">Настройки и правила</system:String>
+    <system:String x:Key="S.Inspect.Estimated" xml:space="preserve">По шагам ≈</system:String>
+    <system:String x:Key="S.Inspect.History" xml:space="preserve">По запросам</system:String>
+    <system:String x:Key="S.Inspect.Peak" xml:space="preserve">Пик {0}</system:String>
+    <system:String x:Key="S.Inspect.All" xml:space="preserve">Все</system:String>
+    <system:String x:Key="S.Inspect.Previous" xml:space="preserve">Предыдущая часть</system:String>
+    <system:String x:Key="S.Inspect.Next" xml:space="preserve">Следующая часть</system:String>
+    <system:String x:Key="S.Inspect.User" xml:space="preserve">Вы</system:String>
+    <system:String x:Key="S.Inspect.Assistant" xml:space="preserve">Ассистент</system:String>
+    <system:String x:Key="S.Inspect.Parts" xml:space="preserve">Частей {0} · ≈ {1} токенов</system:String>
+    <system:String x:Key="S.Inspect.Empty" xml:space="preserve">Здесь пока нет данных</system:String>
+    <system:String x:Key="S.Step.Thought" xml:space="preserve">Рассуждение {0}</system:String>
+    <system:String x:Key="S.Step.Details" xml:space="preserve">Показать или скрыть аргументы и результат</system:String>
     <system:String x:Key="S.Context.Used" xml:space="preserve">Занято</system:String>
     <system:String x:Key="S.Context.Free" xml:space="preserve">Свободно</system:String>
-    <system:String x:Key="S.Context.CompactHint" xml:space="preserve">Нажмите, чтобы сжать переписку.</system:String>
+    <system:String x:Key="S.Context.CompactHint" xml:space="preserve">Откройте контекст, чтобы сжать переписку.</system:String>
     <system:String x:Key="S.Context.Unknown" xml:space="preserve">Заполненность контекста появится, когда станет известна модель.</system:String>
     <system:String x:Key="S.Cost.ChatTitle" xml:space="preserve">Заголовок чата</system:String>
     <system:String x:Key="S.Cost.Guard" xml:space="preserve">Защита</system:String>
@@ -2154,7 +2192,6 @@
     <system:String x:Key="S.Tools.AgentStopped" xml:space="preserve">Останавливаю агента по вашей просьбе</system:String>
     <system:String x:Key="S.Tools.AgentSwitched" xml:space="preserve">Переключаю агента на другую модель</system:String>
     <system:String x:Key="S.Tools.AgentTold" xml:space="preserve">Передаю уточнение агенту</system:String>
-    <system:String x:Key="S.Tools.AgentToolsCount" xml:space="preserve">{0} инструментов</system:String>
     <system:String x:Key="S.Tools.CallCost" xml:space="preserve">Стоимость вызова {0}</system:String>
     <system:String x:Key="S.Tools.CallDone" xml:space="preserve">готово</system:String>
     <system:String x:Key="S.Tools.DomainBlocked" xml:space="preserve">Домен {0} заблокирован</system:String>
@@ -2341,6 +2378,11 @@
     <system:String x:Key="S.Voice.Engine" xml:space="preserve">Распознавание</system:String>
     <system:String x:Key="S.Voice.StatusLocal" xml:space="preserve">Сейчас распознаёт Windows: {0}</system:String>
     <system:String x:Key="S.Voice.StatusCloud" xml:space="preserve">Сейчас распознаёт {0}</system:String>
+    <system:String x:Key="S.Voice.StatusRealtime" xml:space="preserve">{0} распознаёт речь во время записи. Текст появится в поле после остановки.</system:String>
+    <system:String x:Key="S.Voice.StreamAccess" xml:space="preserve">OpenRouter не открыл поток (HTTP {0}). Проверьте ключ, доступ к Realtime, баланс и лимиты.</system:String>
+    <system:String x:Key="S.Voice.StreamPrivacy" xml:space="preserve">OpenRouter Realtime не поддерживает настройку «Только провайдеры без хранения данных» для отдельной записи.</system:String>
+    <system:String x:Key="S.Voice.StreamInterrupted" xml:space="preserve">связь с OpenRouter прервалась до завершения распознавания. Повторите запись.</system:String>
+    <system:String x:Key="S.Voice.StreamRejected" xml:space="preserve">OpenRouter отклонил поток. Проверьте доступность модели и выбранный язык речи.</system:String>
     <system:String x:Key="S.Voice.StatusNoLocal" xml:space="preserve">В Windows нет распознавания языка «{0}»: выберите «Авто» или «В облаке»</system:String>
     <system:String x:Key="S.Voice.StatusNoKey" xml:space="preserve">Для облака нужен ключ Venice или OpenRouter на странице «Ключи и траты»</system:String>
     <system:String x:Key="S.Voice.ModelAuto" xml:space="preserve">Авто: {0}</system:String>
@@ -2354,6 +2396,7 @@
     <system:String x:Key="S.Voice.LanguageHint" xml:space="preserve">Язык, на котором вы говорите</system:String>
     <system:String x:Key="S.Voice.Model" xml:space="preserve">Модель в облаке</system:String>
     <system:String x:Key="S.Voice.ModelHint" xml:space="preserve">Если Windows не распознаёт язык</system:String>
+    <system:String x:Key="S.Voice.StreamHint" xml:space="preserve">При работе в облаке звук сразу передаётся в OpenRouter</system:String>
     <system:String x:Key="S.Voice.NoCloudModel" xml:space="preserve">Для языка «{0}» в Windows нет распознавателя, а модель в облаке не выбрана.</system:String>
     <system:String x:Key="S.Voice.NoKey" xml:space="preserve">Нет ключа для провайдера модели распознавания. Добавьте его на странице «Ключи и траты».</system:String>
     <system:String x:Key="S.Voice.NoLocal" xml:space="preserve">В Windows нет распознавателя для языка «{0}». Установлены: {1}.</system:String>

@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
+using Amarin.Core;
 using Amarin.UI;
 
 namespace Amarin.AdminAI.Tests;
@@ -31,12 +32,16 @@ public sealed class MicRecorderTests
         Assert.True(priority > System.Windows.Threading.DispatcherPriority.Render, priority.ToString());
     }
 
-    [Fact]
-    public void Completed_buffers_are_collected_in_capture_order_across_the_ring_boundary()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Completed_buffers_are_collected_in_capture_order_across_the_ring_boundary(bool streamOnly)
     {
         var recorded = _wpf.Ui.Invoke(() =>
         {
-            using var recorder = new MicRecorder();
+            using var recorder = new MicRecorder { StreamOnly = streamOnly };
+            var streamed = new List<byte>();
+            recorder.ChunkRecorded += streamed.AddRange;
             var type = typeof(MicRecorder);
             var flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var headerType = type.GetNestedType("WaveHeader", BindingFlags.NonPublic)!;
@@ -63,9 +68,12 @@ public sealed class MicRecorderTests
             type.GetField("_nextBuffer", flags)!.SetValue(recorder, 5);
             type.GetMethod("Collect", flags)!.Invoke(recorder, [false]);
             Assert.Equal(2, (int)type.GetField("_nextBuffer", flags)!.GetValue(recorder)!);
-            return ((MemoryStream)type.GetField("_pcm", flags)!.GetValue(recorder)!).ToArray();
+            var stored = ((MemoryStream)type.GetField("_pcm", flags)!.GetValue(recorder)!).ToArray();
+            return (streamed, stored, recorder.Elapsed);
         });
 
-        Assert.Equal(new byte[] { 5, 0, 0, 0, 1, 0 }, recorded);
+        Assert.Equal(new byte[] { 5, 0, 0, 0, 1, 0 }, recorded.streamed);
+        Assert.Equal(WavFile.Duration(6), recorded.Elapsed);
+        Assert.Equal(streamOnly ? [] : recorded.streamed.ToArray(), recorded.stored);
     }
 }

@@ -62,6 +62,7 @@ public sealed record SessionRailContext(long UsedTokens, long CapacityTokens, IR
 {
     /// <summary>Доля контекста в пределах от нуля до единицы.</summary>
     public double Fraction => CapacityTokens == 0 ? 0 : Math.Clamp((double)UsedTokens / CapacityTokens, 0, 1);
+    internal ContextInspection? Inspection { get; init; }
 
     internal void Validate()
     {
@@ -84,7 +85,11 @@ public enum SessionRailContextCategory
     Conversation,
     Tools,
     Files,
-    System
+    System,
+    Shell,
+    Agents,
+    Catalog,
+    Summary
 }
 
 public sealed record SessionRailAgent(string Id, string Name, string ModelId, bool IsWorking, bool IsSuccessful = true);
@@ -175,6 +180,7 @@ public partial class SessionRailPanel : UserControl
             InheritAgentToggle.IsChecked = _settings.InheritAgentEnabled;
             if (_snapshot.SessionId != snapshot.SessionId)
             {
+                _mode = GraphMode.Added;
                 ShowCompact(false);
             }
             else if (IsCompactOpen && snapshot.IsCompacting && !_snapshot.IsCompacting)
@@ -209,62 +215,6 @@ public partial class SessionRailPanel : UserControl
             _applying = false;
         }
     }
-
-    private void ShowContext(SessionRailContext? context)
-    {
-        var available = context is not null;
-        var hasScale = context is { CapacityTokens: > 0 };
-        ContextUnavailable.Visibility = available ? Visibility.Collapsed : Visibility.Visible;
-        ContextTotal.Visibility = available ? Visibility.Visible : Visibility.Collapsed;
-        ContextPercent.Visibility = hasScale ? Visibility.Visible : Visibility.Collapsed;
-        ContextBar.Visibility = hasScale ? Visibility.Visible : Visibility.Collapsed;
-        ContextParts.Visibility = available ? Visibility.Visible : Visibility.Collapsed;
-        ContextAttachmentNote.Visibility = context?.HasUnmeasuredAttachments == true ? Visibility.Visible : Visibility.Collapsed;
-        ContextParts.Children.Clear();
-
-        if (context is null)
-        {
-            ContextTotal.Text = "";
-            ContextPercent.Text = "";
-            return;
-        }
-
-        ContextTotal.Text = (context.IsEstimate ? "≈ " : "") + (context.CapacityTokens > 0
-            ? string.Format(CultureInfo.CurrentCulture, "{0:N0} / {1:N0}", context.UsedTokens, context.CapacityTokens)
-            : context.UsedTokens.ToString("N0", CultureInfo.CurrentCulture));
-        ContextPercent.Text = context.Fraction.ToString("P0", CultureInfo.CurrentCulture);
-        ContextUsedColumn.Width = new GridLength(Math.Min(context.UsedTokens, context.CapacityTokens), GridUnitType.Star);
-        ContextFreeColumn.Width = new GridLength(Math.Max(0, context.CapacityTokens - context.UsedTokens), GridUnitType.Star);
-
-        var total = context.Parts.Sum(part => part.Tokens);
-        foreach (var part in context.Parts)
-        {
-            ContextParts.Children.Add(ContextPartRow(part, total));
-        }
-    }
-
-    private Grid ContextPartRow(SessionRailContextPart part, long total)
-    {
-        var row = new Grid { Margin = new Thickness(0, 2, 0, 0) };
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var name = Meta(ContextPartLabel(part.Category));
-        var tokens = Meta((total > 0 ? (double)part.Tokens / total : 0).ToString("P0", CultureInfo.CurrentCulture));
-        Grid.SetColumn(tokens, 1);
-        row.Children.Add(name);
-        row.Children.Add(tokens);
-        return row;
-    }
-
-    private static string ContextPartLabel(SessionRailContextCategory category) =>
-        Loc.Get(category switch
-        {
-            SessionRailContextCategory.Conversation => "S.SessionRail.ContextConversation",
-            SessionRailContextCategory.Tools => "S.Cost.Tools",
-            SessionRailContextCategory.Files => "S.SessionRail.Files",
-            SessionRailContextCategory.System => "S.SessionRail.ContextSystem",
-            _ => throw new ArgumentOutOfRangeException(nameof(category))
-        });
 
     private void ShowFiles(IReadOnlyList<SessionRailFile> files)
     {
@@ -442,6 +392,7 @@ public partial class SessionRailPanel : UserControl
 
     private void ShowCompact(bool open)
     {
+        RailScroll.ScrollToTop();
         CompactView.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
         CardsPanel.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
         if (open)

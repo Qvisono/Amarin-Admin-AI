@@ -234,6 +234,35 @@
         <Setter Property="Margin" Value="0,0,10,0"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
+    <Style x:Key="ContextAction" TargetType="Button">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="MinHeight" Value="26"/>
+        <Setter Property="Padding" Value="8,3"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Face" Padding="{TemplateBinding Padding}" CornerRadius="5"
+                            Background="{TemplateBinding Background}">
+                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Bg.Hover}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Bg.Selected}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".4"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="ToolResult" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Consolas"/>
         <Setter Property="FontSize" Value="12"/>
@@ -247,10 +276,10 @@
         <Setter Property="Margin" Value="4,6"/>
     </Style>
     <Style x:Key="UserBubble" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource Bg.Raised}"/>
+        <Setter Property="Background" Value="{DynamicResource Bg.Selected}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Border.Default}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="12,12,3,12"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="CornerRadius" Value="11"/>
         <Setter Property="Padding" Value="14,9"/>
         <Setter Property="HorizontalAlignment" Value="Right"/>
         <Setter Property="MaxWidth" Value="560"/>
@@ -269,14 +298,14 @@
         <Setter Property="LineHeight" Value="21"/>
     </Style>
     <Style x:Key="AiLogoBorder" TargetType="Border">
-        <Setter Property="Width" Value="28"/>
-        <Setter Property="Height" Value="28"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Width" Value="21"/>
+        <Setter Property="Height" Value="21"/>
+        <Setter Property="CornerRadius" Value="5"/>
         <Setter Property="Background" Value="{DynamicResource Bg.Card}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Border.Default}"/>
-        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="VerticalAlignment" Value="Top"/>
-        <Setter Property="Margin" Value="0,0,11,0"/>
+        <Setter Property="Margin" Value="0,0,7,0"/>
     </Style>
     <Style x:Key="AiMetaText" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12"/>
@@ -299,32 +328,68 @@
         <Setter Property="Foreground" Value="{DynamicResource Text.Dim}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
-    <Style x:Key="ToolPendingIcon" TargetType="TextBlock" BasedOn="{StaticResource ToolIcon}">
-        <Setter Property="Foreground" Value="{DynamicResource Text.Tertiary}"/>
-        <Style.Triggers>
-            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                <BeginStoryboard>
-                    <Storyboard RepeatBehavior="Forever" AutoReverse="True">
-                        <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                         From="1" To="0.25" Duration="0:0:0.6"/>
-                    </Storyboard>
-                </BeginStoryboard>
-            </EventTrigger>
-        </Style.Triggers>
+    <Style x:Key="StepExpander" TargetType="Expander">
+        <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
+        <Setter Property="Margin" Value="0,0,0,3"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Border.Default}"/>
+        <Setter Property="BorderThickness" Value="1,0,0,0"/>
+        <Setter Property="Padding" Value="8,0,0,0"/>
+        <Setter Property="AutomationProperties.HelpText" Value="{DynamicResource S.Step.Toggle}"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Expander">
+                    <StackPanel>
+                        <ToggleButton x:Name="HeaderSite" Cursor="Hand" MinHeight="28"
+                                      IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      FocusVisualStyle="{DynamicResource AppFocusVisual}"
+                                      AutomationProperties.Name="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}"
+                                      AutomationProperties.HelpText="{Binding Path=(AutomationProperties.HelpText), RelativeSource={RelativeSource TemplatedParent}}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Face" CornerRadius="5" Background="Transparent" Padding="7,3,9,3">
+                                        <ContentPresenter VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Bg.Hover}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Bg.Selected}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                            <DockPanel>
+                                <Path x:Name="Chevron" Data="M1,1 L5,5 L1,9" Width="6" Height="10" Margin="0,0,9,0"
+                                      Stroke="{DynamicResource Text.Muted}" StrokeThickness="1.35"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/>
+                                <ContentPresenter Content="{TemplateBinding Header}" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </ToggleButton>
+                        <local:StepReveal x:Name="StepBody" IsOpen="{TemplateBinding IsExpanded}">
+                            <Border Margin="10,0,0,3" BorderThickness="{TemplateBinding BorderThickness}"
+                                    Padding="{TemplateBinding Padding}" BorderBrush="{TemplateBinding BorderBrush}">
+                                <ContentPresenter/>
+                            </Border>
+                        </local:StepReveal>
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
-    <Style x:Key="ToolName" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="12.5"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{DynamicResource Text.Tertiary}"/>
-        <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="Margin" Value="0,0,8,0"/>
-    </Style>
-    <Style x:Key="ToolArgs" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="Consolas"/>
-        <Setter Property="FontSize" Value="12"/>
-        <Setter Property="Foreground" Value="{DynamicResource Text.Faint}"/>
-        <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    <Style x:Key="ToolCallExpander" TargetType="Expander" BasedOn="{StaticResource StepExpander}">
+        <Setter Property="Margin" Value="0"/>
+        <!-- Короткий заголовок сохраняет свою ширину даже при раскрытии длинного вывода. -->
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="MaxWidth" Value="640"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="12,1,0,3"/>
+        <Setter Property="AutomationProperties.HelpText" Value="{DynamicResource S.Step.Details}"/>
     </Style>
     <Style x:Key="ToolsExpander" TargetType="Expander">
         <Setter Property="Margin" Value="0,0,0,8"/>
@@ -397,11 +462,6 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-    </Style>
-    <Style x:Key="ExpanderHeaderText" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="12"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
     </Style>
     <Style x:Key="ActionsRow" TargetType="StackPanel">
         <Setter Property="Orientation" Value="Horizontal"/>

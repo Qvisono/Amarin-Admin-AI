@@ -326,7 +326,8 @@ public sealed class ParallelChatUiTests : IDisposable
             });
 
         Assert.Equal(Visibility.Visible, busyDot);
-        Assert.Equal(Visibility.Collapsed, idleDot);
+        // Место под индикатор сохраняется, чтобы при старте ответа не сдвигался заголовок.
+        Assert.Equal(Visibility.Hidden, idleDot);
     }
 
     [Fact]

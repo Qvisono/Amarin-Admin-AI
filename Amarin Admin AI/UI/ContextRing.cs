@@ -62,9 +62,9 @@ internal sealed class ContextRing
         _plate.ToolTip = _tip;
         if (!_usage.HasScale)
         {
-            _amount.Text = "-";
+            _amount.Text = _usage.Used > 0 ? "≈ " + VeniceModelCatalog.FormatContext(_usage.Used) : "-";
             _progress.Visibility = Visibility.Collapsed;
-            CostBreakdownTooltip.Fill(_tip, new TipRow(Loc.Get("S.Context.Label"), "-"), [],
+            CostBreakdownTooltip.Fill(_tip, new TipRow(Loc.Get("S.Context.Label"), _amount.Text), [],
                 [new TipNote(Loc.Get("S.Context.Unknown"))]);
             return;
         }

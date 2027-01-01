@@ -95,6 +95,7 @@ namespace Amarin.UI
             // висел бы поверх всех программ, пока профиль заперт.
             PopupManager.CloseAll();
             HideQuickAsk();
+            StopVoiceInput();
 
             foreach (UIElement layer in ScaledRoot.Children)
             {

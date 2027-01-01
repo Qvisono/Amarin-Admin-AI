@@ -745,7 +745,7 @@
                     <RowDefinition Height="30"/>
                     <RowDefinition/>
                 </Grid.RowDefinitions>
-                <Grid Grid.Row="1">
+                <Grid x:Name="ChatArea" Grid.Row="1" ClipToBounds="True">
                     <Grid x:Name="Chat">
                     <Grid.RowDefinitions>
                         <RowDefinition/>
@@ -942,7 +942,7 @@
                     <Border Grid.Row="1" x:Name="ComposerBorder" Margin="27,0,27,20"
                             Background="{DynamicResource Bg.Glass}" MaxWidth="1070"
                             VerticalAlignment="Bottom" ClipToBounds="True"
-                            CornerRadius="6" BorderBrush="{DynamicResource Border.Subtle}" BorderThickness="1"
+                            CornerRadius="12" BorderBrush="{DynamicResource Border.Default}" BorderThickness="1"
                             AllowDrop="True" PreviewDragOver="Composer_DragOver" Drop="Composer_Drop">
                         <Border.Resources>
                             <Style x:Key="ToolIconButton" TargetType="Button">
@@ -1135,6 +1135,15 @@
                                 <TextBlock x:Name="AttachmentsWarning" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"
                                            FontSize="11" Margin="2,6,0,0" TextWrapping="Wrap"
                                            Foreground="{DynamicResource Status.Warning}"/>
+                                <!-- Предварительный текст не участвует в отправке и сохранении черновика. -->
+                                <ScrollViewer x:Name="VoicePreview" Visibility="Collapsed" MaxHeight="40" Margin="2,4,0,0"
+                                              Focusable="False" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+                                    <Border BorderBrush="{DynamicResource Accent.Fill}" BorderThickness="2,0,0,0" Padding="8,0,0,0">
+                                        <TextBlock x:Name="VoicePreviewText" TextWrapping="Wrap" FontSize="13.5"
+                                                   LineHeight="20" LineStackingStrategy="BlockLineHeight"
+                                                   Foreground="{DynamicResource Text.Bright}"/>
+                                    </Border>
+                                </ScrollViewer>
                             </StackPanel>
 
                             <Grid x:Name="ComposerInputRow" Grid.Row="1" Margin="0,0,0,6">
@@ -1538,26 +1547,40 @@
                                             </ControlTemplate>
                                         </Button.Template>
                                     </Button>
-                                    <Border x:Name="ContextBadge"
-                                            VerticalAlignment="Center"
-                                            Height="28" CornerRadius="8" Padding="8,0,10,0"
-                                            BorderThickness="1" Margin="0,0,8,0"
-                                            Cursor="Hand" MouseLeftButtonUp="ContextBadge_MouseLeftButtonUp">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Grid Width="18" Height="18" Margin="0,0,6,0"
-                                                  VerticalAlignment="Center"
-                                                  SnapsToDevicePixels="True" UseLayoutRounding="True">
-                                                <Path x:Name="ContextTrack" Width="18" Height="18" Stretch="None"
-                                                      StrokeThickness="2"
-                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                                                <Path x:Name="ContextProgress" Width="18" Height="18" Stretch="None"
-                                                      StrokeThickness="2"
-                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                                            </Grid>
-                                            <TextBlock x:Name="ContextAmount" Text="-" FontSize="12"
-                                                       FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </Border>
+                                    <Button x:Name="ContextButton" Click="ContextButton_Click" Cursor="Hand" Margin="0,0,8,0"
+                                            Visibility="{Binding Visibility, ElementName=ContextBadge}"
+                                            AutomationProperties.Name="{DynamicResource S.Context.Label}">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Plate" Background="Transparent" CornerRadius="6"><ContentPresenter/></Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Plate" Property="Background" Value="{DynamicResource Bg.Hover}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                        <Border x:Name="ContextBadge"
+                                                VerticalAlignment="Center"
+                                                Height="28" CornerRadius="8" Padding="8,0,10,0"
+                                                BorderThickness="1"
+                                                Cursor="Hand">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Grid Width="18" Height="18" Margin="0,0,6,0"
+                                                      VerticalAlignment="Center"
+                                                      SnapsToDevicePixels="True" UseLayoutRounding="True">
+                                                    <Path x:Name="ContextTrack" Width="18" Height="18" Stretch="None"
+                                                          StrokeThickness="2"
+                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                                    <Path x:Name="ContextProgress" Width="18" Height="18" Stretch="None"
+                                                          StrokeThickness="2"
+                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                                </Grid>
+                                                <TextBlock x:Name="ContextAmount" Text="-" FontSize="12"
+                                                           FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Button>
 
                                     <!--
                                         Голосовой ввод (D14): щелчок — начать и остановить, удержание —
@@ -1643,9 +1666,26 @@
                     <Border x:Name="ChatShield" Grid.RowSpan="2" Background="Transparent" Visibility="Collapsed"/>
                     </Grid>
 
-                    <!-- Панель не участвует в измерении ленты и показывается только в свободном поле. -->
-                    <local:SessionRailPanel x:Name="SessionRail" Width="250" HorizontalAlignment="Right"
-                                            Margin="0,10,20,20" VerticalAlignment="Stretch"/>
+                    <Border x:Name="RailShade" Visibility="Collapsed" Background="{DynamicResource Overlay.Scrim}"
+                            MouseLeftButtonDown="RailShade_MouseLeftButtonDown"/>
+                    <local:SessionRailPanel x:Name="SessionRail" Width="400" HorizontalAlignment="Right"
+                                            Margin="0,6,8,8" Visibility="Collapsed"/>
+                    <Thumb x:Name="RailGrip" Width="8" Cursor="SizeWE" HorizontalAlignment="Right"
+                           Visibility="Collapsed" Focusable="False" DragStarted="RailGrip_DragStarted"
+                           DragDelta="RailGrip_DragDelta" DragCompleted="RailGrip_DragCompleted">
+                        <Thumb.Template>
+                            <ControlTemplate TargetType="Thumb">
+                                <Border Background="Transparent">
+                                    <Border x:Name="Line" CornerRadius="1" Width="2" Height="52" Background="Transparent"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Line" Property="Background" Value="{DynamicResource Border.Strong}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Thumb.Template>
+                    </Thumb>
                 </Grid>
 
                 <Grid VerticalAlignment="Center" Height="30">
@@ -1906,6 +1946,8 @@
             на страницу. Здесь только хост: оболочку кладёт в него MainWindow.SettingsHost.cs. Экран
             блокировки прячет его вместе с остальными слоями ScaledRoot.
         -->
+        <ContentControl x:Name="ContextOverlay" Panel.ZIndex="28" Visibility="Collapsed" Focusable="False"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
         <Grid x:Name="SettingsOverlay" Visibility="Collapsed"/>
 
         <!--

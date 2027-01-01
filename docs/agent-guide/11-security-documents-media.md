@@ -77,6 +77,26 @@ OpenRouter приоритетнее; `VoiceAvailability.CloudModel`), а стр�
 фокуса, пересчитывают микрофон через `VoiceSettings.Changed`: пересчёт на закрытии настроек по Esc
 видел прежнее значение.
 
+**Диктовка OpenRouter Realtime (28 декабря 2026).** `AudioModelCatalog.Choices` дополняет
+открытый список совместимыми моделями из `RealtimeStt.Models`. Публичный список для файлов
+не обязан их содержать. Идентификаторы с `:free` и без него самостоятельны. Не подменять
+их друг другом. У разных моделей [разные протоколы](https://openrouter.ai/docs/guides/overview/multimodal/realtime)
+на одном WebSocket. Новая модель требует проверки схемы событий. Ключ, политика организации и
+лимит проверяются до подключения. Realtime не принимает параметры отдельного запроса
+`zdr` и `data_collection`. При включённом `OpenRouterNoRetention` поток не открывается.
+Событие `openrouter.session.cost` сообщает накопленную оценку, её учитывают один раз.
+
+`VoiceAvailability.RealtimeModel` проверяет маршрут до открытия микрофона. Порог в треть
+секунды сохраняет первые буферы в памяти. После него звук уходит во время записи.
+`MicRecorder.Stop` дочитывает последний буфер до завершения очереди. У Inworld каждое
+уточнение заменяет фразу, `isFinal` завершает только эту фразу. После `closeStream`
+нужно [дождаться закрытия потока](https://docs.inworld.ai/api-reference/sttAPI/speechtotext/transcribe-stream-websocket).
+Voxtral получает звук только после `session.updated`, присылает приращения и полный
+`transcription.done`. Предпросмотр существует отдельно от текста сообщения. Esc, смена
+чата и блокировка отменяют запись и ожидание результата. Вложения через `TranscribeAsync`
+тоже используют выбранный протокол, без заголовка WAV. `RealtimeVoiceTests` и
+`RealtimeVoiceUiTests` работают через WebSocket в памяти, без микрофона и сети.
+
 **Озвучка — System.Speech (`SpeechOutput`) или модель провайдера (`AppSettings.SpeechModel`).**
 SAPI создаётся при первом чтении и видит только свои голоса. Модель Venice или OpenRouter читает
 через `VeniceClient.SpeakAsync` (`audio/speech`, MP3) частями по предложениям (`SpeechText.Chunks`),

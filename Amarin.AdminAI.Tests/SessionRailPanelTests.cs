@@ -15,13 +15,30 @@ public sealed class SessionRailPanelTests
 
     public SessionRailPanelTests(WpfFixture wpf) => _wpf = wpf;
 
+    private static IEnumerable<Button> CategoryRows(SessionRailPanel panel) =>
+        panel.ContextParts.Children.OfType<Border>().SelectMany(frame =>
+            Assert.IsType<StackPanel>(frame.Child).Children.OfType<Button>());
+
     [Fact]
-    public void The_rail_fits_only_to_the_right_of_both_chat_and_composer()
+    public void Categories_keep_distinct_colors_and_open_their_own_context()
     {
-        Assert.True(MainWindow.RailFits(1600, 1320, 1330, 250, 20));
-        Assert.False(MainWindow.RailFits(1600, 1340, 1330, 250, 20));
-        Assert.False(MainWindow.RailFits(1600, 1320, 1340, 250, 20));
-        Assert.False(MainWindow.RailFits(0, 0, 0, 250, 20));
+        _wpf.Ui.Invoke(() =>
+        {
+            var panel = new SessionRailPanel();
+            var parts = Enum.GetValues<ContextBucket>()
+                .Select(b => new SessionRailContextPart(SessionRailPanel.Category(b), 10)).ToList();
+            panel.ShowSession(SessionRailSnapshot.Empty with { Context = new SessionRailContext(80, 100, parts) });
+            Arrange(panel);
+            Assert.Equal(parts.Count, parts.Select(part => SessionRailPanel.ColorKey(part.Category)).Distinct().Count());
+            var selected = new List<ContextBucket>();
+            panel.InspectRequested += bucket => selected.Add(bucket!.Value);
+            foreach (var button in CategoryRows(panel))
+            {
+                button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            }
+            Assert.Equal(Enum.GetValues<ContextBucket>().Order(), selected.Order());
+            return true;
+        });
     }
 
     [Fact]
@@ -111,11 +128,11 @@ public sealed class SessionRailPanelTests
             Assert.Equal(Visibility.Visible, panel.ContextBar.Visibility);
             Assert.Equal(120, panel.ContextUsedColumn.Width.Value);
             Assert.Equal(880, panel.ContextFreeColumn.Width.Value);
-            Assert.Equal(4, panel.ContextParts.Children.Count);
-
-            // Категории показывают долю от занятого, а не токены.
-            var shares = panel.ContextParts.Children.OfType<Grid>()
-                .Select(row => row.Children.OfType<TextBlock>().Last().Text).ToArray();
+            Assert.Equal(2, panel.ContextParts.Children.OfType<Border>().Count());
+            var rows = CategoryRows(panel).Select(button => (Grid)button.Content).ToArray();
+            Assert.Equal(4, rows.Length);
+            Assert.Equal("70", rows[0].Children.OfType<TextBlock>().Skip(1).First().Text);
+            var shares = rows.Select(row => row.Children.OfType<TextBlock>().Last().Text).ToArray();
             Assert.Equal((70d / 120).ToString("P0", System.Globalization.CultureInfo.CurrentCulture), shares[0]);
             Assert.DoesNotContain(shares, share => share.Contains('≈'));
 
@@ -174,7 +191,7 @@ public sealed class SessionRailPanelTests
 
             Assert.Equal(30, panel.AgentItems.Children.Count);
             Assert.Equal(Visibility.Visible, panel.AgentsCard.Visibility);
-            Assert.IsType<ScrollViewer>(panel.Content);
+            Assert.True(panel.RailScroll.ScrollableHeight > 0);
             return true;
         });
     }

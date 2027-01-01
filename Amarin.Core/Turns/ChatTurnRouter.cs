@@ -49,9 +49,18 @@ internal sealed class ChatTurnRouter(
     IChatTurnUi ui)
     : IChatTurnObserver
 {
-    public Action<string>? ReasoningProgress => turn.Kind == TurnKind.QuickAsk && turn.Session.IsTemporary
+    private int _roundCount;
+
+    public Action<string> ReasoningProgress => turn.Kind == TurnKind.QuickAsk
         ? turn.AppendReasoning
-        : null;
+        : AppendReasoning;
+
+    private void AppendReasoning(string part)
+    {
+        if (turn.Assistant is not { } assistant || part.Length == 0) { return; }
+        if (assistant.Reasoning is null && string.IsNullOrWhiteSpace(part)) { return; }
+        (assistant.Reasoning ??= new ReasoningTranscript()).Append(part);
+    }
 
     public void OnUserAppended(ChatDisplayMessage user)
     {
@@ -61,6 +70,9 @@ internal sealed class ChatTurnRouter(
 
     public void OnAssistantStarted(ChatDisplayMessage assistant)
     {
+        turn.ClearReasoning();
+        _roundCount = assistant.ToolRounds.Count;
+        assistant.Reasoning = null;
         turn.Assistant = assistant;
         turn.AssistantId = assistant.Id;
         turn.PendingText = assistant.Text;
@@ -74,6 +86,7 @@ internal sealed class ChatTurnRouter(
 
     public void OnAssistantText(ChatDisplayMessage assistant)
     {
+        turn.ClearReasoning();
         turn.Assistant = assistant;
         turn.PendingText = assistant.Text;
         ui.TurnAssistantText(turn, assistant);
@@ -81,6 +94,15 @@ internal sealed class ChatTurnRouter(
 
     public void OnToolsChanged(ChatDisplayMessage assistant)
     {
+        turn.ClearReasoning();
+        // Между размышлением и инструментом может прийти реплика. Связываем их только при
+        // появлении раунда, иначе обновление статуса или первая дельта стирали бы текст.
+        if (assistant.ToolRounds.Count > _roundCount && assistant.Reasoning is { } reasoning)
+        {
+            assistant.ToolRounds[_roundCount].Reasoning = reasoning;
+            assistant.Reasoning = null;
+        }
+        _roundCount = assistant.ToolRounds.Count;
         turn.Assistant = assistant;
         saveSoon(turn.Session);
         ui.TurnToolsChanged(turn, assistant);
@@ -88,6 +110,7 @@ internal sealed class ChatTurnRouter(
 
     public void OnAssistantCompleted(ChatDisplayMessage assistant)
     {
+        turn.ClearReasoning();
         turn.Assistant = assistant;
         turn.PendingText = assistant.Text;
         turn.Finished = true;
@@ -97,6 +120,7 @@ internal sealed class ChatTurnRouter(
 
     public void OnAssistantContinued(ChatDisplayMessage assistant)
     {
+        turn.ClearReasoning();
         turn.Assistant = assistant;
         turn.PendingText = assistant.Text;
 
@@ -107,6 +131,7 @@ internal sealed class ChatTurnRouter(
 
     public void OnAssistantCancelled(ChatDisplayMessage assistant)
     {
+        turn.ClearReasoning();
         turn.Assistant = assistant;
         turn.PendingText = assistant.Text;
         turn.Finished = true;
@@ -114,7 +139,11 @@ internal sealed class ChatTurnRouter(
         ui.TurnAssistantCancelled(turn, assistant);
     }
 
-    public void OnError(string message) => ui.TurnError(turn, message);
+    public void OnError(string message)
+    {
+        turn.ClearReasoning();
+        ui.TurnError(turn, message);
+    }
 
     public bool TryTakeQueuedMessage(out string text)
     {

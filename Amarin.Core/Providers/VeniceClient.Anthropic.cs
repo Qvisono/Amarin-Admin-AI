@@ -117,6 +117,7 @@ public sealed partial class VeniceClient
             FinishReason = accumulator.FinishReason,
             Cost = cost,
             PromptTokens = accumulator.PromptTokens,
+            CachedPromptTokens = accumulator.ReportedCacheRead,
             CompletionTokens = accumulator.CompletionTokens,
             TotalTokens = accumulator.TotalTokens,
             Model = model,

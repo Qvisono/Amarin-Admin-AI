@@ -16,6 +16,8 @@ internal sealed class ChatStreamAccumulator(Action<string>? onReasoning = null)
     private readonly StringBuilder _reasoning = new();
     private string _heldReasoning = "";
     private bool _reasoningPreviewClosed;
+    private int _inlinePublished;
+    private bool _hasPublicReasoning;
     private readonly Dictionary<int, ToolCallBuilder> _toolCalls = [];
     private readonly List<ToolCallBuilder> _finishedToolCalls = [];
     private int _toolCallOrder;
@@ -99,7 +101,8 @@ internal sealed class ChatStreamAccumulator(Action<string>? onReasoning = null)
     public int TotalTokens { get; private set; }
 
     /// <summary>Сколько токенов запроса прочитано из кэша.</summary>
-    public int CacheReadTokens { get; private set; }
+    public int CacheReadTokens => ReportedCacheRead ?? 0;
+    internal int? ReportedCacheRead { get; private set; }
 
     /// <summary>Сколько токенов запроса записано в кэш.</summary>
     public int CacheWriteTokens { get; private set; }
@@ -141,9 +144,9 @@ internal sealed class ChatStreamAccumulator(Action<string>? onReasoning = null)
             TotalTokens = chunk.Usage.TotalTokens.Value;
         }
 
-        if (chunk.Usage?.CacheReadTokens > 0)
+        if (chunk.Usage?.ReportedCacheRead is { } cached && (cached > 0 || ReportedCacheRead is null))
         {
-            CacheReadTokens = chunk.Usage.CacheReadTokens;
+            ReportedCacheRead = cached;
         }
 
         if (chunk.Usage?.CacheWriteTokens > 0)
@@ -217,17 +220,33 @@ internal sealed class ChatStreamAccumulator(Action<string>? onReasoning = null)
         if (onReasoning is not null && !_reasoningPreviewClosed)
         {
             PreviewReasoning(delta, reasoningContent, reasoning, onReasoning);
+            // У части совместимых серверов есть только теги в content. Не дублируем
+            // отдельный канал и не выдаём незаконченный закрывающий тег за текст.
+            // Последние слова до закрывающего тега и начало ответа могут прийти вместе.
+            if (!_reasoningPreviewClosed && !_hasPublicReasoning && _mayHaveMarkers &&
+                InlineReasoning.Length > _inlinePublished)
+            {
+                var visible = InlineReasoning;
+                var partial = visible.LastIndexOfAny(['<', '◁']);
+                if (partial >= 0 && visible.Length - partial <= 12 && visible.AsSpan(partial).IndexOfAny('>', '▷') < 0)
+                {
+                    visible = visible[..partial];
+                }
+                if (visible.Length > _inlinePublished)
+                {
+                    PublishReasoning(visible[_inlinePublished..], onReasoning);
+                    _inlinePublished = visible.Length;
+                }
+            }
         }
 
         // `_mayHaveMarkers` первым: без маркеров InlineReasoning заведомо пуст, а обращение
         // к нему собрало бы накопленный ответ в строку — на каждый чанк до конца ответа.
-        if (addedText && ThinkingElapsed == TimeSpan.Zero &&
-            (_reasoning.Length > 0 || (_mayHaveMarkers && InlineReasoning.Length > 0)))
+        if ((addedText || delta.ToolCalls is { Count: > 0 }) && ThinkingElapsed == TimeSpan.Zero &&
+            (_hasPublicReasoning || _reasoning.Length > 0 || (_mayHaveMarkers && InlineReasoning.Length > 0)))
         {
-            // Первое видимое слово закрывает фазу размышления, и число получает только модель,
-            // которая и правда думала, — иначе сюда попадала бы сетевая задержка каждого ответа.
-            // Размышление между поздними кусочками входит в длительность хода и второго числа не
-            // требует.
+            // Модель может сразу вызвать инструмент без вводной реплики.
+            // Засекаем только при наличии размышления, чтобы не считать сетевую задержку.
             ThinkingElapsed = _clock.Elapsed;
         }
 
@@ -294,6 +313,7 @@ internal sealed class ChatStreamAccumulator(Action<string>? onReasoning = null)
 
         if (!string.IsNullOrEmpty(text) && content?.ValueKind is JsonValueKind.String or JsonValueKind.Array)
         {
+            _hasPublicReasoning = true;
             PublishReasoning(text, publish);
             return;
         }
@@ -322,6 +342,7 @@ internal sealed class ChatStreamAccumulator(Action<string>? onReasoning = null)
             if (field is not null && detail.TryGetProperty(field, out var part) &&
                 part.ValueKind == JsonValueKind.String && part.GetString() is { Length: > 0 } visible)
             {
+                _hasPublicReasoning = true;
                 PublishReasoning(visible, publish);
             }
         }

@@ -204,13 +204,15 @@ namespace Amarin.UI
                 ? _services.Chat.AutoCandidateModelIds().Select(_services.Models.Find).ToList()
                 : [_services.Models.Find(modelId)];
 
-            var usage = ContextGauge.Measure(
-                _session,
-                _services.Chat.CurrentSystemPrompt(_session),
-                candidates);
-            _context?.Show(usage);
-            UpdateCompactHint(usage);
-            RefreshSessionRail();
+            UpdateSessionRail();
+            var inspection = _services.Chat.InspectContext(_session, VeniceModelCatalog.IsAuto(modelId) ? null : modelId,
+                candidates, _railSessionId is not null);
+            _context?.Show(inspection.Usage);
+            UpdateCompactHint(inspection.Usage);
+            if (_railSessionId is not null)
+            {
+                PresentRail(inspection);
+            }
         }
 
         private void UpdateComposerChrome()

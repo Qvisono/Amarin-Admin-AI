@@ -147,7 +147,7 @@ internal sealed class UserMessageView
     }
 }
 
-internal sealed class AssistantMessageView
+internal sealed partial class AssistantMessageView
 {
     public FrameworkElement Root { get; }
     public required RichTextBox Body { get; init; }
@@ -185,8 +185,8 @@ internal sealed class AssistantMessageView
     public MessageActions? Callbacks { get; set; }
 
     private Storyboard? _pulse;
-    private Expander? _toolsExpander;
-    private readonly Dictionary<string, bool> _nestedExpanded = new();
+
+    private readonly HashSet<ToolCallRecord> _nestedExpanded = [];
 
     private IReadOnlyList<Tools.SavedFile> _files = [];
 
@@ -223,12 +223,15 @@ internal sealed class AssistantMessageView
     /// </param>
     /// <summary>Текст, из которого собран нынешний документ тела.</summary>
     private string? _bodyText;
+    private int _shownMarkdownLength;
 
     /// <summary>Текст, из которого собран нынешний документ тела. Для окна, чтобы не рисовать дважды.</summary>
     public string? BodyText => _bodyText;
 
     public void SetBody(string text, bool streaming)
     {
+        var previous = _bodyText;
+        var first = Body.Visibility != Visibility.Visible;
         _bodyText = text;
         var empty = string.IsNullOrWhiteSpace(text);
         Body.Visibility = empty && streaming
@@ -238,6 +241,7 @@ internal sealed class AssistantMessageView
         {
             // Пустой текст ничего не называет, и прошлый разбор к нему уже не относится:
             // иначе файл пропал бы и из текста, и из полосы под ним.
+            _shownMarkdownLength = 0;
             _placedInText = [];
             RefreshFileStrip();
             return;
@@ -245,8 +249,20 @@ internal sealed class AssistantMessageView
 
         // Полоса под ответом перестраивается вслед за телом, а не до него: какие файлы названы
         // в тексте, известно только после разбора разметки.
+        var parsed = ChatMarkdown.Parse(text);
+        // Позиции Markdig считаются после нормализации переносов и формул. Повторно
+        // подсвечивать начало ответа при каждой замене документа не нужно.
+        int? fadeFrom = streaming && UiMotion.Enabled && Body.IsVisible && !first &&
+            previous is { Length: > 0 } && text.Length > previous.Length && text.StartsWith(previous, StringComparison.Ordinal)
+                ? Math.Max(_shownMarkdownLength, parsed.NormalizedLength - 160) : null;
         _placedInText = ChatMarkdown.Write(
-            Body, Host, text, fontSize: ChatFonts.BodySize, lineHeight: ChatFonts.AssistantLine, files: _files, streaming: streaming);
+            Body, Host, parsed, fontSize: ChatFonts.BodySize, lineHeight: ChatFonts.AssistantLine,
+            files: _files, streaming: streaming, fadeFrom: fadeFrom);
+        _shownMarkdownLength = parsed.NormalizedLength;
+        if (first && streaming && Body.IsVisible)
+        {
+            UiMotion.Enter(Body, dy: 3, milliseconds: 155);
+        }
         RefreshFileStrip();
     }
 
@@ -262,6 +278,7 @@ internal sealed class AssistantMessageView
 
     public void ShowFinished(ChatDisplayMessage message)
     {
+        RefreshReasoning();
         StopPulse();
         Duration.Opacity = 1;
         Duration.FontWeight = FontWeights.Normal;
@@ -409,19 +426,6 @@ internal sealed class AssistantMessageView
     /// <summary>Сообщение, под которое уже подогнан список вызовов. Для окна, чтобы не строить дважды.</summary>
     public ChatDisplayMessage? ToolsSource => _toolsSource;
 
-    /// <summary>Содержимое списка отстало от <see cref="_toolsSource"/> и требует пересборки.</summary>
-    private bool _toolsBodyStale = true;
-
-    /// <summary>
-    /// Обновляет список вызовов инструментов. Содержимое строится лениво — по первому
-    /// разворачиванию.
-    /// </summary>
-    /// <remarks>
-    /// Список почти всегда свёрнут, а шаблон держит его тело в <c>Collapsed</c>-границе: разметку
-    /// WPF пропустит, но объекты-то уже созданы, и стили для них уже найдены. Для ответа
-    /// с десятком вызовов это сотни объектов на сообщение — впустую и при каждом открытии чата,
-    /// и при каждом изменении состояния вызова во время ответа.
-    /// </remarks>
     /// <summary>Какие задачи уже нарисованы отметками — по той же причине, что и <see cref="_shownInstructions"/>.</summary>
     private string _shownDeferred = "";
 
@@ -458,264 +462,10 @@ internal sealed class AssistantMessageView
         UpdateInstructions(message);
         UpdateDeferred(message);
 
-        if (message.ToolRounds.Count == 0)
-        {
-            ToolsHost.Visibility = Visibility.Collapsed;
-            return;
-        }
-
-        ToolsHost.Visibility = Visibility.Visible;
-        _toolsExpander ??= CreateToolsExpander();
-        if (!ToolsHost.Children.Contains(_toolsExpander))
-        {
-            ToolsHost.Children.Clear();
-            ToolsHost.Children.Add(_toolsExpander);
-        }
-
         _toolsSource = message;
-        _toolsBodyStale = true;
-
-        var wasExpanded = _toolsExpander.IsExpanded;
-        _toolsExpander.Header = BuildToolsHeader(message);
-
-        // Заблокированный домен требует действия пользователя, остановленный защитником вызов —
-        // хотя бы того, чтобы человек об этом узнал; внутри свёрнутого списка не видно ни того,
-        // ни другого.
-        var expanded = wasExpanded || HasBlockedDomain(message) || HasGuardBlock(message);
-        _toolsExpander.IsExpanded = expanded;
-
-        if (expanded)
-        {
-            BuildToolsBodyIfNeeded();
-        }
-        else
-        {
-            // Прежнее содержимое описывает уже не то состояние вызовов; держать его до
-            // разворачивания значило бы показать человеку устаревший список.
-            _toolsExpander.Content = null;
-        }
-    }
-
-    private void BuildToolsBodyIfNeeded()
-    {
-        if (!_toolsBodyStale || _toolsExpander is null || _toolsSource is null)
-        {
-            return;
-        }
-
-        _toolsBodyStale = false;
-        _toolsExpander.Content = BuildToolsBody(_toolsSource);
-    }
-
-    private Expander CreateToolsExpander()
-    {
-        var expander = new Expander
-        {
-            Style = (Style)Host.FindResource("ToolsExpander"),
-            IsExpanded = false,
-            Margin = new Thickness(0, 0, 0, 8)
-        };
-
-        expander.Expanded += (_, _) => BuildToolsBodyIfNeeded();
-        return expander;
-    }
-
-    private object BuildToolsHeader(ChatDisplayMessage message)
-    {
-        var calls = message.ToolRounds.SelectMany(round => round.Calls).ToList();
-        var running = calls.Any(call =>
-            call.Status is ToolCallStatus.Pending or ToolCallStatus.Running ||
-            call.NestedAgent?.Status == AgentRunStatus.Running);
-
-        var header = new StackPanel { Orientation = Orientation.Horizontal };
-        if (!running)
-        {
-            header.Children.Add(new System.Windows.Shapes.Path
-            {
-                Style = (Style)Host.FindResource("ToolDoneIcon"),
-                Margin = new Thickness(0, 0, 7, 0)
-            });
-        }
-
-        header.Children.Add(new TextBlock
-        {
-            Style = (Style)Host.FindResource("ExpanderHeaderText"),
-            Text = Loc.Get(running ? "S.Tools.Running" : "S.Tools.Done")
-        });
-
-        if (!running && calls.Count > 0)
-        {
-            var count = new TextBlock
-            {
-                Text = "· " + calls.Count,
-                FontSize = 12,
-                Margin = new Thickness(6, 0, 0, 0),
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            count.SetResourceReference(TextBlock.ForegroundProperty, "Text.Faint");
-            header.Children.Add(count);
-        }
-
-        return header;
-    }
-
-    private StackPanel BuildToolsBody(ChatDisplayMessage message)
-    {
-        var body = new StackPanel();
-        for (var i = 0; i < message.ToolRounds.Count; i++)
-        {
-            var round = message.ToolRounds[i];
-            if (i > 0)
-            {
-                body.Children.Add(new Border { Style = (Style)Host.FindResource("ToolStepDivider") });
-            }
-
-            if (!string.IsNullOrWhiteSpace(round.ModelNote))
-            {
-                body.Children.Add(BuildNoteRow(round.ModelNote));
-            }
-
-            if (BuildGuardOutcomeRow(round) is { } guardRow)
-            {
-                body.Children.Add(guardRow);
-            }
-
-            foreach (var call in round.Calls)
-            {
-                body.Children.Add(BuildCallRow(call));
-                if (call.NestedAgent is not null)
-                {
-                    body.Children.Add(BuildNestedAgentExpander(call));
-                }
-
-                if (call.Status is ToolCallStatus.Done or ToolCallStatus.Failed)
-                {
-                    body.Children.Add(BuildResultRow(call));
-                    if (BuildBlockedDomainNotice(call) is { } notice)
-                    {
-                        body.Children.Add(notice);
-                    }
-                }
-            }
-
-            // Стоит после вызовов, потому что и случается после них: человек дописал что-то,
-            // пока раунд работал.
-            if (!string.IsNullOrWhiteSpace(round.FollowUpNote))
-            {
-                body.Children.Add(BuildNoteRow(round.FollowUpNote));
-            }
-
-            if (!string.IsNullOrWhiteSpace(round.InfoLine) &&
-                !round.InfoLine.Equals(EngineLines.RunningTools, StringComparison.Ordinal))
-            {
-                body.Children.Add(BuildInfoRow(EngineLines.Display(round.InfoLine)));
-            }
-        }
-
-        return body;
-    }
-
-    private Grid BuildCallRow(ToolCallRecord call)
-    {
-        var grid = new Grid { Style = (Style)Host.FindResource("ToolRow") };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-        var pending = call.Status is ToolCallStatus.Pending or ToolCallStatus.Running;
-        UIElement icon;
-
-        // Логотип — только когда модель агента уже известна. Уровень выбирает отдельный запрос,
-        // и первые секунды её ещё нет: прежде на это время подставлялся ForcedAgentModelId, и
-        // каждый агент начинал работу под логотипом Grok, кем бы он потом ни оказался.
-        if (ToolCatalog.IsAgentCall(call.Name) &&
-            !string.IsNullOrWhiteSpace(call.NestedAgent?.ModelId))
-        {
-            icon = BuildAgentGlyph(call.NestedAgent.ModelId, 14);
-        }
-        else
-        {
-            icon = new TextBlock
-            {
-                Style = pending
-                    ? (Style)Host.FindResource("ToolPendingIcon")
-                    : (Style)Host.FindResource("ToolIcon"),
-                Text = call.Name.Equals("search_web", StringComparison.OrdinalIgnoreCase)
-                    ? "🔍"
-                    : call.Name.Equals(Tools.ReadInstructionTool.ToolName, StringComparison.OrdinalIgnoreCase)
-                        ? "📖"
-                        : "⚙"
-            };
-        }
-
-        var name = new TextBlock
-        {
-            Style = (Style)Host.FindResource("ToolName"),
-            Text = call.Name
-        };
-        var args = new TextBlock
-        {
-            Style = (Style)Host.FindResource("ToolArgs"),
-            Text = call.ArgumentsJson
-        };
-        Grid.SetColumn(name, 1);
-        Grid.SetColumn(args, 2);
-        grid.Children.Add(icon);
-        grid.Children.Add(name);
-        grid.Children.Add(args);
-        return grid;
-    }
-
-    private Grid BuildResultRow(ToolCallRecord call)
-    {
-        var grid = new Grid { Style = (Style)Host.FindResource("ToolRow") };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(20) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-        var check = new System.Windows.Shapes.Path { Style = (Style)Host.FindResource("ToolDoneIcon") };
-        var name = new TextBlock
-        {
-            Style = (Style)Host.FindResource("ToolName"),
-            Text = call.Name
-        };
-        var preview = new TextBlock
-        {
-            Style = (Style)Host.FindResource("ToolResult"),
-            Text = string.IsNullOrWhiteSpace(call.ResultPreview)
-                ? Loc.Get("S.Tools.CallDone")
-                : EngineLines.Display(call.ResultPreview)
-        };
-        Grid.SetColumn(name, 1);
-        Grid.SetColumn(preview, 2);
-        grid.Children.Add(check);
-        grid.Children.Add(name);
-        grid.Children.Add(preview);
-
-        // Вывод длиннее того, что ушло модели (D10): в журнале он целиком, а модель видела начало.
-        if (call.TruncatedForModel)
-        {
-            preview.ToolTip = Loc.Get("S.Tools.TruncatedForModel");
-            preview.Text = "✂ " + preview.Text;
-        }
-
-        // Инструменты вроде search_web стоят заметно дороже самого разговора — без ценника
-        // прямо здесь непонятно, откуда в шапке сообщения взялась вся сумма.
-        if (ChatFormat.Cost(call.Cost) is { Length: > 0 } price)
-        {
-            var cost = new TextBlock
-            {
-                Style = (Style)Host.FindResource("ToolResult"),
-                Text = price,
-                Margin = new Thickness(8, 0, 0, 0),
-                ToolTip = Loc.Format("S.Tools.CallCost", call.Name)
-            };
-            Grid.SetColumn(cost, 3);
-            grid.Children.Add(cost);
-        }
-
-        return grid;
+        UpdateTimeline(ToolsHost, message.ToolRounds);
+        RefreshReasoning();
+        ToolsHost.Visibility = ToolsHost.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>
@@ -765,25 +515,6 @@ internal sealed class AssistantMessageView
     private static bool IsGuardBlocked(ToolCallRecord call) =>
         !call.Success &&
         call.ResultPreview.StartsWith(SynGuard.BlockedMarker, StringComparison.Ordinal);
-
-    /// <summary>
-    /// Останавливал ли защитник хоть один вызов этого ответа — включая вызовы внутри агентов.
-    /// </summary>
-    private static bool HasGuardBlock(ChatDisplayMessage message) =>
-        message.ToolRounds
-            .SelectMany(round => round.Calls)
-            .Any(call =>
-                IsGuardBlocked(call) ||
-                (call.NestedAgent is { } agent &&
-                 agent.ToolRounds.SelectMany(round => round.Calls).Any(IsGuardBlocked)));
-
-    private static bool HasBlockedDomain(ChatDisplayMessage message) =>
-        message.ToolRounds
-            .SelectMany(round => round.Calls)
-            .Any(call =>
-                !call.Success &&
-                call.Name.Equals("download_file", StringComparison.OrdinalIgnoreCase) &&
-                call.ResultPreview.StartsWith(DomainList.BlockedMarker, StringComparison.Ordinal));
 
     /// <summary>
     /// Предложение разрешить домен, когда <c>download_file</c> отклонён белым списком. Для
@@ -849,100 +580,53 @@ internal sealed class AssistantMessageView
     private Expander BuildNestedAgentExpander(ToolCallRecord call)
     {
         var agent = call.NestedAgent!;
-        var running = agent.Status == AgentRunStatus.Running;
-        var header = new StackPanel { Orientation = Orientation.Horizontal };
-        header.Children.Add(new TextBlock
-        {
-            Style = (Style)Host.FindResource("ExpanderHeaderText"),
-            // Пока уровень не выбран, у записи нет ни имени, ни модели, и «Агент » с хвостовым
-            // пробелом выглядел бы обрывком строки.
-            Text = string.IsNullOrWhiteSpace(agent.DisplayName)
-                ? Loc.Format("S.Agent.Label", agent.ModelId).TrimEnd()
-                : agent.DisplayName
-        });
-
-        var suffix = new TextBlock
-        {
-            FontSize = 12,
-            Margin = new Thickness(6, 0, 0, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            // Точку-разделитель собираем здесь: она вёрстка, а не текст для перевода.
-            Text = "· " + (running
-                ? Loc.Get("S.Tools.AgentRunning")
-                : Loc.Format(
-                    "S.Tools.AgentToolsCount",
-                    agent.ToolRounds.SelectMany(round => round.Calls).Count()))
-        };
-        suffix.SetResourceReference(TextBlock.ForegroundProperty, "Text.Faint");
-        if (running)
-        {
-            suffix.BeginAnimation(
-                UIElement.OpacityProperty,
-                new DoubleAnimation(1, 0.3, ChatMessageViews.WorkingPulse)
-                {
-                    RepeatBehavior = RepeatBehavior.Forever,
-                    AutoReverse = true
-                });
-        }
-
-        header.Children.Add(suffix);
-
-        var inner = new StackPanel();
-        if (agent.Plan is { } plan)
-        {
-            inner.Children.Add(BuildPlanBlock(plan, agent.PlanVerdict));
-        }
-
-        foreach (var round in agent.ToolRounds)
-        {
-            if (!string.IsNullOrWhiteSpace(round.ModelNote))
-            {
-                inner.Children.Add(BuildNoteRow(round.ModelNote));
-            }
-
-            if (BuildGuardOutcomeRow(round) is { } guardRow)
-            {   
-                inner.Children.Add(guardRow);
-            }
-
-            foreach (var nested in round.Calls)
-            {
-                inner.Children.Add(BuildCallRow(nested));
-                if (nested.Status is ToolCallStatus.Done or ToolCallStatus.Failed)
-                {
-                    inner.Children.Add(BuildResultRow(nested));
-                    if (BuildGuardBlockedNotice(nested) is { } stopped)
-                    {
-                        inner.Children.Add(stopped);
-                    }
-                }
-            }
-
-            if (!string.IsNullOrWhiteSpace(round.FollowUpNote))
-            {
-                inner.Children.Add(BuildNoteRow(round.FollowUpNote));
-            }
-
-            if (!string.IsNullOrWhiteSpace(round.InfoLine) &&
-                !round.InfoLine.Equals(EngineLines.RunningTools, StringComparison.Ordinal))
-            {
-                inner.Children.Add(BuildInfoRow(EngineLines.Display(round.InfoLine)));
-            }
-        }
-
-        var wasExpanded = _nestedExpanded.GetValueOrDefault(call.Id) ||
-                          agent.ToolRounds.SelectMany(round => round.Calls).Any(IsGuardBlocked);
         var expander = new Expander
         {
-            Style = (Style)Host.FindResource("ToolsExpander"),
-            Header = header,
-            Content = inner,
-            IsExpanded = wasExpanded,
-            Margin = new Thickness(24, 3, 0, 5)
+            Style = (Style)Host.FindResource("StepExpander"),
+            Tag = agent,
+            Margin = new Thickness(19, 0, 0, 2)
         };
-        expander.Expanded += (_, _) => _nestedExpanded[call.Id] = true;
-        expander.Collapsed += (_, _) => _nestedExpanded[call.Id] = false;
+        expander.Expanded += (_, e) =>
+        {
+            if (e.OriginalSource != expander) { return; }
+            _nestedExpanded.Add(call);
+            UpdateNestedAgent(expander, agent);
+        };
+        expander.Collapsed += (_, e) => { if (e.OriginalSource == expander) { _nestedExpanded.Remove(call); } };
+        expander.IsExpanded = _nestedExpanded.Contains(call);
+        if (!expander.IsExpanded) { UpdateNestedAgent(expander, agent); }
         return expander;
+    }
+
+    private void UpdateNestedAgent(Expander expander, AgentRunRecord agent)
+    {
+        var name = string.IsNullOrWhiteSpace(agent.DisplayName)
+            ? Loc.Format("S.Agent.Label", agent.ModelId).TrimEnd()
+            : agent.DisplayName;
+        var suffix = agent.Status == AgentRunStatus.Running
+            ? Loc.Get("S.Tools.AgentRunning")
+            : ToolCount(agent.ToolRounds.Sum(round => round.Calls.Count));
+        var title = name + " · " + suffix;
+        if (expander.Header is not TextBlock label || label.Text != title)
+        {
+            expander.Header = new TextBlock
+            {
+                Text = title, FontSize = StepFontSize, TextTrimming = TextTrimming.CharacterEllipsis
+            };
+            System.Windows.Automation.AutomationProperties.SetName(expander, title);
+        }
+        if (!expander.IsExpanded) { return; }
+
+        // План может прийти уже после раскрытия. Список под ним сохраняет открытые вызовы.
+        if (expander.Content is not StackPanel inner)
+        {
+            inner = new StackPanel();
+            inner.Children.Add(new StackPanel());
+            expander.Content = inner;
+        }
+        if (inner.Children.Count > 1) { inner.Children.RemoveAt(0); }
+        if (agent.Plan is { } plan) { inner.Children.Insert(0, BuildPlanBlock(plan, agent.PlanVerdict)); }
+        UpdateTimeline((StackPanel)inner.Children[^1], agent.ToolRounds);
     }
 
     private UIElement BuildAgentGlyph(string? modelId, double size)
@@ -1133,7 +817,7 @@ internal sealed class AssistantMessageView
 
     private void StartPulse()
     {
-        if (_pulse is not null)
+        if (_pulse is not null || !UiMotion.Enabled)
         {
             return;
         }
@@ -1475,7 +1159,8 @@ internal static class ChatMessageViews
         costRow.Children.Add(cost);
         costChip.Child = costRow;
 
-        var meta = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(1, 4, 0, 9) };
+        var meta = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 9) };
+        meta.Children.Add(logo.Border);
         meta.Children.Add(modelName);
         meta.Children.Add(new Ellipse { Style = (Style)host.FindResource("AiMetaDot") });
         meta.Children.Add(clockChip);
@@ -1526,10 +1211,7 @@ internal static class ChatMessageViews
         column.Children.Add(buttons.Row);
 
         var grid = new Grid { Margin = new Thickness(0, 0, 0, 16) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.Children.Add(logo.Border);
-        Grid.SetColumn(column, 1);
+
         grid.Children.Add(column);
 
         var view = new AssistantMessageView(grid)
@@ -1577,7 +1259,7 @@ internal static class ChatMessageViews
     private const double UserBubbleInnerMax = 530;
     private const double UserBubbleWidthSlack = 12;
 
-    private static RichTextBox CreateReadOnlyBox(
+    internal static RichTextBox CreateReadOnlyBox(
         string foregroundKey,
         double fontSize,
         double lineHeight,

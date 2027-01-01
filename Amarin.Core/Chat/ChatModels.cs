@@ -329,6 +329,10 @@ public sealed class ChatDisplayMessage
     /// </summary>
     public TimeSpan ThinkingDuration { get; set; }
 
+    // Только открытый текст от провайдера для текущей ленты. Его нет в файле чата и в запросах.
+    [JsonIgnore]
+    internal ReasoningTranscript? Reasoning { get; set; }
+
     public VeniceCost? Cost { get; set; }
 
     /// <summary>
@@ -387,6 +391,10 @@ public sealed class ChatDisplayMessage
 
     public AssistantStatus Status { get; set; }
 
+    /// <summary>Замеры каждого запроса чата, включая промежуточные вызовы до ответа.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<PromptSample>? PromptSamples { get; set; }
+
     public List<ToolRound> ToolRounds { get; set; } = [];
 
     /// <summary>
@@ -424,8 +432,18 @@ public sealed class ChatBranch
     public int LastPromptTokensApiOffset { get; set; }
 }
 
+public sealed record PromptSample(int Tokens, int? Cached,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? SourceTool = null);
+
 public sealed class ToolRound
 {
+    [JsonIgnore]
+    internal ReasoningTranscript? Reasoning { get; set; }
+
+    /// <summary>Длительность размышления до начала реплики, если известна.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public TimeSpan ThinkingDuration { get; set; }
+
     public string InfoLine { get; set; } = "";
 
     /// <summary>

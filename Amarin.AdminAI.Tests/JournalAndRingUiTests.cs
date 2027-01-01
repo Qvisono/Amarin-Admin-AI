@@ -193,18 +193,14 @@ public sealed class JournalAndRingUiTests
             view.UpdateTools(message);
             window.UpdateLayout();
 
-            var expander = (Expander)view.ToolsHost.Children[0];
-            expander.IsExpanded = true;
-            var body = (StackPanel)expander.Content;
-            return body.Children.OfType<Grid>()
-                .Select(row => string.Join(" ", row.Children.OfType<TextBlock>().Select(t => t.Text)))
-                .ToList();
+            var note = Assert.IsType<RichTextBox>(view.ToolsHost.Children[0]);
+            var step = Assert.IsType<Expander>(view.ToolsHost.Children[1]);
+            Assert.False(step.IsExpanded);
+            Assert.Null(step.Content);
+            return new System.Windows.Documents.TextRange(note.Document.ContentStart, note.Document.ContentEnd).Text;
         });
 
-        // The remark must come first: it is what the model said *before* acting, and below the
-        // calls it would read as a comment on results it had not seen yet.
-        Assert.Contains("Хм, загляну в реестр.", texts[0], StringComparison.Ordinal);
-        Assert.Contains("registry", texts[1], StringComparison.Ordinal);
+        Assert.Contains("Хм, загляну в реестр.", texts, StringComparison.Ordinal);
     }
 
     [Fact]

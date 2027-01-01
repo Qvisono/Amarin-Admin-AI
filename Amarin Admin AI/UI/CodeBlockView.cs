@@ -66,7 +66,8 @@ internal static class CodeBlockView
         bool cache = true,
         bool chatMenu = false,
         string? caption = null,
-        bool copyOnly = false)
+        bool copyOnly = false,
+        Action<string>? copyText = null)
     {
         code = code.Replace("\r\n", "\n").TrimEnd('\n');
 
@@ -80,9 +81,7 @@ internal static class CodeBlockView
         label.SetResourceReference(TextBlock.ForegroundProperty, "Text.Faint");
 
         // Кнопки фокусируемы (D13): до них доходят Tab-ом, и дикторы читают их подписи.
-        var copy = ChatMessageViews.IconAction(host, "Copy", Loc.Get("S.Common.Copy"));
-        Accessible(copy, Loc.Get("S.Common.Copy"));
-        AttachCopy(copy, label, code);
+        var copy = CopyButton(host, label, code, copyText);
 
         var save = ChatMessageViews.IconAction(host, "ExportJson", Loc.Get("S.Code.Save"));
         Accessible(save, Loc.Get("S.Code.Save"));
@@ -514,8 +513,11 @@ internal static class CodeBlockView
         }
     }
 
-    private static void AttachCopy(Button copy, TextBlock label, string code)
+    internal static Button CopyButton(FrameworkElement host, TextBlock label, string code, Action<string>? copyText = null)
     {
+        var copy = ChatMessageViews.IconAction(host, "Copy", Loc.Get("S.Common.Copy"));
+        Accessible(copy, Loc.Get("S.Common.Copy"));
+        copyText ??= Clipboard.SetText;
         var original = label.Text;
         DispatcherTimer? restore = null;
 
@@ -523,7 +525,7 @@ internal static class CodeBlockView
         {
             try
             {
-                Clipboard.SetText(code);
+                copyText(code);
             }
             catch
             {
@@ -544,6 +546,7 @@ internal static class CodeBlockView
 
         // Блок могут выбросить из документа посреди отсчёта — таймер не должен его держать.
         copy.Unloaded += (_, _) => restore?.Stop();
+        return copy;
     }
 
     /// <summary>

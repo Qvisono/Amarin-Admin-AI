@@ -6,7 +6,7 @@ using Amarin.Core;
 namespace Amarin.UI
 {
     /// <summary>
-    /// Сжатие контекста (D10): меню у кольца, подсказка при заполнении окна, отметка в ленте и
+    /// Сжатие контекста (D10): панель сеанса, подсказка при заполнении окна, отметка в ленте и
     /// предложение сжать, когда провайдер ответил «контекст превышен».
     /// </summary>
     public partial class MainWindow
@@ -49,7 +49,7 @@ namespace Amarin.UI
 
             _compacting.Add(session.Id);
             UpdateCompactHint();
-            RefreshSessionRail();
+            RefreshContextRing();
             ShowSessionNotice(session.Id, Loc.Get("S.Compact.Working"));
             var applied = false;
             try
@@ -100,7 +100,7 @@ namespace Amarin.UI
                 {
                     // Панель рисовалась, пока сжатие ещё шло: без этого её кнопки оставались выключенными.
                     UpdateCompactHint();
-                    RefreshSessionRail();
+                    RefreshContextRing();
                     SessionRail.CompleteCompaction(applied);
                 }
             }
@@ -154,26 +154,7 @@ namespace Amarin.UI
             }
         }
 
-        private void ContextBadge_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
-        {
-            if (_services is null)
-            {
-                return;
-            }
 
-            e.Handled = true;
-            var menu = NewMenu(ContextBadge);
-            var plan = ContextCompaction.Plan(_session);
-            var compact = MenuItemFor(Loc.Get("S.Compact.MenuItem"), () => Detached.Run(CompactContextAsync(), "compact"));
-            compact.IsEnabled = plan is not null && !IsBusy(_session.Id) && !_compacting.Contains(_session.Id);
-            menu.Items.Add(compact);
-            if (ContextCompaction.IsActive(_session))
-            {
-                menu.Items.Add(MenuItemFor(Loc.Get("S.Compact.Undo"), UndoCompaction));
-            }
-
-            menu.IsOpen = true;
-        }
 
         private void ContextHintButton_Click(object sender, RoutedEventArgs e) =>
             Detached.Run(CompactContextAsync(), "compact_hint");

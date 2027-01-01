@@ -664,6 +664,7 @@ public sealed partial class VeniceClient
                 FinishReason = accumulator.FinishReason,
                 Cost = cost,
                 PromptTokens = accumulator.PromptTokens,
+                CachedPromptTokens = accumulator.ReportedCacheRead,
                 CompletionTokens = accumulator.CompletionTokens,
                 TotalTokens = accumulator.TotalTokens,
                 Model = model
@@ -695,6 +696,7 @@ public sealed partial class VeniceClient
             FinishReason = choice?.FinishReason,
             Cost = answer.ReportedCost() ?? VeniceCost.Zero,
             PromptTokens = answer.Usage?.PromptTokens ?? 0,
+            CachedPromptTokens = answer.Usage?.ReportedCacheRead,
             CompletionTokens = answer.Usage?.CompletionTokens ?? 0,
             TotalTokens = answer.Usage?.TotalTokens ?? 0,
             Model = model,

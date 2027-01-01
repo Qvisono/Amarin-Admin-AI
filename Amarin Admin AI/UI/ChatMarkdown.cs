@@ -193,7 +193,8 @@ internal static class ChatMarkdown
         bool fillAvailableWidth = true,
         IReadOnlyList<SavedFile>? files = null,
         bool streaming = false,
-        int? fadeFrom = null)
+        int? fadeFrom = null,
+        Action<string>? copyCode = null)
     {
         ArgumentNullException.ThrowIfNull(parsed);
 
@@ -211,7 +212,7 @@ internal static class ChatMarkdown
         }
 
         StreamFade? fade = fadeFrom is { } offset ? new(offset) : null;
-        var context = new RenderContext(host, document.FontFamily, fontSize, lineHeight, files ?? [], [], streaming, fade);
+        var context = new RenderContext(host, document.FontFamily, fontSize, lineHeight, files ?? [], [], streaming, fade, copyCode);
         if (parsed.Blocks.Count == 0)
         {
             // Пусто или один пробельный текст: разметки нет, но пустой документ выглядел бы багом.
@@ -252,9 +253,10 @@ internal static class ChatMarkdown
         IReadOnlyList<SavedFile> Files,
         List<SavedFile> Placed,
         bool Streaming,
-        StreamFade? Fade);
+        StreamFade? Fade,
+        Action<string>? CopyCode);
 
-    /// <summary>В быстром вопросе проявляется только новый текст; прочитанные строки остаются видны.</summary>
+    /// <summary>В чате и быстром вопросе проявляется только новый текст. Прочитанные строки остаются видны.</summary>
     private sealed class StreamFade(int offset)
     {
         private readonly List<Run> _runs = [];
@@ -553,7 +555,8 @@ internal static class ChatMarkdown
         // chatMenu: правый клик по коду открывает меню ленты («Копировать», «Ответить»), а не
         // системное. Исходник — чтобы выделение, захватившее блок целиком, донесло код до
         // цитаты: сам блок лежит в документе элементом интерфейса, а не текстом.
-        var view = CodeBlockView.Create(context.Host, body, language, cache: !context.Streaming, chatMenu: true);
+        var view = CodeBlockView.Create(context.Host, body, language, cache: !context.Streaming, chatMenu: true,
+            copyText: context.CopyCode);
         QuoteSelection.SetSource(view, new QuoteSource("```" + language?.Trim(), body, "```", Block: true));
         return new BlockUIContainer(view)
         {

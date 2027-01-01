@@ -1151,9 +1151,47 @@
     <system:String x:Key="S.Context.Filling" xml:space="preserve">The context is filling up. Consider a new chat for a long task.</system:String>
     <system:String x:Key="S.Context.Full" xml:space="preserve">The context is nearly full: the start of the conversation will soon drop out of the model's memory.</system:String>
     <system:String x:Key="S.Context.Label" xml:space="preserve">Context</system:String>
+    <system:String x:Key="S.Step.Live" xml:space="preserve">Thinking</system:String>
+    <system:String x:Key="S.Step.Toggle" xml:space="preserve">Collapse or expand steps</system:String>
+    <system:String x:Key="S.Inspect.CacheRate" xml:space="preserve">Cache hit {0}</system:String>
+    <system:String x:Key="S.Inspect.AddedOverTime" xml:space="preserve">Added over time</system:String>
+    <system:String x:Key="S.Inspect.TotalOverTime" xml:space="preserve">Total over time</system:String>
+    <system:String x:Key="S.Inspect.CacheOverTime" xml:space="preserve">Cache over time</system:String>
+    <system:String x:Key="S.Step.Tools.One" xml:space="preserve">{0} tool</system:String>
+    <system:String x:Key="S.Step.Tools.Few" xml:space="preserve">{0} tools</system:String>
+    <system:String x:Key="S.Step.Tools.Many" xml:space="preserve">{0} tools</system:String>
+    <system:String x:Key="S.Step.Tools.Other" xml:space="preserve">{0} tools</system:String>
+    <system:String x:Key="S.Step.Pending" xml:space="preserve">pending</system:String>
+    <system:String x:Key="S.Inspect.Export" xml:space="preserve">Save context as JSON, including messages and instructions</system:String>
+    <system:String x:Key="S.Inspect.Raw" xml:space="preserve">Raw</system:String>
+    <system:String x:Key="S.Inspect.Preview" xml:space="preserve">Estimated next request before provider formatting. Shares are based on text length.</system:String>
+    <system:String x:Key="S.Inspect.Title" xml:space="preserve">Raw context</system:String>
+    <system:String x:Key="S.Inspect.Used" xml:space="preserve">Context used</system:String>
+    <system:String x:Key="S.Inspect.Added" xml:space="preserve">Added</system:String>
+    <system:String x:Key="S.Inspect.Total" xml:space="preserve">Total</system:String>
+    <system:String x:Key="S.Inspect.Cache" xml:space="preserve">Cache</system:String>
+    <system:String x:Key="S.Inspect.Hit" xml:space="preserve">Last request cache hit {0} · {1}</system:String>
+    <system:String x:Key="S.Inspect.Messages" xml:space="preserve">Messages</system:String>
+    <system:String x:Key="S.Inspect.Shell" xml:space="preserve">Shell</system:String>
+    <system:String x:Key="S.Inspect.Catalog" xml:space="preserve">Tool catalog</system:String>
+    <system:String x:Key="S.Inspect.Summary" xml:space="preserve">Summary</system:String>
+    <system:String x:Key="S.Inspect.Session" xml:space="preserve">Session</system:String>
+    <system:String x:Key="S.Inspect.Setup" xml:space="preserve">Setup and rules</system:String>
+    <system:String x:Key="S.Inspect.Estimated" xml:space="preserve">Steps ≈</system:String>
+    <system:String x:Key="S.Inspect.History" xml:space="preserve">Requests</system:String>
+    <system:String x:Key="S.Inspect.Peak" xml:space="preserve">Peak {0}</system:String>
+    <system:String x:Key="S.Inspect.All" xml:space="preserve">All</system:String>
+    <system:String x:Key="S.Inspect.Previous" xml:space="preserve">Previous part</system:String>
+    <system:String x:Key="S.Inspect.Next" xml:space="preserve">Next part</system:String>
+    <system:String x:Key="S.Inspect.User" xml:space="preserve">You</system:String>
+    <system:String x:Key="S.Inspect.Assistant" xml:space="preserve">Assistant</system:String>
+    <system:String x:Key="S.Inspect.Parts" xml:space="preserve">Parts {0} · ≈ {1} tokens</system:String>
+    <system:String x:Key="S.Inspect.Empty" xml:space="preserve">No parts to show</system:String>
+    <system:String x:Key="S.Step.Thought" xml:space="preserve">Thought {0}</system:String>
+    <system:String x:Key="S.Step.Details" xml:space="preserve">Show or hide arguments and output</system:String>
     <system:String x:Key="S.Context.Used" xml:space="preserve">Used</system:String>
     <system:String x:Key="S.Context.Free" xml:space="preserve">Free</system:String>
-    <system:String x:Key="S.Context.CompactHint" xml:space="preserve">Click to compact the conversation.</system:String>
+    <system:String x:Key="S.Context.CompactHint" xml:space="preserve">Open context to compact the conversation.</system:String>
     <system:String x:Key="S.Context.Unknown" xml:space="preserve">Context usage appears once the model is known.</system:String>
     <system:String x:Key="S.Cost.ChatTitle" xml:space="preserve">Chat title</system:String>
     <system:String x:Key="S.Cost.Guard" xml:space="preserve">Protection</system:String>
@@ -2154,7 +2192,6 @@
     <system:String x:Key="S.Tools.AgentStopped" xml:space="preserve">Stopping the agent, as you asked</system:String>
     <system:String x:Key="S.Tools.AgentSwitched" xml:space="preserve">Switching the agent to another model</system:String>
     <system:String x:Key="S.Tools.AgentTold" xml:space="preserve">Passing your note to the agent</system:String>
-    <system:String x:Key="S.Tools.AgentToolsCount" xml:space="preserve">{0} tools</system:String>
     <system:String x:Key="S.Tools.CallCost" xml:space="preserve">Cost of the {0} call</system:String>
     <system:String x:Key="S.Tools.CallDone" xml:space="preserve">done</system:String>
     <system:String x:Key="S.Tools.DomainBlocked" xml:space="preserve">Domain {0} is blocked</system:String>
@@ -2341,6 +2378,11 @@
     <system:String x:Key="S.Voice.Engine" xml:space="preserve">Recognition</system:String>
     <system:String x:Key="S.Voice.StatusLocal" xml:space="preserve">Now recognized by Windows: {0}</system:String>
     <system:String x:Key="S.Voice.StatusCloud" xml:space="preserve">Now recognized by {0}</system:String>
+    <system:String x:Key="S.Voice.StatusRealtime" xml:space="preserve">{0} transcribes as you speak. Stop recording to insert the text.</system:String>
+    <system:String x:Key="S.Voice.StreamAccess" xml:space="preserve">OpenRouter could not open the stream (HTTP {0}). Check your key, Realtime access, balance and limits.</system:String>
+    <system:String x:Key="S.Voice.StreamPrivacy" xml:space="preserve">OpenRouter Realtime cannot apply “Only providers that keep no data” to an individual recording.</system:String>
+    <system:String x:Key="S.Voice.StreamInterrupted" xml:space="preserve">the OpenRouter connection ended before transcription finished. Try recording again.</system:String>
+    <system:String x:Key="S.Voice.StreamRejected" xml:space="preserve">OpenRouter rejected the stream. Check model availability and the selected speech language.</system:String>
     <system:String x:Key="S.Voice.StatusNoLocal" xml:space="preserve">Windows cannot recognize {0}: choose Auto or In the cloud</system:String>
     <system:String x:Key="S.Voice.StatusNoKey" xml:space="preserve">The cloud needs a Venice or OpenRouter key on the Keys and spending page</system:String>
     <system:String x:Key="S.Voice.ModelAuto" xml:space="preserve">Auto: {0}</system:String>
@@ -2354,6 +2396,7 @@
     <system:String x:Key="S.Voice.LanguageHint" xml:space="preserve">The language you speak</system:String>
     <system:String x:Key="S.Voice.Model" xml:space="preserve">Cloud model</system:String>
     <system:String x:Key="S.Voice.ModelHint" xml:space="preserve">When Windows cannot recognize the language</system:String>
+    <system:String x:Key="S.Voice.StreamHint" xml:space="preserve">Cloud recognition sends audio to OpenRouter as you speak</system:String>
     <system:String x:Key="S.Voice.NoCloudModel" xml:space="preserve">Windows has no recogniser for “{0}”, and no cloud model is set.</system:String>
     <system:String x:Key="S.Voice.NoKey" xml:space="preserve">There is no key for the recognition model's provider. Add one on the Keys &amp; spending page.</system:String>
     <system:String x:Key="S.Voice.NoLocal" xml:space="preserve">Windows has no recogniser for “{0}”. Installed: {1}.</system:String>

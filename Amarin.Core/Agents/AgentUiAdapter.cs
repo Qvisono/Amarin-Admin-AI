@@ -127,7 +127,7 @@ internal sealed class AgentUiAdapter : IAgentUi
             StartRound(round);
         }
 
-        round.ModelNote = ThinkingNote.Shorten(text);
+        round.ModelNote = text.Trim();
         Notify();
     }
 

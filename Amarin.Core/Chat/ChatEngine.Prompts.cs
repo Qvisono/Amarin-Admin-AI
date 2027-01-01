@@ -64,7 +64,7 @@ internal sealed partial class ChatEngine
     /// хвостом после сжатия. Сжатие и удаление сообщений и так меняют начало запроса, поэтому граница
     /// вне хвоста просто ставится заново.
     /// </remarks>
-    private int HygieneReach(ChatSession session, IReadOnlyList<ChatMessage> history)
+    private int HygieneReach(ChatSession session, IReadOnlyList<ChatMessage> history, bool preview = false)
     {
         var reach = (session.HygieneUpTo ?? -1) - (session.ApiMessages.Count - history.Count);
         if (session.HygieneUpTo is not null && reach >= 0 && reach <= history.Count)
@@ -76,7 +76,10 @@ internal sealed partial class ChatEngine
             }
         }
 
-        session.HygieneUpTo = session.ApiMessages.Count;
+        if (!preview)
+        {
+            session.HygieneUpTo = session.ApiMessages.Count;
+        }
         return history.Count;
     }
 
@@ -100,6 +103,47 @@ internal sealed partial class ChatEngine
         return BuildSystemPrompt(null, instructions, session, session?.Access(_settings()), ToolsFor(instructions, session));
     }
 
+    /// <summary>Общая оценка для кольца и панели. Тексты истории нужны только открытой панели.</summary>
+    internal ContextInspection InspectContext(ChatSession session, string? modelId,
+        IReadOnlyList<VeniceModelInfo?> candidates, bool details)
+    {
+        var instructions = ActiveInstructions(session);
+        var tools = ToolsFor(instructions, session);
+        var sections = details ? new List<string>() : null;
+        var system = BuildSystemPrompt(modelId, instructions, session, session.Access(_settings()), tools, sections);
+        var schemas = details || session.LastPromptTokens <= 0
+            ? tools.Select(ContextInspection.Schema).ToList() : [];
+        ContextUsage usage;
+        List<ChatMessage> history;
+        List<PromptSample> samples;
+        string? summary;
+        int reach;
+        lock (session.Gate)
+        {
+            usage = ContextGauge.Measure(session, system, candidates);
+            if (session.LastPromptTokens <= 0)
+            {
+                usage = usage with { Used = usage.Used + (schemas.Sum(schema => schema.Length) + 3) / 4 };
+            }
+
+            if (sections is null)
+            {
+                return new ContextInspection(usage, [], [], false);
+            }
+
+            history = [.. ContextCompaction.Tail(session)];
+            reach = HygieneReach(session, history, preview: true);
+            summary = ContextCompaction.IsActive(session)
+                ? ContextCompaction.PromptBlock(session.CompactSummary!, session.CompactedFrom > 0) : null;
+            samples = session.Messages.SelectMany(m => m.PromptSamples ?? []).Where(s => s is { Tokens: > 0 }).ToList();
+        }
+
+        // Очистка прошлых версий файлов работает только с копией. Просмотр не двигает границу кэша.
+        var copy = ChatMessageCloner.CloneAll(history);
+        ContextHygiene.Apply(copy, reach);
+        return ContextInspection.Build(usage, sections, summary, tools, schemas, ApiContextLimiter.Prepare(copy), samples);
+    }
+
     /// <param name="currentModelId">
     /// Модель, на которой идёт ход, — она попадает в блок MODELS. Явным аргументом, а не через
     /// <see cref="VeniceTurnScope"/>: тот ambient и с несколькими одновременными ходами протёк
@@ -116,7 +160,8 @@ internal sealed partial class ChatEngine
         IReadOnlyList<Instruction> instructions,
         ChatSession? session,
         ChatSessionAccess? access,
-        IReadOnlyList<ToolDefinition> offered)
+        IReadOnlyList<ToolDefinition> offered,
+        List<string>? sections = null)
     {
         // Только чат: основной промпт + TechAiPrompt. У агента — TechAgentPrompt / BaseSystemPrompt.
         var settings = _settings();
@@ -299,6 +344,7 @@ internal sealed partial class ChatEngine
 
         parts.Add("The supplied tool list overrides all earlier tool instructions. Never request an absent tool or bypass restrictions.");
         parts.Add(DateLine(Time.GetLocalNow()));
+        sections?.AddRange(parts);
         return string.Join(Environment.NewLine + Environment.NewLine, parts);
     }
 

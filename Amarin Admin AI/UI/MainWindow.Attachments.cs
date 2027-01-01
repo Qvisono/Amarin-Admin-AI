@@ -82,7 +82,7 @@ namespace Amarin.UI
             return data.GetDataPresent(DataFormats.FileDrop);
         }
 
-        /// <summary>Ctrl+V из поля ввода: сперва вложения, иначе TextBox вставляет текст сам.</summary>
+        /// <summary>Ctrl+V и Shift+Insert в композере: сперва вложения, иначе TextBox вставляет текст сам.</summary>
         private bool TryPasteAttachmentFromClipboard()
         {
             try
@@ -269,7 +269,7 @@ namespace Amarin.UI
                 ? Visibility.Collapsed
                 : Visibility.Visible;
 
-            if (notes.Count > 0)
+            if (notes.Count > 0 || VoicePreview.Visibility == Visibility.Visible)
             {
                 AttachmentsHost.Visibility = Visibility.Visible;
             }

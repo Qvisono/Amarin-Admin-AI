@@ -110,4 +110,13 @@ internal static class VoiceAvailability
         Func<CultureInfo, bool> hasLocalRecognizer,
         Func<string, bool> hasKeyFor) =>
         Route(settings, culture, hasLocalRecognizer, hasKeyFor) is VoiceRoute.Local or VoiceRoute.Cloud;
+
+    /// <summary>Сохранённая облачная модель не должна включать передачу звука при локальном маршруте.</summary>
+    internal static RealtimeStt? RealtimeModel(
+        AppSettings settings,
+        CultureInfo culture,
+        Func<CultureInfo, bool> hasLocalRecognizer,
+        Func<string, bool> hasKeyFor) =>
+        RealtimeStt.Find(settings.VoiceModel) is { } model &&
+        Route(settings, culture, hasLocalRecognizer, hasKeyFor) == VoiceRoute.Cloud ? model : null;
 }

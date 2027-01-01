@@ -917,6 +917,8 @@ namespace Amarin.UI
                 if (SessionRail is not null)
                 {
                     SessionRail.IsHitTestVisible = !value;
+                    ContextButton.IsEnabled = !value;
+                    RailGrip.IsHitTestVisible = !value;
                 }
             }
         }
@@ -1875,7 +1877,8 @@ namespace Amarin.UI
             // До любого чтения элемента с фокусом и без него: журнал берёт фокус при открытии, но
             // до первого щелчка бывает миг, когда фокуса нет ни у кого, и ранний выход ниже отдал
             // бы эти нажатия полю ввода — вместе с Escape, который должен закрыть журнал.
-            if (JournalOverlay.Visibility == Visibility.Visible || HealthOverlay.Visibility == Visibility.Visible ||
+            if (ContextOverlay.Visibility == Visibility.Visible ||
+                JournalOverlay.Visibility == Visibility.Visible || HealthOverlay.Visibility == Visibility.Visible ||
                 PaletteHost.Visibility == Visibility.Visible || WhatsNewHost.Visibility == Visibility.Visible ||
                 IsNoticeOpen)
             {
@@ -2015,6 +2018,31 @@ namespace Amarin.UI
                 return;
             }
 
+            if (ContextOverlay.Visibility == Visibility.Visible && !ChatBlocked)
+            {
+                if (e.Key == Key.Escape)
+                {
+                    CloseContextInspector();
+                    e.Handled = true;
+                }
+                return;
+            }
+
+            if (e.Key == Key.Escape && _railSessionId is not null && !ChatBlocked && !ChatCoveredByOverlay()
+                && !FindBar.IsKeyboardFocusWithin && !IsRecording)
+            {
+                if (SessionRail.IsCompactOpen)
+                {
+                    SessionRail.BackToOverview();
+                }
+                else
+                {
+                    DismissRail();
+                }
+                e.Handled = true;
+                return;
+            }
+
             // Esc в настройках сперва возвращает с подстраницы «›» на её страницу.
             if (e.Key == Key.Escape && SettingsOverlay.IsVisible && SettingsDrill.TryBackIn(SettingsOverlay))
             {
@@ -2031,7 +2059,7 @@ namespace Amarin.UI
             }
 
             // Esc во время записи голоса (D14) отменяет запись — раньше всего остального.
-            if (e.Key == Key.Escape && IsRecording && CancelRecording())
+            if (e.Key == Key.Escape && CancelRecording())
             {
                 e.Handled = true;
                 return;
@@ -2065,6 +2093,12 @@ namespace Amarin.UI
             // уступает событие полю ввода при любом Ctrl или Alt, а сочетание без модификатора
             // назначить нельзя — ниже этой строки ни одно из них не дожило бы.
             if (TryRunHotkey(e))
+            {
+                e.Handled = true;
+                return;
+            }
+
+            if (TryPasteFromWindow(Keyboard.Modifiers, e.Key))
             {
                 e.Handled = true;
                 return;
@@ -2110,6 +2144,44 @@ namespace Amarin.UI
             }
         }
 
+        /// <summary>Ctrl+V (без Alt, чтобы не трогать AltGr) и Shift+Insert.</summary>
+        private static bool IsPasteGesture(Key key, ModifierKeys modifiers) =>
+            key == Key.V && modifiers.HasFlag(ModifierKeys.Control) &&
+                !modifiers.HasFlag(ModifierKeys.Alt) ||
+            key == Key.Insert && modifiers.HasFlag(ModifierKeys.Shift) &&
+                !modifiers.HasFlag(ModifierKeys.Control) && !modifiers.HasFlag(ModifierKeys.Alt);
+
+        /// <summary>
+        /// Вставка без фокуса в поле сообщения. internal ради тестов: модификаторы передаются
+        /// явно, а не читаются с реальной клавиатуры.
+        /// </summary>
+        /// <remarks>
+        /// Просто сменить фокус в PreviewKeyDown мало: нажатие уже адресовано прежнему элементу,
+        /// и TextBox его не увидит. Поэтому вставляем сами — вложением или через Paste().
+        /// </remarks>
+        internal bool TryPasteFromWindow(ModifierKeys modifiers, Key key)
+        {
+            if (!IsPasteGesture(key, modifiers) || ChatBlocked || IsNoticeOpen || ChatCoveredByOverlay())
+            {
+                return false;
+            }
+
+            var focused = Keyboard.FocusedElement as DependencyObject;
+            if (ReferenceEquals(focused, MessageTextBox) ||
+                focused is not null && TakesTypedText(focused))
+            {
+                return false;
+            }
+
+            FocusMessageInput();
+            if (!TryPasteAttachmentFromClipboard())
+            {
+                MessageTextBox.Paste();
+            }
+
+            return true;
+        }
+
         private void MessageTextBox_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             // Раньше отправки: пока открыта подсказка «@», Enter выбирает цитату, а не шлёт
@@ -2126,9 +2198,9 @@ namespace Amarin.UI
                 return;
             }
 
-            // Ctrl+V прикладывает картинку, если она в буфере; иначе вставку делает само поле,
-            // и текст вставляется как обычно.
-            if (e.Key == Key.V && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+            // Ctrl+V и Shift+Insert прикладывают картинку, если она в буфере; иначе вставку делает
+            // само поле, и текст вставляется как обычно.
+            if (IsPasteGesture(e.Key, Keyboard.Modifiers))
             {
                 if (TryPasteAttachmentFromClipboard())
                 {
@@ -2244,6 +2316,7 @@ namespace Amarin.UI
 
         private void StartNewSession(bool persist)
         {
+            StopVoiceInput();
             _stickToBottom = true;
             LeaveTemporary(_session);
 
@@ -2282,6 +2355,7 @@ namespace Amarin.UI
             ResetFindForChat();
             if (!ReferenceEquals(_session, session))
             {
+                StopVoiceInput();
                 LeaveTemporary(_session);
                 _speech?.Stop();
             }
@@ -3522,8 +3596,15 @@ namespace Amarin.UI
         private void FlushStreamText()
         {
             var turn = FindTurn(_session.Id);
-            if (turn is null || _liveAssistant is null || turn.PendingText == turn.RenderedText)
+            if (turn is null || _liveAssistant is null)
             {
+                return;
+            }
+
+            var changed = _liveAssistant.RefreshReasoning();
+            if (turn.PendingText == turn.RenderedText)
+            {
+                if (changed) { MaybeAutoscroll(); }
                 return;
             }
 
@@ -3554,7 +3635,8 @@ namespace Amarin.UI
             }
 
             _liveAssistant?.UpdateTools(assistant);
-            RefreshSessionRail();
+            // Серии событий агента не должны заново разбирать всю историю на каждое событие.
+            _railRefresh.Start();
             MaybeAutoscroll();
             if (_fox is not null && assistant.ToolRounds.Any(round => round.Calls.Any(call =>
                     ToolCatalog.IsAgentCall(call.Name) && call.Status == ToolCallStatus.Running)))

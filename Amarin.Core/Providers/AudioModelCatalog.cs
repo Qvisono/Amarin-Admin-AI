@@ -47,11 +47,29 @@ public sealed class AudioModelCatalog(HttpClient http)
         }
     }
 
+    /// <summary>
+    /// Открытый каталог файлового распознавания не содержит WebSocket-моделей. Их протоколы
+    /// различаются, поэтому добавляем только те, чьи события умеем читать, даже до загрузки списка.
+    /// </summary>
+    public IEnumerable<AudioModel> Choices(AudioKind kind, LlmProvider provider)
+    {
+        var cached = Cached(kind, provider) ?? [];
+        return kind == AudioKind.Transcription && ProviderSpec.For(provider).RealtimePath is not null
+            ? RealtimeStt.Models.Select(entry => entry.Model).Concat(cached)
+                .DistinctBy(model => model.Id, StringComparer.OrdinalIgnoreCase)
+            : cached;
+    }
+
     public AudioModel? Find(AudioKind kind, string? id)
     {
         if (string.IsNullOrWhiteSpace(id))
         {
             return null;
+        }
+
+        if (kind == AudioKind.Transcription && RealtimeStt.Find(id) is { } realtime)
+        {
+            return realtime.Model;
         }
 
         lock (_gate)

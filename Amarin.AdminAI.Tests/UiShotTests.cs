@@ -1558,7 +1558,7 @@ public sealed class UiShotTests : IDisposable
         Save(host, Path.Combine(folder, "icons-100.png"), background, scale: 1.0);
     }
 
-    private static void Save(FrameworkElement element, string path, Brush? background, Rect? region = null, double scale = Scale)
+    internal static void Save(FrameworkElement element, string path, Brush? background, Rect? region = null, double scale = Scale)
     {
         var source = region ?? new Rect(0, 0, element.ActualWidth, element.ActualHeight);
         var width = source.Width;

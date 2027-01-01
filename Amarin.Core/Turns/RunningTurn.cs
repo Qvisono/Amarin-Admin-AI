@@ -77,8 +77,10 @@ internal sealed class RunningTurn
     /// </summary>
     public string PendingText { get; set; } = "";
 
-    /// <summary>Недавнее размышление только для быстрого вопроса, без записи в историю.</summary>
+    /// <summary>Хвост размышления для бегущих строк в окне быстрого вопроса.</summary>
     public ReasoningPreview? PendingReasoning => Volatile.Read(ref _reasoningPreview);
+
+    public void ClearReasoning() => Volatile.Write(ref _reasoningPreview, null);
 
     public void AppendReasoning(string text)
     {

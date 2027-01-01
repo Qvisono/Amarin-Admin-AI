@@ -135,6 +135,42 @@ public sealed class ReasoningSplitTests
     }
 
     [Fact]
+    public void Inline_preview_publishes_only_new_text_and_keeps_split_tags_out()
+    {
+        var preview = new List<string>();
+        var accumulator = new ChatStreamAccumulator(preview.Add);
+        accumulator.Apply(Chunk(content: "<think>первая"));
+        accumulator.Apply(Chunk(content: " часть</thi"));
+        accumulator.Apply(Chunk(content: "nk>Ответ"));
+        Assert.Equal("первая часть", string.Concat(preview));
+        Assert.Equal("Ответ", accumulator.Text);
+    }
+
+    [Fact]
+    public void The_last_reasoning_words_can_share_a_chunk_with_the_answer()
+    {
+        var preview = new List<string>();
+        var accumulator = new ChatStreamAccumulator(preview.Add);
+        accumulator.Apply(Chunk(content: "<think>первая"));
+        accumulator.Apply(Chunk(content: " часть</think>Ответ"));
+        accumulator.Apply(Chunk(content: "."));
+        Assert.Equal("первая часть", string.Concat(preview));
+        Assert.Equal("Ответ.", accumulator.Text);
+    }
+
+    [Fact]
+    public void A_tool_call_without_prose_ends_the_thinking_phase()
+    {
+        var accumulator = new ChatStreamAccumulator();
+        accumulator.Apply(Chunk(reasoning: "анализ"));
+        accumulator.Apply(JsonSerializer.Deserialize<ChatCompletionChunk>("""
+            {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call","function":{"name":"read_file","arguments":"{}"}}]}}]}
+            """)!);
+        Assert.True(accumulator.ThinkingElapsed > TimeSpan.Zero);
+        Assert.Empty(accumulator.Text);
+    }
+
+    [Fact]
     public void A_model_that_answers_straight_away_reports_no_thinking_time()
     {
         var accumulator = new ChatStreamAccumulator();

@@ -49,6 +49,7 @@ namespace Amarin.UI
         /// колесо и своё перетаскивание — их перебивать нельзя.
         /// </remarks>
         private bool ChatCoveredByOverlay() =>
+            ContextOverlay.Visibility == Visibility.Visible ||
             SettingsOverlay.Visibility == Visibility.Visible ||
             ImageViewerOverlay.Visibility == Visibility.Visible ||
             JournalOverlay.Visibility == Visibility.Visible ||

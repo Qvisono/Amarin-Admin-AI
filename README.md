@@ -95,6 +95,12 @@ export or delete them in one go; Shift+Del deletes the selection after asking. A
 or moved to another profile on the same computer. Pressing the mouse wheel in a long chat or list
 scrolls it by itself, faster the farther you move the mouse.
 
+For **live dictation**, add an OpenRouter key with Realtime access. In **Settings > General >
+Voice input**, select **In the cloud** and choose an Inworld STT Realtime or Voxtral Mini
+Realtime model. Click the microphone or hold it while speaking. Audio goes to OpenRouter
+as you speak, and a live preview appears above your draft. Stop to insert the transcript
+at the cursor, or press Esc to cancel. Review the text before sending.
+
 And there is **Rosa**, a small pink pixel fox who sits on the edge of the message box, or on any
 other edge you put him on. He follows the cursor, reads along (a smart face for code and science,
 trembling at a virus, comfort when you were scammed or feel sad), shows how he feels with a face,

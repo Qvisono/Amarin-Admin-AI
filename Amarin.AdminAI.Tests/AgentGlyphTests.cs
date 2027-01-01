@@ -93,7 +93,7 @@ public sealed class AgentGlyphTests
         {
             Panel panel => panel.Children.OfType<DependencyObject>(),
             Border { Child: DependencyObject child } => [child],
-            Expander { Content: DependencyObject child } => [child],
+            Expander { Header: DependencyObject header } => [header],
             _ => []
         };
     });
@@ -148,10 +148,10 @@ public sealed class AgentGlyphTests
             var expander = (Expander)view.ToolsHost.Children[0];
             expander.IsExpanded = true;
             var body = (StackPanel)expander.Content;
-            var nested = body.Children.OfType<Expander>().Single();
-            return ((TextBlock)((StackPanel)nested.Header).Children[0]).Text;
+            var nested = body.Children.OfType<Expander>().Single(row => row.Tag is AgentRunRecord);
+            return ((TextBlock)nested.Header).Text;
         });
 
-        Assert.Equal("Агент", header);
+        Assert.Equal("Агент · выполняется", header);
     }
 }

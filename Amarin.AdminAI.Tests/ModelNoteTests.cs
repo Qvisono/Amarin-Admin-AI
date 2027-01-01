@@ -23,11 +23,39 @@ public sealed class ModelNoteTests
     };
 
     [Fact]
+    public void Context_preview_uses_active_schemas_and_does_not_change_the_session()
+    {
+        using var http = new HttpClient(new ScriptedHandler(_ => throw new InvalidOperationException()));
+        var options = Options();
+        var settings = AppSettings.CreateDefault();
+        var engine = new ChatEngine(new VeniceClient(http, options), options, () => settings,
+            new ToolRegistry([new StubTool(), new StubTool("create_document")]));
+        var session = new ChatSession { Id = "preview" };
+        session.ApiMessages.Add(new ChatMessage { Role = "user", Content = ChatContent.Vision("photo", "private-media") });
+        session.ApiMessages.Add(new ChatMessage { Role = "assistant", ToolCalls = [new ToolCall
+        {
+            Id = "read", Function = new FunctionCall { Name = "read_file", Arguments = "{}" }
+        }] });
+        session.ApiMessages.Add(new ChatMessage { Role = "tool", ToolCallId = "read", Content = ChatContent.Text("document") });
+        var before = JsonSerializer.Serialize(session);
+        var preview = engine.InspectContext(session, null, [], true);
+        Assert.Equal(before, JsonSerializer.Serialize(session));
+        Assert.True(preview.HasAttachments);
+        Assert.DoesNotContain("private-media", preview.ExportJson(), StringComparison.Ordinal);
+        Assert.Equal(preview.Usage, engine.InspectContext(session, null, [], false).Usage);
+        Assert.Equal(preview.Usage.Used, preview.Items.Sum(item => item.Tokens));
+        Assert.Contains(preview.Items, item => item.Bucket == ContextBucket.Files && item.Text == "document");
+        Assert.Contains(preview.Items, item => item.Section == ContextSection.Tools && item.Label == "read_file");
+        Assert.DoesNotContain(preview.Items, item => item.Label == "create_document" ||
+            item.Text.Contains("private-media", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task The_remark_before_a_tool_call_outlives_the_round_that_follows_it()
     {
         var round = 0;
         var handler = new ScriptedHandler(_ => Interlocked.Increment(ref round) == 1
-            ? SseWithToolCall("Хм, посмотрю, что в реестре.", "read_file")
+            ? SseWithToolCall("Сверю файлы. Проверю дату.\nЗатем сравню размеры.", "read_file")
             : Sse("Готово."));
 
         using var http = new HttpClient(handler) { BaseAddress = new Uri("https://api.venice.ai/api/v1/") };
@@ -43,11 +71,61 @@ public sealed class ModelNoteTests
         var assistant = session.Messages.Last(message => message.Role == "assistant");
         var toolRound = Assert.Single(assistant.ToolRounds);
 
-        Assert.Equal("Хм, посмотрю, что в реестре.", toolRound.ModelNote);
+        Assert.Equal("Сверю файлы. Проверю дату.\nЗатем сравню размеры.", toolRound.ModelNote);
+        Assert.Equal("", observer.TextDuringTools);
+        Assert.Equal(new PromptSample(1200, 900), Assert.Single(assistant.PromptSamples!));
+        Assert.Equal(1200, session.LastPromptTokens);
+        Assert.Equal(1, session.LastPromptTokensApiIndex);
 
         // The final answer is the second round's, proving the first round's text really was
         // overwritten on the message and only survived because the round kept a copy.
         Assert.Equal("Готово.", assistant.Text);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_stream_respects_the_thinking_switch_and_keeps_inline_text_out_of_history(bool disableThinking)
+    {
+        var requestBody = "";
+        using var http = new HttpClient(new ScriptedHandler(request =>
+        {
+            requestBody = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult();
+            var payload = disableThinking ? "" :
+                "data: {\"choices\":[{\"delta\":{\"content\":\"<think>checking now\"}}]}\n";
+            var end = disableThinking ? "ok" : "</think>ok";
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(payload + "data: {\"choices\":[{\"delta\":{\"content\":\"" + end +
+                    "\"},\"finish_reason\":\"stop\"}]}\ndata: [DONE]\n", Encoding.UTF8, "text/event-stream")
+            };
+        }));
+        var options = Options();
+        var engine = new ChatEngine(new VeniceClient(http, options), options, AppSettings.CreateDefault, new ToolRegistry([]));
+        var session = new ChatSession { Id = "stream", SelectedModelId = "grok-4-6", DisableThinking = disableThinking };
+        var parts = new List<string>();
+        await engine.RunTurnAsync(session, "проверь", new SilentObserver { ReasoningProgress = parts.Add }, CancellationToken.None);
+        using var json = JsonDocument.Parse(requestBody);
+        Assert.Equal(disableThinking, json.RootElement.GetProperty("venice_parameters").GetProperty("strip_thinking_response").GetBoolean());
+        Assert.Equal(disableThinking ? "" : "checking now", string.Concat(parts));
+        Assert.Equal("ok", session.Messages[^1].Text);
+        Assert.DoesNotContain("checking now", JsonSerializer.Serialize(session, AppJson.Options), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_request_after_a_tool_records_the_source_of_the_new_context()
+    {
+        var round = 0;
+        using var http = new HttpClient(new ScriptedHandler(_ => Interlocked.Increment(ref round) <= 2
+            ? SseWithToolCall("", "read_file") : Sse("Готово.")));
+        var options = Options();
+        var engine = new ChatEngine(new VeniceClient(http, options), options, AppSettings.CreateDefault,
+            new ToolRegistry([new StubTool()]));
+        var session = new ChatSession { Id = "sources", SelectedModelId = "grok-4-6" };
+        await engine.RunTurnAsync(session, "проверь", new SilentObserver(), CancellationToken.None);
+        var samples = session.Messages.Last(message => message.Role == "assistant").PromptSamples;
+        Assert.Collection(samples!, first => Assert.Null(first.SourceTool),
+            next => Assert.Equal("read_file", next.SourceTool));
     }
 
     [Fact]
@@ -299,7 +377,7 @@ public sealed class ModelNoteTests
             JsonSerializer.Serialize(text) + "}}]}\n" +
             "data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"c1\"," +
             "\"function\":{\"name\":\"" + tool + "\",\"arguments\":\"{}\"}}]}}]}\n" +
-            "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"tool_calls\"}]}\n" +
+            "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":1200,\"prompt_tokens_details\":{\"cached_tokens\":900}}}\n" +
             "data: [DONE]\n";
         return new HttpResponseMessage(HttpStatusCode.OK)
         {
@@ -333,7 +411,9 @@ public sealed class ModelNoteTests
 
     private sealed class SilentObserver : IChatTurnObserver
     {
+        public Action<string>? ReasoningProgress { get; init; }
         public string? VisibleResearchPlan { get; private set; }
+        public string? TextDuringTools { get; private set; }
         public Action? PlanShown { get; init; }
 
         public void OnUserAppended(ChatDisplayMessage user)
@@ -350,6 +430,10 @@ public sealed class ModelNoteTests
 
         public void OnToolsChanged(ChatDisplayMessage assistant)
         {
+            if (assistant.ToolRounds.Count > 0)
+            {
+                TextDuringTools ??= assistant.Text;
+            }
             if (VisibleResearchPlan is null && assistant.ResearchPlan is { Length: > 0 } plan)
             {
                 VisibleResearchPlan = plan;

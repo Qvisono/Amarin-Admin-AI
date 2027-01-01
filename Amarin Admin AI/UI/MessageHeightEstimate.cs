@@ -32,12 +32,10 @@ internal static class MessageHeightEstimate
 
     /// <summary>Диаграмма блока <c>```chart</c> в своей карточке (<see cref="ChatChartView"/>).</summary>
     private const double Chart = 240;
-    private const double ToolsHeader = 36;
+    private const double ToolsHeader = 31;
     private const double FileStrip = 60;
     private const double UserImages = 120;
     private const double InlineImage = 260;
-
-    private const double LogoColumn = 40;
 
     /// <summary>Пузырь вопроса не шире этого, сколько бы места ни было.</summary>
     private const double UserBubbleInner = 530;
@@ -61,8 +59,17 @@ internal static class MessageHeightEstimate
         }
         else
         {
-            height = AssistantChrome + Body(text, width - LogoColumn, ChatFonts.AssistantLine) +
-                     (message.ToolRounds.Count > 0 ? ToolsHeader : 0);
+            height = AssistantChrome + Body(text, width, ChatFonts.AssistantLine);
+            if (message.Reasoning is not null) { height += ToolsHeader; }
+            foreach (var group in AssistantMessageView.Groups(message.ToolRounds))
+            {
+                height += ToolsHeader;
+                var note = group[0].ModelNote;
+                if (!string.IsNullOrWhiteSpace(note))
+                {
+                    height += note.Length > 600 ? ToolsHeader : Body(note, width, ChatFonts.AssistantLine) + 3;
+                }
+            }
         }
 
         if (message.Files.Count > 0)

@@ -148,39 +148,28 @@ public sealed class ChatMarkdownRenderTests
     [Fact]
     public void Code_block_shows_its_language_and_copies_the_source()
     {
-        var result = OnUi(blocks =>
+        _wpf.Ui.Invoke(() =>
         {
-            var root = (FrameworkElement)blocks.OfType<BlockUIContainer>().Single().Child;
+            // Реальный буфер может быть занят. Не перезаписываем содержимое буфера пользователя.
+            var window = Application.Current.Windows.OfType<MainWindow>().Single();
+            var box = ChatMessageViews.CreateReadOnlyBox("Text.Body", ChatFonts.BodySize, ChatFonts.AssistantLine);
+            string? copied = null;
+            ChatMarkdown.Write(box, window, ChatMarkdown.Parse(Everything), ChatFonts.BodySize, ChatFonts.AssistantLine,
+                copyCode: text => copied = text);
+            var root = (FrameworkElement)box.Document.Blocks.OfType<BlockUIContainer>().Single().Child;
             root.Measure(new Size(600, 600));
             root.Arrange(new Rect(0, 0, 600, 600));
 
             var label = Find<TextBlock>(root).First();
-            var before = label.Text;
-
+            Assert.Equal("powershell", label.Text);
+            Assert.Null(copied);
             Find<Button>(root)
                 .Single(button => AutomationProperties.GetName(button) == Loc.Get("S.Common.Copy"))
                 .RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
-
-            string? clipboard;
-            try
-            {
-                clipboard = Clipboard.GetText();
-            }
-            catch
-            {
-                // Буфер обмена бывает занят другим процессом — тогда проверять нечего.
-                clipboard = null;
-            }
-
-            return new { Language = before, AfterClick = label.Text, Clipboard = clipboard };
+            Assert.Equal(Loc.Get("S.Common.Copied"), label.Text);
+            Assert.Equal("$svc = Get-Service -Name 'Spooler'", copied);
+            return true;
         });
-
-        Assert.Equal("powershell", result.Language);
-        Assert.Equal("Скопировано", result.AfterClick);
-        if (result.Clipboard is not null)
-        {
-            Assert.Equal("$svc = Get-Service -Name 'Spooler'", result.Clipboard);
-        }
     }
 
     [Fact]

@@ -83,6 +83,30 @@ internal static class WavFile
 
     public static TimeSpan Duration(int pcmBytes) => TimeSpan.FromSeconds(pcmBytes / (double)BytesPerSecond);
 
+    /// <summary>Тот же поток, что у микрофона, из готовой части вложения без повторного копирования.</summary>
+    internal static IEnumerable<ReadOnlyMemory<byte>> PcmChunks(byte[] wav)
+    {
+        using var stream = new MemoryStream(wav, writable: false);
+        var (rate, size) = Header(stream);
+        if (rate != SampleRate || size > stream.Length - stream.Position)
+        {
+            throw new InvalidDataException("Expected 16 kHz PCM");
+        }
+
+        var pcm = wav.AsMemory((int)stream.Position);
+        if (size >= 0)
+        {
+            pcm = pcm[..(int)size];
+        }
+
+        while (!pcm.IsEmpty)
+        {
+            var count = Math.Min(BytesPerSecond / 10, pcm.Length);
+            yield return pcm[..count];
+            pcm = pcm[count..];
+        }
+    }
+
     /// <summary>
     /// Длинная запись (16 бит, моно) частями не длиннее <paramref name="length"/> — каждая своим WAV
     /// и с моментом начала.

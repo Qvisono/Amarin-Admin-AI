@@ -23,7 +23,7 @@ public partial class VoiceSettingsBlock : UserControl
 
     private AppServices? _services;
     private bool _loading;
-    private bool _catalogsAsked;
+    private bool _loadingCatalogs;
 
     public VoiceSettingsBlock()
     {
@@ -94,7 +94,8 @@ public partial class VoiceSettingsBlock : UserControl
     private IEnumerable<AudioModel> Models(AudioKind kind) =>
         _services is not { } services
             ? []
-            : AudioModelCatalog.Providers.Where(HasKey).SelectMany(provider => services.AudioModels.Cached(kind, provider) ?? []);
+            : AudioModelCatalog.Providers.Where(HasKey).SelectMany(provider => services.AudioModels.Choices(kind, provider))
+                .Where(model => OrganizationPolicy.Current.AllowsModel(model.Id));
 
     /// <summary>«Whisper Large V3 · Venice»: одна и та же модель бывает у обоих провайдеров.</summary>
     private string Display(AudioKind kind, string id)
@@ -122,7 +123,9 @@ public partial class VoiceSettingsBlock : UserControl
         ModelCombo.Items.Add(Item("", automatic is null ? Loc.Get("S.Voice.EngineAuto") : Loc.Format("S.Voice.ModelAuto", Display(AudioKind.Transcription, automatic))));
         foreach (var model in Models(AudioKind.Transcription))
         {
-            ModelCombo.Items.Add(Item(model.Id, Display(AudioKind.Transcription, model.Id)));
+            var item = Item(model.Id, Display(AudioKind.Transcription, model.Id));
+            item.ToolTip = ModelRef.Bare(model.Id);
+            ModelCombo.Items.Add(item);
         }
 
         if (chosen.Length > 0 && !ModelCombo.Items.OfType<ComboBoxItem>().Any(item => string.Equals((string)item.Tag, chosen, StringComparison.OrdinalIgnoreCase)))
@@ -280,9 +283,14 @@ public partial class VoiceSettingsBlock : UserControl
         var settings = services.Settings;
         var culture = VoiceAvailability.SpeechCulture(settings, LanguageManager.Current);
         var local = OperatingSystem.IsWindows() ? (Func<CultureInfo, bool>)(item => LocalSpeech.Find(item) is not null) : _ => false;
+        var realtime = RealtimeStt.Find(settings.VoiceModel);
+        ModelHint.SetResourceReference(TextBlock.TextProperty, realtime is null ? "S.Voice.ModelHint" : "S.Voice.StreamHint");
         StatusText.Text = VoiceAvailability.Route(settings, culture, local, HasKeyFor) switch
         {
             VoiceRoute.Local => Loc.Format("S.Voice.StatusLocal", culture.DisplayName),
+            VoiceRoute.Cloud when realtime is not null && settings.OpenRouterNoRetention => Loc.Get("S.Voice.StreamPrivacy"),
+            VoiceRoute.Cloud when realtime is not null =>
+                Loc.Format("S.Voice.StatusRealtime", realtime.Model.Name),
             VoiceRoute.Cloud when VoiceAvailability.CloudModel(settings, HasKeyFor) is { } model =>
                 Loc.Format("S.Voice.StatusCloud", Display(AudioKind.Transcription, model)),
             VoiceRoute.NoLocal => Loc.Format("S.Voice.StatusNoLocal", culture.DisplayName),
@@ -292,19 +300,24 @@ public partial class VoiceSettingsBlock : UserControl
 
     private async Task LoadCatalogsAsync()
     {
-        if (_services is not { } services || _catalogsAsked)
+        if (_services is not { } services || _loadingCatalogs)
         {
             return;
         }
 
-        _catalogsAsked = true;
-        var loads = AudioModelCatalog.Providers.Where(HasKey)
-            .SelectMany(provider => new[] { AudioKind.Transcription, AudioKind.Speech }.Select(kind => services.AudioModels.LoadAsync(kind, provider, CancellationToken.None)))
-            .ToList();
-        var lists = await Task.WhenAll(loads);
+        // Между открытиями страницы могли добавить ключ. Успешные каталоги уже в кэше службы.
+        _loadingCatalogs = true;
+        try
+        {
+            var loads = AudioModelCatalog.Providers.Where(HasKey)
+                .SelectMany(provider => new[] { AudioKind.Transcription, AudioKind.Speech }.Select(kind => services.AudioModels.LoadAsync(kind, provider, CancellationToken.None)));
+            await Task.WhenAll(loads);
+        }
+        finally
+        {
+            _loadingCatalogs = false;
+        }
 
-        // Неудачная загрузка не запоминается: следующий показ подстраницы спросит снова.
-        _catalogsAsked = lists.All(list => list.Count > 0);
         _loading = true;
         try
         {

@@ -1240,14 +1240,26 @@ internal sealed partial class ChatEngine
             };
             var stored = ChatMessageCloner.CloneForStorage(apiAssistant);
             messages.Add(stored);
+            // Счёт запроса не включает только что полученные вызовы. Иначе при долгой
+            // работе кольцо опиралось бы на показание прошлого сообщения до самого финала.
+            if (streamed.PromptTokens > 0)
+            {
+                session.LastPromptTokens = streamed.PromptTokens;
+                session.LastPromptTokensApiIndex = session.ApiMessages.Count;
+            }
             session.ApiMessages.Add(ChatMessageCloner.CloneForStorage(apiAssistant));
 
             var toolRound = CreateRound(streamed.ToolCalls);
 
-            // Модель часто что-то говорит перед вызовом инструмента. Этот текст лежит в
-            // assistant.Text, а следующий раунд его перезапишет (StreamOnceAsync присваивает, а не
-            // дописывает), — копируем на раунд сейчас, иначе он пропадёт.
-            toolRound.ModelNote = ThinkingNote.Shorten(streamed.Text);
+            // Переносим видимую реплику из потока в ленту ровно один раз. Сбрасываем и
+            // буфер показа, иначе до первого слова следующего запроса под шагом останется дубль.
+            toolRound.ModelNote = streamed.Text.Trim();
+            toolRound.ThinkingDuration = streamed.ThinkingElapsed;
+            if (assistant.Text.Length > 0)
+            {
+                assistant.Text = "";
+                observer.OnAssistantText(assistant);
+            }
 
             // Новым списком: лента в это время может перебирать прежний (см. AgentUiAdapter.StartRound).
             assistant.ToolRounds = [.. assistant.ToolRounds, toolRound];
@@ -1361,13 +1373,16 @@ internal sealed partial class ChatEngine
         VeniceTurnContext turn,
         CancellationToken cancellationToken)
     {
+        var onReasoning = observer.ReasoningProgress;
+        // При повторе пустого ответа начинается новый поток со своим текстом.
+        assistant.Reasoning = null;
         var streamed = await _venice.StreamChatCompletionAsync(
                 turn.ModelId,
                 turn.RequestedModelId,
                 messages,
                 tools,
                 toolChoice,
-                BuildVeniceParameters(_options),
+                BuildVeniceParameters(_options, onReasoning is not null && !turn.Reasoning.DisableThinking),
                 chunk =>
                 {
                     assistant.Text = chunk;
@@ -1385,7 +1400,7 @@ internal sealed partial class ChatEngine
                 // Выбранную человеком не подменяем: перегрузка кончается понятной строкой.
                 fallback: VeniceModelCatalog.IsAuto(turn.RequestedModelId),
                 cacheKey: turn.CacheKey,
-                onReasoning: observer.ReasoningProgress)
+                onReasoning: onReasoning)
             .ConfigureAwait(false);
 
         // Сработавшую модель ход запоминает сам — следующий раунд начнёт с неё, а не с той,
@@ -1397,6 +1412,13 @@ internal sealed partial class ChatEngine
 
         assistant.ResolvedModelId = streamed.Model;
         assistant.Duration = turn.ElapsedBefore + clock.Elapsed;
+        if (streamed.PromptTokens > 0)
+        {
+            // Цвет шага связываем с последним результатом, вошедшим в этот запрос.
+            var sourceTool = messages.Count > 0 && messages[^1].Role == "tool" ? messages[^1].Name : null;
+            assistant.PromptSamples = [.. assistant.PromptSamples ?? [],
+                new PromptSample(streamed.PromptTokens, streamed.CachedPromptTokens, sourceTool)];
+        }
         // Закрывающий </think> иногда приходит отдельно и превращает уже показанный
         // черновик в размышление. Убираем его даже при обрыве повторной попытки.
         if (!string.IsNullOrWhiteSpace(streamed.Text) || (streamed.InlineReasoning.Length > 0 && assistant.Text.Length > 0))
@@ -1559,13 +1581,14 @@ internal sealed partial class ChatEngine
     private static JsonElement ParseArguments(string argumentsJson) =>
         ToolArguments.Parse(argumentsJson);
 
-    private static VeniceParameters BuildVeniceParameters(AgentOptions options) =>
+    private static VeniceParameters BuildVeniceParameters(AgentOptions options, bool previewThinking = false) =>
         new()
         {
             IncludeVeniceSystemPrompt = false,
             EnableWebSearch = "off",
             EnableWebCitations = options.EnableWebCitations ? true : null,
             EnableXSearch = false,
-            StripThinkingResponse = true
+            // Старые модели передают открытый текст внутри <think>. Накопитель отделит его от ответа.
+            StripThinkingResponse = !previewThinking
         };
 }

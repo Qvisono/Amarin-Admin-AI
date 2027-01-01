@@ -26,6 +26,7 @@ internal sealed class MicRecorder : IDisposable
 
     private readonly List<(IntPtr Header, IntPtr Data)> _buffers = [];
     private readonly MemoryStream _pcm = new();
+    private int _recordedBytes;
     // Normal, а не Background по умолчанию: анимация точек громкости каждый кадр занимает очередь
     // отрисовкой, и фоновый опрос срабатывал раз в ~125 мс при кусках по 100 мс. Куски копились
     // и приходили парами, индикатор замирал, а при лишней нагрузке окна звук терялся.
@@ -90,7 +91,10 @@ internal sealed class MicRecorder : IDisposable
 
     public event Action? LimitReached;
 
-    public TimeSpan Elapsed => WavFile.Duration((int)_pcm.Length);
+    public TimeSpan Elapsed => WavFile.Duration(_recordedBytes);
+
+    /// <summary>В режиме WebSocket куски сразу уходят распознавателю, собирать второй экземпляр записи незачем.</summary>
+    public bool StreamOnly { get; init; }
 
     /// <summary>Открывает микрофон. False — микрофона нет или доступ к нему закрыт.</summary>
     public bool Start()
@@ -150,7 +154,12 @@ internal sealed class MicRecorder : IDisposable
             {
                 var chunk = new byte[state.BytesRecorded];
                 Marshal.Copy(data, chunk, 0, chunk.Length);
-                _pcm.Write(chunk);
+                _recordedBytes += chunk.Length;
+                if (!StreamOnly)
+                {
+                    _pcm.Write(chunk);
+                }
+
                 ChunkRecorded?.Invoke(chunk);
             }
 

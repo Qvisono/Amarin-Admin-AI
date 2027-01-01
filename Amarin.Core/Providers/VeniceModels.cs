@@ -270,9 +270,12 @@ public sealed class VeniceUsage
     [JsonIgnore]
     public int CacheReadTokens
     {
-        get => _cacheRead ?? Detail("cached_tokens") ?? Count(PromptCacheHitTokens) ?? Count(TopCachedTokens) ?? 0;
+        get => ReportedCacheRead ?? 0;
         init => _cacheRead = value;
     }
+
+    internal int? ReportedCacheRead =>
+        _cacheRead ?? Detail("cached_tokens") ?? Count(PromptCacheHitTokens) ?? Count(TopCachedTokens);
 
     /// <summary>
     /// Сколько токенов из <see cref="PromptTokens"/> записано в кэш: у части провайдеров запись
@@ -622,6 +625,9 @@ public sealed class StreamedChatCompletion
     /// вызывающий берёт прикидку, а не пустоту.
     /// </summary>
     public int PromptTokens { get; init; }
+
+    /// <summary>Прочитано из кэша. Если провайдер не прислал разбивку, доля неизвестна.</summary>
+    public int? CachedPromptTokens { get; init; }
 
     /// <summary>Токены ответа по счёту провайдера. Ноль — не сообщил.</summary>
     public int CompletionTokens { get; init; }

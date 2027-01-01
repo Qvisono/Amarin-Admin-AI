@@ -61,6 +61,14 @@ public sealed partial class VeniceClient
         ApiCredential credential,
         CancellationToken cancellationToken = default)
     {
+        // Записи во вложениях используют ту же модель, что и микрофон. WebSocket-модели
+        // не принимают POST /audio/transcriptions, в том числе у варианта :free.
+        if (RealtimeStt.Find(modelId) is { } realtime)
+        {
+            return await TranscribeRealtimeAsync(WavFile.PcmChunks(wav).ToAsyncEnumerable(), realtime,
+                language, credential, null, cancellationToken).ConfigureAwait(false);
+        }
+
         await GuardSpendAsync(credential, cancellationToken).ConfigureAwait(false);
         using var content = TranscriptionBody(ProviderSpec.For(ModelRef.Of(modelId)), wav, ModelRef.Bare(modelId), language);
         using var httpRequest = Request(HttpMethod.Post, "audio/transcriptions", credential);

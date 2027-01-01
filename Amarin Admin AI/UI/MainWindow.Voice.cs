@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Threading.Channels;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -23,6 +24,7 @@ namespace Amarin.UI
         private bool _micStartedByPress;
         private readonly DispatcherTimer _voiceClock = new() { Interval = TimeSpan.FromMilliseconds(250) };
         private CancellationTokenSource? _voiceCancel;
+        private RealtimeRecording? _realtime;
 
         /// <summary>Подсказка кнопки во время записи: время записи, обновляется каждую четверть секунды.</summary>
         private ToolTip? _micTip;
@@ -39,7 +41,18 @@ namespace Amarin.UI
         {
             _voiceClock.Tick += (_, _) => UpdateRecordingTip();
             ShowMicIdle();
-            Closed += (_, _) => _speech?.Dispose();
+            Closed += (_, _) =>
+            {
+                StopVoiceInput();
+                _speech?.Dispose();
+            };
+            IsVisibleChanged += (_, e) =>
+            {
+                if (!(bool)e.NewValue)
+                {
+                    StopVoiceInput();
+                }
+            };
 
             // Движок, модель, язык и ключи меняются в настройках — по их закрытию и пересчёт.
             SettingsOverlay.IsVisibleChanged += (_, e) =>
@@ -116,7 +129,8 @@ namespace Amarin.UI
 
         private bool StartRecording()
         {
-            if (_services is null || !OperatingSystem.IsWindows())
+            // Повторный щелчок во время завершения не должен отменять уже надиктованное.
+            if (_services is null || _realtime is not null || !OperatingSystem.IsWindows())
             {
                 return false;
             }
@@ -128,7 +142,10 @@ namespace Amarin.UI
                 return false;
             }
 
-            var recorder = new MicRecorder();
+            var settings = _services.Settings;
+            var culture = VoiceAvailability.SpeechCulture(settings, LanguageManager.Current);
+            var realtime = VoiceAvailability.RealtimeModel(settings, culture, item => LocalSpeech.Find(item) is not null, HasKeyFor);
+            var recorder = new MicRecorder { StreamOnly = realtime is not null };
             if (!recorder.Start())
             {
                 recorder.Dispose();
@@ -136,9 +153,17 @@ namespace Amarin.UI
                 return false;
             }
 
+            StopVoiceInput();
             recorder.ChunkRecorded += chunk => ShowVoiceLevels(WavFile.Levels(chunk, MicDots.Children.Count));
             recorder.LimitReached += () => Detached.Run(FinishRecordingAsync(), "voice_limit");
             _recorder = recorder;
+            if (realtime is not null)
+            {
+                var stream = new RealtimeRecording();
+                recorder.ChunkRecorded += stream.Append;
+                Detached.Run(RecognizeLiveAsync(stream, realtime, culture.TwoLetterISOLanguageName), "voice_live");
+            }
+
             _fox?.RecordingStarted();
             ShowMicRecording();
             _voiceClock.Start();
@@ -208,17 +233,34 @@ namespace Amarin.UI
 
         internal bool CancelRecording()
         {
-            _voiceCancel?.Cancel();
-            if (_recorder is not { } recorder)
+            if (!IsRecording && _voiceCancel is null)
             {
                 return false;
             }
 
-            _recorder = null;
-            recorder.Dispose();
-            ShowMicIdle();
+            StopVoiceInput();
             ShowTransientNotice(_session.Id, Loc.Get("S.Voice.Cancelled"));
             return true;
+        }
+
+        private void StopVoiceInput()
+        {
+            var cancel = _voiceCancel;
+            _voiceCancel = null;
+            cancel?.Cancel();
+            if (_recorder is { } recorder)
+            {
+                _recorder = null;
+                recorder.Dispose();
+                ShowMicIdle();
+            }
+
+            if (_realtime is not null)
+            {
+                _realtime = null;
+                MicButton.IsEnabled = true;
+                SetVoicePreview(null);
+            }
         }
 
         private void ShowMicIdle()
@@ -248,6 +290,14 @@ namespace Amarin.UI
             var wav = recorder.Stop();
             recorder.Dispose();
             ShowMicIdle();
+
+            if (_realtime is { } stream)
+            {
+                // Stop дочитывает последний неполный буфер. Закрывать очередь можно только после него.
+                MicButton.IsEnabled = false;
+                stream.Finish();
+                return;
+            }
 
             // Меньше трети секунды — щелчок мимо, а не фраза: не тратим на него запрос.
             if (wav.Length < 44 + WavFile.BytesPerSecond / 3)
@@ -296,6 +346,123 @@ namespace Amarin.UI
                 // так и висело «Распознаю…».
                 ClearComposerNotice(sessionId);
                 ShowTransientNotice(sessionId, Loc.Format("S.Voice.Failed", VoiceError(ex)));
+            }
+            finally
+            {
+                if (ReferenceEquals(_voiceCancel, cancel))
+                {
+                    _voiceCancel = null;
+                }
+
+                cancel.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// До трети секунды храним звук локально, чтобы случайный щелчок не открывал платную
+        /// сессию. При медленном соединении опрос микрофона не ждёт сеть на потоке окна.
+        /// </summary>
+        internal sealed class RealtimeRecording
+        {
+            private readonly Channel<ReadOnlyMemory<byte>> _audio = Channel.CreateBounded<ReadOnlyMemory<byte>>(150);
+            private readonly TaskCompletionSource<bool> _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            private int _bytes;
+
+            internal Task<bool> Ready => _ready.Task;
+            internal IAsyncEnumerable<ReadOnlyMemory<byte>> Audio => _audio.Reader.ReadAllAsync();
+
+            internal void Append(byte[] chunk)
+            {
+                if (!_audio.Writer.TryWrite(chunk))
+                {
+                    _audio.Writer.TryComplete(new TimeoutException());
+                    return;
+                }
+
+                _bytes += chunk.Length;
+                if (_bytes >= WavFile.BytesPerSecond / 3)
+                {
+                    _ready.TrySetResult(true);
+                }
+            }
+
+            internal void Finish()
+            {
+                _ready.TrySetResult(false);
+                _audio.Writer.TryComplete();
+            }
+        }
+
+        internal async Task RecognizeLiveAsync(RealtimeRecording stream, RealtimeStt model, string language)
+        {
+            _realtime = stream;
+            var sessionId = _session.Id;
+            var services = _services!;
+            var credential = services.Keys.CredentialFor(model.Model.Id, null);
+            using var cancel = _voiceCancel = new CancellationTokenSource();
+            try
+            {
+                var ready = await stream.Ready.WaitAsync(cancel.Token);
+                cancel.Token.ThrowIfCancellationRequested();
+                if (!ready)
+                {
+                    ShowTransientNotice(sessionId, Loc.Get("S.Voice.TooShort"));
+                    return;
+                }
+
+                SetVoicePreview(Loc.Get("S.Voice.Recognizing"));
+                var text = await services.Venice.TranscribeRealtimeAsync(stream.Audio, model, language, credential, Preview, cancel.Token);
+                if (!cancel.IsCancellationRequested && _session.Id == sessionId)
+                {
+                    if (string.IsNullOrWhiteSpace(text))
+                    {
+                        ShowTransientNotice(sessionId, Loc.Get("S.Voice.Nothing"));
+                    }
+                    else
+                    {
+                        InsertRecognized(text);
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                if (!cancel.IsCancellationRequested && _session.Id == sessionId)
+                {
+                    ShowTransientNotice(sessionId, Loc.Format("S.Voice.Failed", VoiceError(ex)));
+                }
+            }
+            finally
+            {
+                if (ReferenceEquals(_realtime, stream))
+                {
+                    _voiceCancel = null;
+                    StopVoiceInput();
+                }
+            }
+
+            void Preview(string text) => Dispatcher.BeginInvoke(() =>
+            {
+                // Обновление из очереди диспетчера может прийти уже после Esc или новой записи.
+                if (ReferenceEquals(_realtime, stream) && _session.Id == sessionId)
+                {
+                    SetVoicePreview(text);
+                }
+            });
+        }
+
+        private void SetVoicePreview(string? text)
+        {
+            VoicePreviewText.Text = text ?? "";
+            var visibility = text is null ? Visibility.Collapsed : Visibility.Visible;
+            if (VoicePreview.Visibility != visibility)
+            {
+                VoicePreview.Visibility = visibility;
+                UpdateAttachmentWarning();
+            }
+
+            if (text is not null)
+            {
+                VoicePreview.ScrollToEnd();
             }
         }
 

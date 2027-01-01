@@ -178,6 +178,9 @@ public sealed record ProviderSpec
     /// </summary>
     public bool TranscribesJson { get; init; }
 
+    /// <summary>Путь WebSocket для потокового распознавания на том же сервере, что и API.</summary>
+    public string? RealtimePath { get; init; }
+
     /// <summary>
     /// Отвечает ли <c>/chat/completions</c> отказом на усилие размышления рядом с инструментами
     /// у моделей GPT-5.4+ и GPT-6. Так ведёт себя сам OpenAI и всё, что передаёт ему запрос как
@@ -252,6 +255,7 @@ public sealed record ProviderSpec
         HasWebSearch = true,
         HasBatch = true,
         TranscribesJson = true,
+        RealtimePath = "/api/alpha/realtime",
         KeyPrefixes = ["sk-or-"]
     };
 
